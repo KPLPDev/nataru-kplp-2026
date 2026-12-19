@@ -175,7 +175,7 @@ def main():
             m["From"] = formataddr((nama, user)); m["Date"] = formatdate(localtime=False); m["Message-ID"] = make_msgid(domain=user.split("@")[-1])
             subj = f"Pengingat laporan Nataru {fmt_tgl(tanggal)}: {x['n']} KN belum lapor ({x['upt']})"
             if a.mode == "test":
-                m["To"] = test_to; m["Subject"] = "[UJI] " + subj
+                m["To"] = test_to; m["Subject"] = "[UJI " + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime("%H:%M") + "] " + subj  # jam WIB agar tidak menumpuk di satu percakapan Gmail
                 pasang(m, html_email(x["upt"], tanggal, x["baris"], uji_ke=x["to"]),
                        f"[MODE UJI] Email ini seharusnya dikirim ke: {x['to']}\n\n" + teks(x["upt"], tanggal, x["baris"]))
             else:
