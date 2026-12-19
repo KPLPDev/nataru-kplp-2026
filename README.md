@@ -1,11 +1,21 @@
 # Dashboard Pengawasan Nataru KPLP 2026/2027
 
-Situs statis (peta Leaflet R1-R6, UPT, status KN, kejadian menonjol, kalender Posko). Data laporan ditarik dari Tally tiap 10 menit oleh GitHub Actions dan disimpan sebagai JSON/CSV terbuka di `data/`.
+Situs statis: peta Leaflet R1–R6 dengan lapisan cuaca BMKG, status KN, kejadian menonjol, kalender Posko, kartu KN lengkap (data Nataru, foto, Nakhoda, data kapal KPLP Maritime Directory), dan laporan WhatsApp per rute.
 
-## Pasang
-1. Buat repositori publik, unggah isi folder ini ke cabang `main`.
-2. Settings > Pages > Source: **GitHub Actions**.
-3. Settings > Secrets and variables > Actions > New repository secret: `TALLY_API_KEY` (Tally > Settings > API keys).
-4. Tab Actions > "Sinkron Tally dan deploy" > Run workflow.
+Semua data laporan disimpan terenkripsi (AES-GCM) di `data/*.enc`; browser mendekripsinya setelah kata sandi dimasukkan. Kata sandi dan API key hanya ada di Secrets repo.
 
-API key hanya ada di Secrets, tidak pernah masuk kode atau data. Uji lokal: `TALLY_API_KEY=... python3 scripts/fetch_tally.py`, lalu `python3 -m http.server`.
+## Alur data
+- **Tally** → `scripts/fetch_tally.py` (GitHub Actions, tiap 5 menit, dan seketika lewat relay webhook di `relay/tally-ke-github.gs`).
+- **AIS** → `scripts/fetch_ais.py` (AISStream.io, pukul 11.40 WIB selama 40 menit untuk posisi 12.00 WIB, plus beberapa kali sehari).
+- **Cuaca** → dibaca langsung oleh browser dari API terbuka BMKG Maritim (`maritim.bmkg.go.id/marine2026-data`).
+- **Data kapal privat** (HP Nakhoda, senjata api) → `data/private/kapal.src.enc` (kunci `DATA_KEY`) diubah workflow menjadi `data/kapal.json.enc`.
+
+## Secrets (Settings > Secrets and variables > Actions)
+| Secret | Wajib | Isi |
+|---|---|---|
+| `DASHBOARD_PASSWORD` | ya | kata sandi dashboard |
+| `DATA_KEY` | ya | kunci data privat (diberikan sekali oleh penyusun) |
+| `TALLY_API_KEY` | untuk data terkini | Tally > Settings > API keys |
+| `AISSTREAM_API_KEY` | opsional | aisstream.io (gratis) |
+
+Uji lokal: `DASHBOARD_PASSWORD=uji DATA_KEY=... python3 scripts/fetch_tally.py --seed && python3 scripts/fetch_tally.py --kapal`, lalu `python3 -m http.server`.

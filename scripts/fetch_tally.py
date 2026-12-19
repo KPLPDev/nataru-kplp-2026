@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Ambil laporan harian KN dari Tally, buang nomor HP, tulis data/laporan.json, laporan.csv, ringkasan.json.
+"""Ambil laporan harian KN dari Tally dan tulis data/*.enc (terenkripsi kata sandi dashboard).
 
 Pakai:  TALLY_API_KEY=... DASHBOARD_PASSWORD=... python3 scripts/fetch_tally.py
-Uji:    python3 scripts/fetch_tally.py --from-file contoh_respons.json
-Hanya pustaka standar Python. Nomor HP (pelapor dan Nakhoda) tidak pernah ditulis ke keluaran.
+Tanpa TALLY_API_KEY: DATA_KEY=... DASHBOARD_PASSWORD=... python3 scripts/fetch_tally.py --seed
+  (memakai salinan awal terenkripsi di data/private/tally_awal.src.enc)
+Uji:    python3 scripts/fetch_tally.py --from-file contoh_respons.json --plain
+Data kapal privat (HP nakhoda, senjata api): data/private/kapal.src.enc (DATA_KEY) -> data/kapal.json.enc.
+HP pelapor tidak pernah dibawa. HP nakhoda dan foto hanya ada di berkas terenkripsi.
 """
 import csv, datetime, json, os, sys, urllib.request, urllib.error, time
 
@@ -23,7 +26,9 @@ LABELS = {
     "jk": "Jenis kejadian", "wk": "Waktu kejadian", "lk": "Lokasi atau posisi kejadian",
     "kr": "Kronologi singkat, jumlah korban, dan tindakan awal",
     "mcc": "Sudah dilaporkan ke MCC Hubla?", "nk": "Nama Nakhoda", "pl": "Nama pelapor dan jabatan",
+    "hp": "Nomor HP/WhatsApp Nakhoda",
 }
+FOTO = "Dokumentasi kegiatan atau kejadian"
 TRIM = {"kd": 300, "tm": 300, "kr": 600}
 COLS = ["id", "at", "d", "u", "kp", "st", "kt", "pos", "aw", "bbm", "kd", "rt", "j1", "j2", "nm", "bp",
         "ku", "cu", "tm", "kj", "jk", "wk", "lk", "kr", "mcc", "nk", "pl"]
@@ -86,6 +91,7 @@ def parse(pages):
                     ans = a["formattedAnswer"]
                 r[lab] = ans
             g = lambda k: flat(r.get(LABELS[k]))
+            fu = r.get(FOTO)
             row = {"id": s["id"], "at": s["submittedAt"]}
             for k in LABELS:
                 if k == "_kj": continue
@@ -93,6 +99,10 @@ def parse(pages):
                 row[k] = v[:TRIM[k]] if k in TRIM else v
             row["d"] = row["d"][:10] or row["at"][:10]
             row["kj"] = g("_kj").lower().startswith("ya")
+            if isinstance(fu, list):
+                ff = [{"n": f.get("name", ""), "u": f["url"], "t": f.get("mimeType", "")} for f in fu
+                      if isinstance(f, dict) and str(f.get("url", "")).startswith("https://")]
+                if ff: row["fu"] = ff
             rows[row["id"]] = row
     return sorted(rows.values(), key=lambda r: (r["d"], r["at"]))
 
@@ -148,15 +158,16 @@ def write(rows, source):
     if not pw and not plain:
         raise SystemExit("DASHBOARD_PASSWORD belum diatur (data hanya ditulis terenkripsi). Pakai --plain untuk uji lokal.")
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    h = hashlib.sha256(json.dumps(rows, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    h = hashlib.sha256((json.dumps(rows, sort_keys=True, ensure_ascii=False) + "|" +
+                        hashlib.sha256((pw or "").encode()).hexdigest()).encode()).hexdigest()
     hp = os.path.join(OUT, ".hash")
     if os.path.exists(hp) and open(hp).read().strip() == h:
         print("Tidak ada perubahan:", len(rows), "laporan"); return False
     doc = {"generatedAt": now, "form": FORM, "count": len(rows), "keterangan": source, "rows": rows}
     laporan = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     buf = io.StringIO(newline="")
-    w = csv.writer(buf, lineterminator="\n"); w.writerow(COLS)
-    for r in rows: w.writerow([("ya" if r[c] else "tidak") if c == "kj" else r.get(c, "") for c in COLS])
+    w = csv.writer(buf, lineterminator="\n"); w.writerow(COLS + ["foto"])
+    for r in rows: w.writerow([("ya" if r[c] else "tidak") if c == "kj" else r.get(c, "") for c in COLS] + [len(r.get("fu", []))])
     ring = json.dumps({"generatedAt": now, "perHari": summary(rows)}, ensure_ascii=False, indent=1)
     files = {"laporan.json": laporan, "laporan.csv": "\ufeff" + buf.getvalue(), "ringkasan.json": ring}
     for name, text in files.items():
@@ -172,13 +183,40 @@ def write(rows, source):
     return True
 
 
+def open_private(name):
+    """Buka berkas data/private/*.src.enc dengan secret DATA_KEY (AES-256-GCM, kunci acak 32 byte base64)."""
+    import base64
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    k = os.environ.get("DATA_KEY")
+    if not k: return None
+    o = json.load(open(os.path.join(OUT, "private", name), encoding="utf-8"))
+    return json.loads(AESGCM(base64.b64decode(k.strip())).decrypt(base64.b64decode(o["iv"]), base64.b64decode(o["ct"]), None))
+
+
+def write_kapal():
+    """Data kapal privat (HP nakhoda dari data saat ini, jumlah senjata api dan HMG) -> data/kapal.json.enc."""
+    import hashlib
+    pw = os.environ.get("DASHBOARD_PASSWORD")
+    src = os.path.join(OUT, "private", "kapal.src.enc")
+    if not pw or not os.environ.get("DATA_KEY") or not os.path.exists(src):
+        print("Data kapal privat dilewati (DATA_KEY atau DASHBOARD_PASSWORD belum ada)"); return
+    h = hashlib.sha256(open(src, "rb").read() + hashlib.sha256(pw.encode()).digest()).hexdigest()
+    hp = os.path.join(OUT, ".kapal_hash")
+    if os.path.exists(hp) and open(hp).read().strip() == h and os.path.exists(os.path.join(OUT, "kapal.json.enc")):
+        print("Data kapal tidak berubah"); return
+    data = open_private("kapal.src.enc")
+    open(os.path.join(OUT, "kapal.json.enc"), "w").write(encrypt(json.dumps(data, ensure_ascii=False, separators=(",", ":")), pw))
+    open(hp, "w").write(h)
+    print("Tertulis: data kapal privat", len(data), "kapal")
+
+
 if __name__ == "__main__":
-    if "--encrypt-existing" in sys.argv:
-        # satu kali: enkripsi salinan awal teks biasa yang sudah ada di data/
-        doc = json.load(open(os.path.join(OUT, "laporan.json"), encoding="utf-8"))
-        try: os.remove(os.path.join(OUT, ".hash"))
-        except FileNotFoundError: pass
-        write(doc["rows"], "salinan awal"); raise SystemExit(0)
+    if "--kapal" in sys.argv:
+        write_kapal(); raise SystemExit(0)
+    if "--seed" in sys.argv:
+        seed = open_private("tally_awal.src.enc")
+        if seed is None: raise SystemExit("DATA_KEY belum diatur")
+        write(parse([seed]), "salinan awal (belum ada TALLY_API_KEY)"); raise SystemExit(0)
     if len(sys.argv) > 2 and sys.argv[1] == "--from-file":
         pages = [json.load(open(sys.argv[2], encoding="utf-8"))]
         src = "contoh/awal dari berkas"

@@ -1,9 +1,12 @@
 # Pengawasan Nataru KPLP 2026/2027
 
-Dashboard laporan harian Kapal Negara (KN) selama Posko Terpadu Nataru, 18 Des 2026 sampai 6 Jan 2027.
-Data terbuka, disegarkan otomatis dari form Tally q5V9Wk kira-kira tiap 10 menit. Nomor HP sengaja tidak disertakan.
+Dashboard laporan harian Kapal Negara (KN), Posko Terpadu Nataru 18 Des 2026 sampai 6 Jan 2027.
+Data laporan dilindungi kata sandi: berkas di data/ berakhiran .enc dan terenkripsi (PBKDF2-SHA256 + AES-256-GCM).
+Cara membaca dengan kata sandi: lihat data/README.md (ada contoh skrip Python). Tanpa kata sandi, data tidak dapat dibaca.
 
-- data/ringkasan.json : ringkasan per tanggal (melapor, patroli, siaga, perbaikan, belum lapor, kejadian menonjol). Mulai dari sini.
-- data/laporan.json   : semua laporan, satu objek per laporan (kamus kolom di data/README.md)
-- data/laporan.csv    : isi sama dengan laporan.json, format CSV (UTF-8)
-- nataru.json         : daftar KN, UPT, area R1-R6, penugasan
+- data/ringkasan.json.enc : ringkasan per tanggal (melapor, patroli, siaga, perbaikan, belum lapor, kejadian). Mulai dari sini.
+- data/laporan.json.enc / laporan.csv.enc : semua laporan (termasuk HP Nakhoda dan tautan foto di JSON)
+- data/kapal.json.enc : per indeks kapal: hp Nakhoda, senjata api (jumlah, HMG)
+- data/ais.json.enc : posisi AIS terakhir dan posisi sekitar 12.00 WIB per tanggal, per MMSI
+- nataru.json : daftar KN (termasuk data kapal publik dan MMSI di ships[].d), UPT, area R1-R6, kode wilayah cuaca BMKG per rute (routes[].bmkg)
+- Cuaca: https://maritim.bmkg.go.id/marine2026-data/perairan/{kode}.json dan /pelabuhan/{kode}.json

@@ -1,6 +1,6 @@
 # Kamus data laporan harian KN
 
-Dibuat otomatis oleh `scripts/fetch_tally.py` dari form Tally `q5V9Wk`. Jangan diedit tangan. Nomor HP pelapor dan Nakhoda tidak pernah disalin ke sini.
+Dibuat otomatis oleh `scripts/fetch_tally.py` dari form Tally `q5V9Wk`. Jangan diedit tangan. Nomor HP pelapor tidak pernah disalin. HP Nakhoda dan tautan foto hanya ada di berkas terenkripsi.
 
 Berkas: `ringkasan.json` (per tanggal), `laporan.json` dan `laporan.csv` (semua laporan; satu laporan per baris, laporan KN yang sama di hari yang sama bisa lebih dari satu, ambil `at` terbaru).
 
@@ -19,5 +19,6 @@ Berkas: `ringkasan.json` (per tanggal), `laporan.json` dan `laporan.csv` (semua 
 | rt, j1, j2, nm, bp, ku, cu, tm | rute patroli, jam mulai, jam selesai, jarak (NM), BBM terpakai, kapal dipantau, cuaca, temuan |
 | kj | ada kejadian menonjol (true/false; "ya"/"tidak" di CSV) |
 | jk, wk, lk, kr, mcc | jenis, waktu, lokasi, kronologi kejadian; sudah lapor MCC Hubla |
-| nk | nama Nakhoda |
+| nk, hp | nama dan nomor HP/WA Nakhoda (hp tidak ada di CSV) |
+| fu | foto dokumentasi: daftar {n: nama berkas, u: tautan Tally, t: jenis} (tidak ada di CSV; CSV punya kolom jumlah foto) |
 | pl | nama pelapor dan jabatan |

@@ -1,0 +1,55 @@
+name: Posisi AIS KN
+
+# Posisi AIS dari AISStream.io (gratis). Perlu secret AISSTREAM_API_KEY; tanpa itu langkah dilewati.
+# Pukul 11.40 WIB mendengar 40 menit supaya posisi sekitar 12.00 WIB tertangkap (prioritas di peta).
+on:
+  schedule:
+    - cron: "40 4 * * *"
+    - cron: "0 1,8,11,14 * * *"
+  workflow_dispatch:
+    inputs:
+      menit:
+        description: "Lama mendengar (menit)"
+        default: "15"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ais
+  cancel-in-progress: false
+
+jobs:
+  ais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dengar AIS
+        id: ais
+        env:
+          AISSTREAM_API_KEY: ${{ secrets.AISSTREAM_API_KEY }}
+          DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
+          MENIT: ${{ github.event.schedule == '40 4 * * *' && '40' || inputs.menit || '15' }}
+        run: |
+          if [ -z "$AISSTREAM_API_KEY" ] || [ -z "$DASHBOARD_PASSWORD" ]; then
+            echo "::notice::AISSTREAM_API_KEY belum diatur, AIS dilewati"
+            exit 0
+          fi
+          pip install --quiet websockets cryptography
+          python3 scripts/fetch_ais.py "$MENIT"
+
+      - name: Simpan dan terbitkan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain data/)" ]; then echo "Tidak ada posisi baru"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ais.json.enc
+          git commit -m "Segarkan posisi AIS KN"
+          git pull --rebase --quiet
+          git push
+          gh workflow run sync-dan-deploy.yml --ref main
