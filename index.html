@@ -838,6 +838,7 @@ button.pl{border:0;cursor:pointer}
 <h3>Kotak angka = saringan cepat</h3><ul><li>Klik kotak <b>Patroli</b>, <b>Siaga</b>, <b>Perbaikan</b>, <b>Belum lapor</b>, <b>Kejadian</b>, <b>KN melapor</b>, atau <b>UPT lengkap</b>: peta hanya menampilkan item itu, dan tab <b>Fokus</b> memuat daftarnya.</li><li>Klik kotak yang sama lagi, atau <b>Hapus fokus</b> di bawah peta, untuk kembali.</li></ul>
 <h3>Mencari</h3><ul><li>Tab <b>UPT</b>: ketik nama UPT, provinsi, nama KN, nomor lambung, atau nama Nakhoda (misalnya <kbd>P.111</kbd> atau <kbd>Tanjung Priok</kbd>).</li><li>Klik nama UPT untuk terbang ke lokasinya; klik nomor lambung untuk membuka kartu KN.</li><li>Saringan: Pangkalan PLP, Ada yang belum lapor, Lengkap melapor, Penugasan Nataru, Tanpa KN.</li></ul>
 <h3>Peta</h3><ul><li>Geser dengan seret, perbesar dengan roda tetikus, cubit, atau klik ganda. <b>Layar penuh</b> memperbesar peta; <b>Seluruh Indonesia</b> mengembalikan tampilan; tombol <b>R1–R6</b> melompat ke rute.</li><li>Bawaan hanya KN rute prioritas R1–R6. Nyalakan <b>KN patroli sektor</b> atau <b>KN lainnya</b> di kotak Lapisan peta untuk kapal lain.</li><li>Posisi ikon KN: AIS sekitar pukul 12.00 WIB bila ada, lalu koordinat atau nama tempat di laporan Tally, lalu rencana penempatan. Sumbernya tertulis di kartu KN.</li><li>Lapisan <b>Cuaca BMKG</b> mewarnai perairan rute menurut tinggi gelombang (hijau tenang sampai merah tinggi). Label rute menampilkan gelombang tertinggi.</li></ul>
+<h3>Zona waktu</h3><ul><li>Waktu kirim laporan, waktu data disegarkan, dan prakiraan cuaca ditampilkan dalam <b>WIB</b>.</li><li>Jam patroli dan waktu kejadian adalah jam setempat yang diisi Nakhoda, ditandai WIB, WITA, atau WIT menurut provinsi UPT.</li><li>Posisi AIS diambil sekitar pukul 12.00 WIB (13.00 WITA, 14.00 WIT), satu waktu yang sama untuk semua KN.</li></ul>
 <h3>Kartu KN</h3><ul><li>Klik ikon KN: data Nataru hari itu (status, posisi, giat patroli, temuan, kendala, kejadian, foto, Nakhoda dan nomornya), lalu data kapal dari KPLP Maritime Directory (ukuran, AIS, senjata api).</li><li>Klik foto untuk membukanya ukuran penuh.</li></ul>
 <h3>Laporan WhatsApp</h3><ul><li>Tab <b>Area</b>: tombol <b>Laporan WA R1</b> dan seterusnya menyusun ringkasan rute (status KN, lokasi dan giat, kejadian, cuaca BMKG, saran). <b>Salin laporan WA semua rute</b> menggabungkan keenamnya.</li><li>Teks bisa disunting dulu, lalu <b>Salin teks</b> dan tempel di grup, atau <b>Kirim lewat WhatsApp</b>.</li></ul>
 <h3>Tampilan dan data</h3><ul><li><b>Tema</b> berganti terang atau gelap; pilihan diingat di perangkat ini.</li><li><b>Unduh CSV</b> di bawah judul mengunduh seluruh laporan (tanpa nomor HP).</li></ul></div></div>
@@ -865,6 +866,8 @@ const SITE="https://kplpdev.github.io/nataru-kplp-2026/";
 let N=null,ICONS={},sel=wib(),rows=new Map(),liveAt=null,mode="none",tab="area",pf="all",sf="all";
 let map,L1={},shipMk=[],uptMk=[],routeLbl={},cur=new Map(),LAST=new Map(),KAP={},AIS=null,GZ=[],FOC=null,focPrev={};
 const PO={maxWidth:360,autoPanPaddingTopLeft:[20,56],autoPanPaddingBottomRight:[20,24]};
+const TZ=pv=>/Papua|Maluku/i.test(pv||"")?"WIT":/Bali|Nusa Tenggara|Sulawesi|Gorontalo|Kalimantan (Selatan|Timur|Utara)/i.test(pv||"")?"WITA":"WIB";
+const tzI=i=>i==null?"":TZ(N.upts[N.ships[i].u].pv);
 const lyrOn=k=>{const c=document.querySelector(`[data-l="${k}"]`);return c&&c.checked};
 
 /* ---------- data laporan ---------- */
@@ -948,14 +951,14 @@ function shipPop(i){const s=N.ships[i],u=N.upts[s.u],r=cur.get(i),st=stOf(r&&r.s
  <tr><th>Penugasan</th><td>${esc(s.at)}${rr?`<br><b>R${rr.no}</b> ${esc(rr.nm)}`:s.m==="sektor"?"<br>Patroli sektor pangkalan":""}${s.nonaktif?"<br><i>Tidak aktif di direktori</i>":""}</td></tr>
  <tr><th>Status</th><td>${stHtml(st)}</td></tr>
  <tr><th>Posisi</th><td>${r?esc(r.pos)+"<br>":""}<span class="a">${esc(p.src)} · ${p.ll[0].toFixed(3)}, ${p.ll[1].toFixed(3)}${p.sog!=null?` · ${nf(p.sog)} kn`:""}</span></td></tr>`;
- if(r){if(r.rt||r.j1)h+=`<tr><th>Giat patroli</th><td>${esc(r.rt||"–")}${r.j1?`<br>${esc(r.j1)}–${esc(r.j2)} WIB`:""}${r.nm?` · ${esc(r.nm)} NM`:""}${r.bp?` · BBM ${esc(r.bp)} L`:""}${r.ku?`<br>${esc(r.ku)} kapal dipantau/diperiksa`:""}</td></tr>`;
+ if(r){if(r.rt||r.j1)h+=`<tr><th>Giat patroli</th><td>${esc(r.rt||"–")}${r.j1?`<br>${esc(r.j1)}–${esc(r.j2)} ${tzI(i)}`:""}${r.nm?` · ${esc(r.nm)} NM`:""}${r.bp?` · BBM ${esc(r.bp)} L`:""}${r.ku?`<br>${esc(r.ku)} kapal dipantau/diperiksa`:""}</td></tr>`;
   if(r.tm)h+=`<tr><th>Temuan</th><td>${esc(r.tm)}</td></tr>`;if(r.kd)h+=`<tr><th>Kendala</th><td>${esc(r.kd)}</td></tr>`;
   h+=`<tr><th>Kondisi teknis</th><td>${esc(r.kt||"–")}</td></tr><tr><th>Awak / BBM</th><td>${esc(r.aw||"–")} orang · ${esc(r.bbm||"–")} L</td></tr>`;
   if(r.cu)h+=`<tr><th>Cuaca dilapor</th><td>${esc(r.cu)}</td></tr>`}
  h+=`<tr><th>Nakhoda</th><td>${esc(nk.nm||"belum ada data")}${nk.hp?`<br><a href="tel:${esc(telHref(nk.hp))}">${esc(nk.hp)}</a> · <a href="https://wa.me/${esc(waNum(nk.hp))}" target="_blank" rel="noopener">WhatsApp</a>`:""}<br><span class="a">sumber: ${esc(nk.src)}</span></td></tr>`;
  if(r)h+=`<tr><th>Dilapor</th><td>${esc(r.pl)} · ${esc(dhm(r.at))} WIB</td></tr>`;
  h+=`</table>`;
- if(r&&r.kj)h+=`<div class="sec" style="color:var(--kj)">Kejadian menonjol</div><div><b>${esc(r.jk)}</b>${r.wk?" · "+esc(r.wk):""}${r.lk?" · "+esc(r.lk):""}</div><div>${esc(r.kr)}</div><div class="a">MCC Hubla: ${esc(r.mcc||"–")}</div>`;
+ if(r&&r.kj)h+=`<div class="sec" style="color:var(--kj)">Kejadian menonjol</div><div><b>${esc(r.jk)}</b>${r.wk?" · pukul "+esc(r.wk)+" "+tzI(i):""}${r.lk?" · "+esc(r.lk):""}</div><div>${esc(r.kr)}</div><div class="a">MCC Hubla: ${esc(r.mcc||"–")}</div>`;
  const fu=(r&&r.fu)||[];if(fu.length)h+=`<div class="sec">Foto dokumentasi (${fu.length})</div><div class="ph">${fu.slice(0,9).map(f=>/image/.test(f.t||"image")?`<a href="${esc(f.u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(f.u)}" alt="${esc(f.n)}" loading="lazy" referrerpolicy="no-referrer"></a>`:`<a href="${esc(f.u)}" target="_blank" rel="noopener noreferrer" class="fl">${esc(f.n)}</a>`).join("")}</div>`;
  else if(!r){const lr=LAST.get(i);if(lr)h+=`<div class="a" style="margin-top:6px">Laporan terakhir: ${esc(fmtD(lr.d))} (${esc(lr.st||"–")}).</div>`}
  h+=`<div class="sec">Data kapal · KPLP Maritime Directory</div><table>`;
@@ -1069,7 +1072,7 @@ function renderUpt(){const list=N.upts.map((u,ui)=>ui).filter(ui=>uptMatch(N.upt
   <div class="pills">${u.s.map(i=>{const s=N.ships[i],st=stOf(cur.get(i)&&cur.get(i).st);return `<button type="button" data-ship="${i}" class="pl ${st==="bel"?"bel":""} ${s.r||s.m==="sektor"?"nat":""}" style="--c:${STC[st][1]}" title="${esc(s.n)} · ${esc(s.at)}">${esc(s.pl)}</button>`}).join("")}</div></div>`}).join(""):`<p class="empty">Tidak ada UPT yang cocok dengan pencarian ini.</p>`}
 function renderKj(){const all=[...rows.values()].filter(r=>r.kj).sort((a,b)=>b.at.localeCompare(a.at));$("nKj").textContent=all.filter(r=>r.d===sel).length;$("nKj").classList.toggle("hot",all.some(r=>r.d===sel));
  $("p-kj").innerHTML=`<h2>Kejadian menonjol</h2><p class="hint">Seluruh kejadian yang dilaporkan lewat form, terbaru di atas. Kejadian hari terpilih ditandai belah ketupat oranye di peta.</p>`+
- (all.length?all.map(r=>{const i=shipFor(r);return `<div class="kj"><div class="h">${esc(r.jk||"Kejadian")}</div><div class="w">${esc(fmtD(r.d))}${r.wk?" · "+esc(r.wk):""} · ${esc(r.kp)} · ${esc(r.u)}</div><div>${esc(r.lk)}</div><div>${esc(r.kr)}</div>${r.fu?`<div class="w">📷 ${r.fu.length} foto di kartu KN</div>`:""}<div class="w">Dilaporkan ke MCC Hubla: ${esc(r.mcc||"–")}${i!=null?` · <button type="button" class="chp" data-ship="${i}" style="padding:1px 8px">Lihat di peta</button>`:""}</div></div>`}).join(""):`<p class="empty">Belum ada kejadian menonjol yang dilaporkan.</p>`)}
+ (all.length?all.map(r=>{const i=shipFor(r);return `<div class="kj"><div class="h">${esc(r.jk||"Kejadian")}</div><div class="w">${esc(fmtD(r.d))}${r.wk?" · pukul "+esc(r.wk)+" "+tzI(i):""} · ${esc(r.kp)} · ${esc(r.u)}</div><div>${esc(r.lk)}</div><div>${esc(r.kr)}</div>${r.fu?`<div class="w">📷 ${r.fu.length} foto di kartu KN</div>`:""}<div class="w">Dilaporkan ke MCC Hubla: ${esc(r.mcc||"–")}${i!=null?` · <button type="button" class="chp" data-ship="${i}" style="padding:1px 8px">Lihat di peta</button>`:""}</div></div>`}).join(""):`<p class="empty">Belum ada kejadian menonjol yang dilaporkan.</p>`)}
 function renderLap(){const d=[...cur.values()].sort((a,b)=>b.at.localeCompare(a.at));$("nLap").textContent=d.length;
  $("p-lap").innerHTML=`<h2>Laporan ${esc(fmtD(sel))}</h2><p class="hint">Laporan terakhir tiap KN pada tanggal ini. Isi form: <a href="${N.form.url}" target="_blank" rel="noopener">${N.form.url.replace("https://","")}</a></p>`+
  (d.length?d.map(r=>{const i=shipFor(r),st=stOf(r.st);return `<button type="button" class="it" ${i!=null?`data-ship="${i}"`:""}><div class="r1"><span class="nm">${esc(r.kp.replace(/ · Kelas.*/,""))}</span>${stHtml(st)}</div><div class="a">${esc(r.u)} · ${esc(r.kt)}${r.rt?" · "+esc(r.rt):""}${r.fu?" · 📷 "+r.fu.length:""}${r.kj?' · <b style="color:var(--kj)">kejadian</b>':""}</div></button>`}).join(""):`<p class="empty">Belum ada laporan untuk tanggal ini. Laporan masuk otomatis begitu Nakhoda atau petugas UPT mengisi form.</p>`)}
@@ -1099,14 +1102,14 @@ function waRoute(no,short){const r=N.routes.find(x=>x.no===no),{main,dk}=routeSh
  L2.push(`*R${r.no} ${r.nm}* (PPLP ${r.pplp})`);
  L2.push(`*Status KN (${lap.length}/${ids.length} melapor)*`);
  for(const i of ids){const s=N.ships[i],x=cur.get(i),st=stOf(x&&x.st),p=posOf(i);let t=`${STE[st]} ${s.n.replace(/^KN\.?\s*/,"KN ")} – ${STC[st][0]}`;
-  if(x){const loc=x.pos||"";const g=[];if(st==="pat"&&(x.rt||x.j1))g.push(`patroli ${x.rt||""}${x.j1?` ${x.j1}–${x.j2}`:""}${x.nm?`, ${x.nm} NM`:""}`.replace(/\s+/g," ").trim());
+  if(x){const loc=x.pos||"";const g=[];if(st==="pat"&&(x.rt||x.j1))g.push(`patroli ${x.rt||""}${x.j1?` ${x.j1}–${x.j2} ${tzI(i)}`:""}${x.nm?`, ${x.nm} NM`:""}`.replace(/\s+/g," ").trim());
    if(x.ku)g.push(`${x.ku} kapal dipantau/diperiksa`);if(x.tm)g.push(`temuan: ${x.tm}`);if(st==="rus"&&x.kd)g.push(`kendala: ${x.kd}`);
    t+=`. Posisi: ${loc||"–"}${p.k==="ais"?` (AIS ${hm(p.at)} WIB)`:""}${g.length?". "+g.join("; "):""}`}
   else if(p.k==="ais")t+=`. Posisi AIS ${hm(p.at)} WIB`;
   L2.push(t)}
  const kj=ids.filter(i=>cur.get(i)&&cur.get(i).kj).map(i=>cur.get(i));
  L2.push(`*Kejadian menonjol*`);
- if(kj.length)kj.forEach(x=>L2.push(`⚠️ ${x.jk||"Kejadian"}${x.wk?` pukul ${x.wk}`:""}${x.lk?` di ${x.lk}`:""}: ${x.kr||"–"} (MCC Hubla: ${x.mcc||"–"})`));else L2.push("Nihil.");
+ if(kj.length)kj.forEach(x=>L2.push(`⚠️ ${x.jk||"Kejadian"}${x.wk?` pukul ${x.wk} ${tzI(shipFor(x))}`:""}${x.lk?` di ${x.lk}`:""}: ${x.kr||"–"} (MCC Hubla: ${x.mcc||"–"})`));else L2.push("Nihil.");
  L2.push(`*Cuaca BMKG* (${w?w.lbl:"–"}${w&&w.issued?`, prakiraan terbit ${dhm(tsOf(w.issued))} WIB`:""})`);
  if(w&&w.ok){for(const x of [...w.areas,...w.ports]){if(!x.s)continue;const s=x.s;L2.push(`🌊 ${x.nm}: ${s.wx}, gelombang ${nf(s.hmin)}–${nf(s.hmax)} m (${wv(s.hmax)[1]}), angin ${s.from} ${s.wmin}–${s.wmax} kt${s.vis!=null?`, jarak pandang ${nf(s.vis)} km`:""}`)}}
  else L2.push("Prakiraan BMKG belum tersedia untuk tanggal ini.");
