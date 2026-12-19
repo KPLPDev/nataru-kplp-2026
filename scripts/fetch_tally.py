@@ -8,7 +8,7 @@ Uji:    python3 scripts/fetch_tally.py --from-file contoh_respons.json --plain
 Data kapal privat (HP nakhoda, senjata api): data/private/kapal.src.enc (DATA_KEY) -> data/kapal.json.enc.
 HP pelapor tidak pernah dibawa. HP nakhoda dan foto hanya ada di berkas terenkripsi.
 """
-import csv, datetime, json, os, sys, urllib.request, urllib.error, time
+import csv, datetime, json, os, re, sys, urllib.request, urllib.error, time
 
 FORM = "q5V9Wk"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -74,7 +74,8 @@ def parse(pages):
         d = p.get("data", p)
         qlabel, qopt = {}, {}
         for q in d.get("questions", []):
-            qlabel[q["id"]] = q.get("label") or q.get("title")
+            # label boleh diberi keterangan, misalnya "Jam mulai patroli (waktu setempat)"
+            qlabel[q["id"]] = re.sub(r"\s*\((waktu|jam) setempat[^)]*\)\s*$", "", q.get("label") or q.get("title") or "", flags=re.I) or None
             # Tally REST: jawaban pilihan bisa berupa UUID opsi; peta ke teksnya
             qopt[q["id"]] = {f.get("uuid"): f.get("title") for f in q.get("fields", []) if f.get("uuid")}
         for s in d.get("submissions", []):
