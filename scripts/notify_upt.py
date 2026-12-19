@@ -12,7 +12,7 @@ Mode:
   live  email dikirim ke alamat kantor UPT (hanya jika diaktifkan di workflow)
 Isi email memuat nama dan nomor HP Nakhoda untuk UPT-nya sendiri; tidak ada yang dicetak ke log.
 """
-import argparse, base64, datetime, json, os, random, re, smtplib, ssl, sys, time
+import argparse, base64, datetime, html, json, os, random, re, smtplib, ssl, sys, time
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, make_msgid
 
@@ -21,7 +21,8 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from fetch_tally import open_private  # noqa: E402
 
 FORM = "https://tally.so/r/q5V9Wk"
-SITE = "https://kplpdev.github.io/nataru-kplp-2026/"
+ASET = os.path.join(ROOT, "scripts", "email_assets")
+TTD = "Pengendalian Operasi Nasional Kapal Negara Patroli KPLP"
 OFFSET = {"WIB": 7, "WITA": 8, "WIT": 9}
 
 
@@ -70,23 +71,79 @@ def susun(zn, tanggal):
         baris = []
         for i in belum:
             s = nat["ships"][i]; l = last.get(i, {})
-            nk = l.get("nk") or s.get("nk") or "-"
-            hp = l.get("hp") or (kapal.get(str(i)) or {}).get("hp") or "-"
-            st = f"laporan terakhir {fmt_tgl(l['d'])}" if l else "belum pernah melapor"
-            baris.append(f"- {s['n']} (Kelas {s['k']}) · Nakhoda: {nk} · HP/WA: {hp} · {st}")
+            baris.append({"kn": s["n"], "k": s["k"], "nk": l.get("nk") or s.get("nk") or "-",
+                          "hp": l.get("hp") or (kapal.get(str(i)) or {}).get("hp") or "-",
+                          "st": f"laporan terakhir {fmt_tgl(l['d'])}" if l else "belum pernah melapor"})
         out.append({"upt": u["n"], "to": mail[u["n"]], "n": len(belum), "baris": baris})
     return out
 
 
-def badan(upt, tanggal, baris):
+def teks(upt, tanggal, baris):
+    b = [f"- {x['kn']} (Kelas {x['k']}) · Nakhoda: {x['nk']} · HP/WA: {x['hp']} · {x['st']}" for x in baris]
     return (f"Yth. Kepala {upt},\n\n"
-            f"Berdasarkan data dashboard siang ini, {len(baris)} Kapal Negara Patroli di wilayah kerja Bapak/Ibu belum mengisi "
-            f"laporan harian Waspam Nataru 2026/2027 untuk tanggal {fmt_tgl(tanggal)}:\n\n" + "\n".join(baris) +
+            f"Berdasarkan data siang ini, {len(baris)} Kapal Negara Patroli di wilayah kerja Bapak/Ibu belum mengisi "
+            f"laporan harian Waspam Nataru 2026/2027 untuk tanggal {fmt_tgl(tanggal)}:\n\n" + "\n".join(b) +
             f"\n\nMohon Nakhoda atau petugas UPT segera mengisi form berikut (satu formulir per kapal per hari):\n{FORM}\n\n"
-            f"Dashboard Posko: {SITE}\n\n"
-            "Apabila laporan sudah diisi, abaikan pesan ini; data diperbarui berkala.\n\n"
-            "Terima kasih.\nPosko Terpadu Nataru KPLP\n"
+            "Apabila laporan sudah diisi, abaikan pesan ini.\n\n"
+            f"Hormat kami,\n{TTD}\nDirektorat Kesatuan Penjagaan Laut dan Pantai\nDirektorat Jenderal Perhubungan Laut\nKementerian Perhubungan\n\n"
             "(Pesan otomatis. Mohon tidak membalas ke alamat pengirim ini.)\n")
+
+
+def html_email(upt, tanggal, baris, uji_ke=None):
+    """Email HTML bergaya dashboard dan deck DJPL: navy, aksen merah-biru Coast Guard, subjudul amber, kartu putih."""
+    e = html.escape
+    NAVY, RED, BLUE, AMBER, SLATE, BG = "#0B1F3A", "#C8102E", "#1F3F99", "#F2B33D", "#13202E", "#EEF2F6"
+    F = "font-family:'Segoe UI',Barlow,Arial,sans-serif"
+    rows = ""
+    for j, x in enumerate(baris):
+        hp = x["hp"]; tel = re.sub(r"[^\d+]", "", hp)
+        hp_h = f'<a href="tel:{e(tel)}" style="color:{BLUE};text-decoration:none">{e(hp)}</a>' if tel else e(hp)
+        bg = "#FFFFFF" if j % 2 == 0 else "#F5F8FB"
+        rows += (f'<tr style="background:{bg}"><td style="padding:10px 12px;border-bottom:1px solid #DDE3E8;{F};font-size:14px;color:{SLATE}">'
+                 f'<b>{e(x["kn"])}</b><br><span style="font-size:12px;color:#5B6B7A">Kelas {e(x["k"])} · {e(x["st"])}</span></td>'
+                 f'<td style="padding:10px 12px;border-bottom:1px solid #DDE3E8;{F};font-size:14px;color:{SLATE}">{e(x["nk"])}<br>'
+                 f'<span style="font-size:13px">{hp_h}</span></td></tr>')
+    ban = (f'<tr><td style="background:{AMBER};padding:8px 20px;{F};font-size:13px;color:{NAVY}"><b>[MODE UJI]</b> Seharusnya dikirim ke: {e(uji_ke)}</td></tr>' if uji_ke else "")
+    ikon = "".join(f'<td style="padding:0 3px;vertical-align:bottom"><img src="cid:kelas{k}" width="{w}" alt="Kelas {r}" style="display:block;border:0"></td>'
+                   for k, w, r in ((5, 36, "V"), (4, 40, "IV"), (3, 46, "III"), (2, 52, "II"), (1, 58, "I")))
+    return f"""<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:{BG}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{BG}"><tr><td align="center" style="padding:20px 10px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:10px;overflow:hidden">
+{ban}
+<tr><td style="background:{NAVY};padding:16px 20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td style="padding-right:10px"><img src="cid:kemenhub" height="42" alt="Kemenhub" style="display:block;border:0"></td>
+<td style="padding-right:14px"><img src="cid:kplp" height="42" alt="KPLP" style="display:block;border:0"></td>
+<td style="{F};color:#FFFFFF;font-size:12px;line-height:1.35">Kementerian Perhubungan<br>Direktorat Jenderal Perhubungan Laut<br><b>Direktorat Kesatuan Penjagaan Laut dan Pantai</b></td></tr></table></td></tr>
+<tr><td style="background:{RED};height:3px;line-height:3px;font-size:0">&nbsp;</td></tr>
+<tr><td style="background:{NAVY};padding:18px 20px 20px">
+<div style="{F};color:{AMBER};font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Pengingat laporan harian</div>
+<div style="{F};color:#FFFFFF;font-size:24px;font-weight:700;line-height:1.2;margin-top:4px">Waspam Nataru 2026/2027</div>
+<div style="{F};color:#C9D6E6;font-size:14px;margin-top:4px">{e(fmt_tgl(tanggal))} · {e(upt)}</div></td></tr>
+<tr><td style="padding:22px 20px 6px;{F};font-size:15px;line-height:1.55;color:{SLATE}">
+Yth. Kepala <b>{e(upt)}</b>,<br><br>Berdasarkan data siang ini, <b style="color:{RED}">{len(baris)} Kapal Negara Patroli</b> di wilayah kerja Bapak/Ibu belum mengisi laporan harian Waspam Nataru untuk tanggal {e(fmt_tgl(tanggal))}:</td></tr>
+<tr><td style="padding:10px 20px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #DDE3E8;border-radius:8px;overflow:hidden">
+<tr style="background:{NAVY}"><td style="padding:8px 12px;{F};font-size:12px;font-weight:600;color:{AMBER};text-transform:uppercase;letter-spacing:.05em">Kapal Negara</td><td style="padding:8px 12px;{F};font-size:12px;font-weight:600;color:{AMBER};text-transform:uppercase;letter-spacing:.05em">Nakhoda · HP/WA</td></tr>
+{rows}</table></td></tr>
+<tr><td style="padding:14px 20px 4px;{F};font-size:15px;line-height:1.55;color:{SLATE}">Mohon Nakhoda atau petugas UPT segera mengisi form laporan (satu formulir per kapal per hari):</td></tr>
+<tr><td align="left" style="padding:10px 20px 6px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:{RED};border-radius:8px"><a href="{FORM}" style="display:inline-block;padding:12px 22px;{F};font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none">Isi form laporan</a></td></tr></table></td></tr>
+<tr><td style="padding:6px 20px 0;{F};font-size:13px;color:#5B6B7A">Apabila laporan sudah diisi, abaikan pesan ini.</td></tr>
+<tr><td style="padding:22px 20px 18px;{F};font-size:14px;line-height:1.5;color:{SLATE}">Hormat kami,<br>
+<div style="margin-top:6px;padding-left:10px;border-left:3px solid {RED}"><b style="font-size:15px;color:{NAVY}">{TTD}</b><br>
+<span style="color:#5B6B7A">Direktorat Kesatuan Penjagaan Laut dan Pantai<br>Direktorat Jenderal Perhubungan Laut · Kementerian Perhubungan</span></div></td></tr>
+<tr><td style="background:{BG};padding:10px 20px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td style="{F};font-size:11px;color:#5B6B7A;vertical-align:bottom;padding-bottom:8px">Pesan otomatis. Mohon tidak membalas ke alamat pengirim ini.</td>
+<td align="right"><table role="presentation" cellpadding="0" cellspacing="0"><tr>{ikon}</tr></table></td></tr></table></td></tr>
+<tr><td style="background:{BLUE};height:4px;line-height:4px;font-size:0">&nbsp;</td></tr>
+</table></td></tr></table></body></html>"""
+
+
+def pasang(m, html_str, plain):
+    m.set_content(plain)
+    m.add_alternative(html_str, subtype="html")
+    body = m.get_body(("html",))
+    for cid, f in (("kemenhub", "kemenhub.png"), ("kplp", "kplp.png"), *[(f"kelas{k}", f"kelas{k}.png") for k in range(1, 6)]):
+        with open(os.path.join(ASET, f), "rb") as fh:
+            body.add_related(fh.read(), "image", "png", cid=f"<{cid}>")
 
 
 def main():
@@ -119,10 +176,11 @@ def main():
             subj = f"Pengingat laporan Nataru {fmt_tgl(tanggal)}: {x['n']} KN belum lapor ({x['upt']})"
             if a.mode == "test":
                 m["To"] = test_to; m["Subject"] = "[UJI] " + subj
-                m.set_content(f"[MODE UJI] Email ini seharusnya dikirim ke: {x['to']}\n\n" + badan(x["upt"], tanggal, x["baris"]))
+                pasang(m, html_email(x["upt"], tanggal, x["baris"], uji_ke=x["to"]),
+                       f"[MODE UJI] Email ini seharusnya dikirim ke: {x['to']}\n\n" + teks(x["upt"], tanggal, x["baris"]))
             else:
                 m["To"] = x["to"]; m["Subject"] = subj
-                m.set_content(badan(x["upt"], tanggal, x["baris"]))
+                pasang(m, html_email(x["upt"], tanggal, x["baris"]), teks(x["upt"], tanggal, x["baris"]))
             try:
                 sm.send_message(m); ok += 1
             except Exception as e:  # satu alamat gagal tidak menghentikan yang lain
