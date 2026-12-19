@@ -902,8 +902,8 @@ function parseLL(t,near){t=String(t||"");const ok=(a,b)=>a>-13&&a<9&&b>90&&b<143
 const MAXKM=150;
 function geo(text,nears,own){const dmin=ll=>Math.min(...nears.map(p=>km(ll,p)));
  const ll=parseLL(text,nears[0]);if(ll)return dmin(ll)<=600?{ll,how:"koordinat"}:null;
- const n=norm(text);if(n.length<5)return null;let best=null;
- for(const g of GZ){if(!n.includes(g.k))continue;const d=dmin(g.ll);if(d>MAXKM)continue;
+ const n=norm(text);if(n.length<5)return null;let best=null;const ns=n.replace(/ /g,"");
+ for(const g of GZ){if(!n.includes(g.k)&&!(g.k.length>=10&&ns.includes(g.k.replace(/ /g,""))))continue;const d=dmin(g.ll);if(d>MAXKM)continue;
   const sc=(g.ui!=null&&g.ui===own?60:0)+g.k.length*3-d/10;if(!best||sc>best.sc)best={sc,ll:g.ll,how:g.nm}}
  return best&&{ll:best.ll,how:"dekat "+best.how}}
 window.__geo=(t,nears,own)=>geo(t,nears,own);
