@@ -157,6 +157,11 @@ def main():
     tz = datetime.timezone(datetime.timedelta(hours=OFFSET[a.zona]))
     tanggal = a.tanggal or datetime.datetime.now(tz).strftime("%Y-%m-%d")
     daftar = susun(a.zona, tanggal)
+    # Alamat instansi (dephub/kemenhub) dilewati: hanya email dari database yang dikirimi (keputusan Mas, 19 Des 2026)
+    skip = tuple(d.strip().lower() for d in os.environ.get("NOTIFY_SKIP_DOMAINS", "dephub.go.id,kemenhub.go.id").split(",") if d.strip())
+    dilewati = [x for x in daftar if x["to"].lower().endswith(skip)] if skip else []
+    daftar = [x for x in daftar if x not in dilewati]
+    if dilewati: print(f"Dilewati karena alamat instansi: {len(dilewati)} UPT ({sum(x['n'] for x in dilewati)} KN).")
     if a.maks: daftar = daftar[:a.maks]
     print(f"Zona {a.zona}, tanggal {tanggal}: {len(daftar)} UPT punya KN belum lapor ({sum(x['n'] for x in daftar)} KN). Mode {a.mode}.")
     if a.mode == "dry" or not daftar: return
