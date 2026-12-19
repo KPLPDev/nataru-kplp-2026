@@ -65,31 +65,35 @@ def susun(zn, tanggal):
         if i not in last or last[i]["at"] < r["at"]: last[i] = r
     out = []
     for u in nat["upts"]:
-        if zona(u.get("pv")) != zn or u["n"] not in mail: continue
+        if zona(u.get("pv")) != zn: continue
         belum = [i for i in u["s"] if not nat["ships"][i].get("nonaktif") and i not in lapor]
         if not belum: continue
         baris = []
         for i in belum:
             s = nat["ships"][i]; l = last.get(i, {})
+            em = next((r["em"].strip() for r in sorted((r for r in rows if key.get(r["u"] + "|" + r["kp"]) == i and r.get("em", "").strip()), key=lambda r: r["at"], reverse=True)), "")
             baris.append({"kn": s["n"], "k": s["k"], "nk": l.get("nk") or s.get("nk") or "-",
                           "hp": l.get("hp") or (kapal.get(str(i)) or {}).get("hp") or "-",
-                          "st": f"laporan terakhir {fmt_tgl(l['d'])}" if l else "belum pernah melapor"})
-        out.append({"upt": u["n"], "to": mail[u["n"]], "n": len(belum), "baris": baris})
+                          "em": em if re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", em) else "", "st": f"laporan terakhir {fmt_tgl(l['d'])}" if l else "belum pernah melapor"})
+        out.append({"upt": u["n"], "to": mail.get(u["n"]), "n": len(belum), "baris": baris})
     return out
 
 
-def teks(upt, tanggal, baris):
+def teks(upt, tanggal, baris, nak=False):
     b = [f"- {x['kn']} (Kelas {x['k']}) · Nakhoda: {x['nk']} · HP/WA: {x['hp']} · {x['st']}" for x in baris]
-    return (f"Yth. Kepala {upt},\n\n"
-            f"Berdasarkan data siang ini, {len(baris)} Kapal Negara Patroli di wilayah kerja Bapak/Ibu belum mengisi "
+    sapa = "Yth. Bapak/Ibu Nakhoda," if nak else f"Yth. Kepala {upt},"
+    inti = (f"Berdasarkan data siang ini, {len(baris)} Kapal Negara Patroli yang Bapak/Ibu nakhodai belum mengisi " if nak else
+            f"Berdasarkan data siang ini, {len(baris)} Kapal Negara Patroli di wilayah kerja Bapak/Ibu belum mengisi ")
+    ajak = "Mohon segera mengisi form berikut" if nak else "Mohon Nakhoda atau petugas UPT segera mengisi form berikut"
+    return (f"{sapa}\n\n{inti}"
             f"laporan harian Waspam Nataru 2026/2027 untuk tanggal {fmt_tgl(tanggal)}:\n\n" + "\n".join(b) +
-            f"\n\nMohon Nakhoda atau petugas UPT segera mengisi form berikut (satu formulir per kapal per hari):\n{FORM}\n\n"
+            f"\n\n{ajak} (satu formulir per kapal per hari):\n{FORM}\n\n"
             "Apabila laporan sudah diisi, abaikan pesan ini.\n\n"
             f"Hormat kami,\n{TTD}\nDirektorat Kesatuan Pengawasan Laut dan Pelayaran\nDirektorat Jenderal Perhubungan Laut\nKementerian Perhubungan\n\n"
             "(Pesan pengingat otomatis dari Posko Nataru. Balas email ini bila ada nomor Nakhoda yang berubah atau UPT tidak lagi ingin menerima pengingat.)\n")
 
 
-def html_email(upt, tanggal, baris, uji_ke=None):
+def html_email(upt, tanggal, baris, uji_ke=None, nak=False):
     """Email HTML bergaya dashboard dan deck DJPL: navy, aksen merah-biru Coast Guard, subjudul amber, kartu putih."""
     e = html.escape
     NAVY, RED, BLUE, AMBER, SLATE, BG = "#0B1F3A", "#C8102E", "#1F3F99", "#F2B33D", "#13202E", "#EEF2F6"
@@ -103,6 +107,9 @@ def html_email(upt, tanggal, baris, uji_ke=None):
                  f'<b>{e(x["kn"])}</b><br><span style="font-size:12px;color:#5B6B7A">Kelas {e(x["k"])} · {e(x["st"])}</span></td>'
                  f'<td style="padding:10px 12px;border-bottom:1px solid #DDE3E8;{F};font-size:14px;color:{SLATE}">{e(x["nk"])}<br>'
                  f'<span style="font-size:13px">{hp_h}</span></td></tr>')
+    sapa_h = "Yth. Bapak/Ibu <b>Nakhoda</b>," if nak else f"Yth. Kepala <b>{e(upt)}</b>,"
+    wil_h = "yang Bapak/Ibu nakhodai" if nak else "di wilayah kerja Bapak/Ibu"
+    ajak_h = "Mohon segera mengisi form laporan" if nak else "Mohon Nakhoda atau petugas UPT segera mengisi form laporan"
     ban = (f'<tr><td style="background:{AMBER};padding:8px 20px;{F};font-size:13px;color:{NAVY}"><b>[MODE UJI]</b> Seharusnya dikirim ke: {e(uji_ke)}</td></tr>' if uji_ke else "")
     ikon = "".join(f'<td style="padding:0 3px;vertical-align:bottom"><img src="cid:kelas{k}" width="{w}" alt="Kelas {r}" style="display:block;border:0"></td>'
                    for k, w, r in ((5, 36, "V"), (4, 40, "IV"), (3, 46, "III"), (2, 52, "II"), (1, 58, "I")))
@@ -120,11 +127,11 @@ def html_email(upt, tanggal, baris, uji_ke=None):
 <div style="{F};color:#FFFFFF;font-size:24px;font-weight:700;line-height:1.2;margin-top:4px">Waspam Nataru 2026/2027</div>
 <div style="{F};color:#C9D6E6;font-size:14px;margin-top:4px">{e(fmt_tgl(tanggal))} · {e(upt)}</div></td></tr>
 <tr><td style="padding:22px 20px 6px;{F};font-size:15px;line-height:1.55;color:{SLATE}">
-Yth. Kepala <b>{e(upt)}</b>,<br><br>Berdasarkan data siang ini, <b style="color:{RED}">{len(baris)} Kapal Negara Patroli</b> di wilayah kerja Bapak/Ibu belum mengisi laporan harian Waspam Nataru untuk tanggal {e(fmt_tgl(tanggal))}:</td></tr>
+{sapa_h}<br><br>Berdasarkan data siang ini, <b style="color:{RED}">{len(baris)} Kapal Negara Patroli</b> {wil_h} belum mengisi laporan harian Waspam Nataru untuk tanggal {e(fmt_tgl(tanggal))}:</td></tr>
 <tr><td style="padding:10px 20px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #DDE3E8;border-radius:8px;overflow:hidden">
 <tr style="background:{NAVY}"><td style="padding:8px 12px;{F};font-size:12px;font-weight:600;color:{AMBER};text-transform:uppercase;letter-spacing:.05em">Kapal Negara</td><td style="padding:8px 12px;{F};font-size:12px;font-weight:600;color:{AMBER};text-transform:uppercase;letter-spacing:.05em">Nakhoda · HP/WA</td></tr>
 {rows}</table></td></tr>
-<tr><td style="padding:14px 20px 4px;{F};font-size:15px;line-height:1.55;color:{SLATE}">Mohon Nakhoda atau petugas UPT segera mengisi form laporan (satu formulir per kapal per hari):</td></tr>
+<tr><td style="padding:14px 20px 4px;{F};font-size:15px;line-height:1.55;color:{SLATE}">{ajak_h} (satu formulir per kapal per hari):</td></tr>
 <tr><td align="left" style="padding:10px 20px 6px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:{RED};border-radius:8px"><a href="{FORM}" style="display:inline-block;padding:12px 22px;{F};font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none">Isi form laporan</a></td></tr></table></td></tr>
 <tr><td style="padding:6px 20px 0;{F};font-size:13px;color:#5B6B7A">Apabila laporan sudah diisi, abaikan pesan ini.</td></tr>
 <tr><td style="padding:22px 20px 18px;{F};font-size:14px;line-height:1.5;color:{SLATE}">Hormat kami,<br>
@@ -156,15 +163,24 @@ def main():
     a = ap.parse_args()
     tz = datetime.timezone(datetime.timedelta(hours=OFFSET[a.zona]))
     tanggal = a.tanggal or datetime.datetime.now(tz).strftime("%Y-%m-%d")
-    daftar = susun(a.zona, tanggal)
+    semua = susun(a.zona, tanggal)
     # Alamat instansi (dephub/kemenhub) dilewati: hanya email dari database yang dikirimi (keputusan Mas, 19 Des 2026)
     skip = tuple(d.strip().lower() for d in os.environ.get("NOTIFY_SKIP_DOMAINS", "dephub.go.id,kemenhub.go.id").split(",") if d.strip())
-    dilewati = [x for x in daftar if x["to"].lower().endswith(skip)] if skip else []
-    daftar = [x for x in daftar if x not in dilewati]
+    pakai = lambda t: bool(t) and not (skip and t.lower().endswith(skip))
+    # 1) Email Nakhoda/penginput (dari kolom email di form Tally), satu email per alamat, didahulukan
+    per_em = {}
+    for x in semua:
+        for b in x["baris"]:
+            if b["em"] and pakai(b["em"]): per_em.setdefault(b["em"].lower(), {"upt": x["upt"], "baris": []})["baris"].append(b)
+    antrean = [{"jenis": "nak", "to": em, "upt": v["upt"], "n": len(v["baris"]), "baris": v["baris"]} for em, v in per_em.items()]
+    # 2) Email kantor UPT
+    dilewati = [x for x in semua if x["to"] and not pakai(x["to"])]
+    antrean += [dict(x, jenis="upt") for x in semua if pakai(x["to"])]
     if dilewati: print(f"Dilewati karena alamat instansi: {len(dilewati)} UPT ({sum(x['n'] for x in dilewati)} KN).")
-    if a.maks: daftar = daftar[:a.maks]
-    print(f"Zona {a.zona}, tanggal {tanggal}: {len(daftar)} UPT punya KN belum lapor ({sum(x['n'] for x in daftar)} KN). Mode {a.mode}.")
-    if a.mode == "dry" or not daftar: return
+    if a.maks: antrean = antrean[:a.maks]
+    nn = sum(1 for x in antrean if x["jenis"] == "nak")
+    print(f"Zona {a.zona}, tanggal {tanggal}: {len(antrean) - nn} UPT punya KN belum lapor ({sum(x['n'] for x in antrean if x['jenis'] == 'upt')} KN) dan {nn} email Nakhoda. Mode {a.mode}.")
+    if a.mode == "dry" or not antrean: return
     user, pw = os.environ.get("SMTP_USER"), os.environ.get("SMTP_PASS")
     if not user or not pw: raise SystemExit("SMTP_USER dan SMTP_PASS belum diatur")
     test_to = os.environ.get("SMTP_TEST_TO")
@@ -175,19 +191,21 @@ def main():
     with smtplib.SMTP(host, port, timeout=60) as sm:
         if os.environ.get("SMTP_STARTTLS", "1") != "0": sm.starttls(context=ssl.create_default_context())  # "0" hanya untuk uji lokal
         sm.login(user, pw)
-        for x in daftar:
+        for x in antrean:
+            nak = x["jenis"] == "nak"
             m = EmailMessage()
             m["From"] = formataddr((nama, user)); m["Date"] = formatdate(localtime=False); m["Message-ID"] = make_msgid(domain=user.split("@")[-1])
             m["Reply-To"] = formataddr((nama, user)); m["Auto-Submitted"] = "auto-generated"
             m["List-Unsubscribe"] = f"<mailto:{user}?subject=Berhenti%20pengingat%20Nataru>"
-            subj = f"Pengingat laporan Nataru {fmt_tgl(tanggal)}: {x['n']} KN belum lapor ({x['upt']})"
+            subj = (f"Pengingat laporan Nataru {fmt_tgl(tanggal)}: {', '.join(b['kn'] for b in x['baris'][:3])} belum lapor" if nak
+                    else f"Pengingat laporan Nataru {fmt_tgl(tanggal)}: {x['n']} KN belum lapor ({x['upt']})")
             if a.mode == "test":
                 m["To"] = test_to; m["Subject"] = "[UJI " + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime("%H:%M") + "] " + subj  # jam WIB agar tidak menumpuk di satu percakapan Gmail
-                pasang(m, html_email(x["upt"], tanggal, x["baris"], uji_ke=x["to"]),
-                       f"[MODE UJI] Email ini seharusnya dikirim ke: {x['to']}\n\n" + teks(x["upt"], tanggal, x["baris"]))
+                pasang(m, html_email(x["upt"], tanggal, x["baris"], uji_ke=x["to"], nak=nak),
+                       f"[MODE UJI] Email ini seharusnya dikirim ke: {x['to']}\n\n" + teks(x["upt"], tanggal, x["baris"], nak))
             else:
                 m["To"] = x["to"]; m["Subject"] = subj
-                pasang(m, html_email(x["upt"], tanggal, x["baris"]), teks(x["upt"], tanggal, x["baris"]))
+                pasang(m, html_email(x["upt"], tanggal, x["baris"], nak=nak), teks(x["upt"], tanggal, x["baris"], nak))
             try:
                 sm.send_message(m); ok += 1
             except Exception as e:  # satu alamat gagal tidak menghentikan yang lain

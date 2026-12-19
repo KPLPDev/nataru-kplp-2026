@@ -26,7 +26,7 @@ LABELS = {
     "jk": "Jenis kejadian", "wk": "Waktu kejadian", "lk": "Lokasi atau posisi kejadian",
     "kr": "Kronologi singkat, jumlah korban, dan tindakan awal",
     "mcc": "Sudah dilaporkan ke MCC Hubla?", "nk": "Nama Nakhoda", "pl": "Nama pelapor dan jabatan",
-    "hp": "Nomor HP/WhatsApp Nakhoda",
+    "hp": "Nomor HP/WhatsApp Nakhoda", "em": "Email Nakhoda (opsional)",
 }
 FOTO = "Dokumentasi kegiatan atau kejadian"
 TRIM = {"kd": 300, "tm": 300, "kr": 600}
