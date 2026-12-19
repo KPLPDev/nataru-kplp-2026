@@ -27,13 +27,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Tarik laporan dari Tally
+      - name: Tarik laporan dari Tally (terenkripsi)
         env:
           TALLY_API_KEY: ${{ secrets.TALLY_API_KEY }}
+          DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
         run: |
-          if [ -z "$TALLY_API_KEY" ]; then
-            echo "::warning::TALLY_API_KEY belum diatur, data tidak disegarkan"
+          if [ -z "$DASHBOARD_PASSWORD" ]; then
+            echo "::warning::DASHBOARD_PASSWORD belum diatur, data tidak disegarkan"
+          elif [ -z "$TALLY_API_KEY" ]; then
+            echo "::warning::TALLY_API_KEY belum diatur"
+            if [ -f data/laporan.json ]; then pip install --quiet cryptography && python3 scripts/fetch_tally.py --encrypt-existing; fi
           else
+            pip install --quiet cryptography
             python3 scripts/fetch_tally.py
           fi
 
@@ -45,7 +50,7 @@ jobs:
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/
+            git add -A data/
             git commit -m "Segarkan data laporan dari Tally"
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -56,6 +61,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html nataru.json icons.json base.json wilayah.json vendor data robots.txt llms.txt _site/
+          rm -f _site/data/.hash
 
       - uses: actions/configure-pages@v5
         if: steps.data.outputs.changed == 'true' || github.event_name != 'schedule'
