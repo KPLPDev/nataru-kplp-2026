@@ -1,0 +1,70 @@
+name: Sinkron Tally dan deploy
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "data/**"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  sync-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tarik laporan dari Tally
+        env:
+          TALLY_API_KEY: ${{ secrets.TALLY_API_KEY }}
+        run: |
+          if [ -z "$TALLY_API_KEY" ]; then
+            echo "::warning::TALLY_API_KEY belum diatur, data tidak disegarkan"
+          else
+            python3 scripts/fetch_tally.py
+          fi
+
+      - name: Simpan data bila berubah
+        id: data
+        run: |
+          if [ -z "$(git status --porcelain data/)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/
+            git commit -m "Segarkan data laporan dari Tally"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Siapkan berkas situs
+        if: steps.data.outputs.changed == 'true' || github.event_name != 'schedule'
+        run: |
+          mkdir -p _site
+          cp -r index.html nataru.json icons.json base.json wilayah.json vendor data robots.txt llms.txt _site/
+
+      - uses: actions/configure-pages@v5
+        if: steps.data.outputs.changed == 'true' || github.event_name != 'schedule'
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.data.outputs.changed == 'true' || github.event_name != 'schedule'
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+        if: steps.data.outputs.changed == 'true' || github.event_name != 'schedule'
