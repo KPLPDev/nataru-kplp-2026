@@ -1,0 +1,9 @@
+# Pengawasan Nataru KPLP 2026/2027
+
+Dashboard laporan harian Kapal Negara (KN) selama Posko Terpadu Nataru, 18 Des 2026 sampai 6 Jan 2027.
+Data terbuka, disegarkan otomatis dari form Tally q5V9Wk kira-kira tiap 10 menit. Nomor HP sengaja tidak disertakan.
+
+- data/ringkasan.json : ringkasan per tanggal (melapor, patroli, siaga, perbaikan, belum lapor, kejadian menonjol). Mulai dari sini.
+- data/laporan.json   : semua laporan, satu objek per laporan (kamus kolom di data/README.md)
+- data/laporan.csv    : isi sama dengan laporan.json, format CSV (UTF-8)
+- nataru.json         : daftar KN, UPT, area R1-R6, penugasan

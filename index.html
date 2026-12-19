@@ -1,0 +1,937 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pengawasan Nataru KPLP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* VOICE work: operations room board for Posko Nataru, read by pimpinan and MCC
+   IDEA the duty-officer sea chart with a daily muster sheet beside it
+   PICTURE the chart: R1-R6 watch circles, KN placements and every UPT ringed by today's report status
+   COLOUR navy band, sea blue-grey, status green/blue/red, KPLP red for areas
+   TYPE Barlow Condensed for figures and headings, Barlow for text
+   LAYOUT header with figures and the 20-day posko strip; map left, register right; phone: map then register */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+.leaflet-tile::selection {
+	background: transparent;
+}
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+.leaflet-container img.leaflet-tile {
+	mix-blend-mode: plus-lighter;
+}
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+.leaflet-pane         { z-index: 400; }
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; 
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; 
+	pointer-events: auto;
+	}
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+.leaflet-default-icon-path { 
+	background-image: url(images/marker-icon.png);
+	}
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+	margin: -10px auto 0;
+	pointer-events: auto;
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+@media print {
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+
+:root{color-scheme:light;--navy:#12305f;--bg:#f5f7f8;--panel:#fff;--fg:#13202e;--muted:#5b6b7a;--line:#dde3e8;--chip:#eef2f6;--sea:#cfe0ea;--land:#eef0ea;--land2:#e2e5df;--coast:#8ba3b5;
+--pat:#1f5fc4;--sia:#1d7a4f;--rus:#b3261e;--bel:#8a96a3;--kj:#c2410c;--area:#c8102e;--blue:#1f3f99;--peak:rgba(200,16,46,.13);
+--display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Barlow","Segoe UI",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--navy:#0b1f3f;--bg:#0c151e;--panel:#121d28;--fg:#e4ebf1;--muted:#93a4b4;--line:#243241;--chip:#1a2734;--sea:#0f2233;--land:#2a3540;--land2:#222b33;--coast:#4c6478;
+--pat:#6f9cff;--sia:#56c08d;--rus:#ef6b62;--bel:#6f7f8f;--kj:#f2a050;--area:#ff6b6b;--blue:#8aa7ff;--peak:rgba(255,107,107,.16)}}
+:root[data-theme="dark"]{color-scheme:dark;--navy:#0b1f3f;--bg:#0c151e;--panel:#121d28;--fg:#e4ebf1;--muted:#93a4b4;--line:#243241;--chip:#1a2734;--sea:#0f2233;--land:#2a3540;--land2:#222b33;--coast:#4c6478;
+--pat:#6f9cff;--sia:#56c08d;--rus:#ef6b62;--bel:#6f7f8f;--kj:#f2a050;--area:#ff6b6b;--blue:#8aa7ff;--peak:rgba(255,107,107,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--body);display:flex;flex-direction:column;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:2000;background:var(--navy)}
+button:not(:disabled),select,label,[role=tab],.it{cursor:pointer}
+header{background:var(--navy);color:#fff;padding:12px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:3px solid #c8102e;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:end}
+h1{margin:0;font:700 clamp(22px,2.6vw,32px)/1.05 var(--display);letter-spacing:-.01em}
+.sub{font-size:13px;opacity:.85;margin-top:3px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.ctl input[type=date]{font:inherit;font-size:15px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;color-scheme:dark}
+.ctl button{font:600 14px var(--body);padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff}
+.ctl button:hover{background:rgba(255,255,255,.12)}
+.src{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12.5px;opacity:.92}
+.src a{color:#9fd1ff}.src .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8a96a3;margin-right:6px}
+.src .dot.live{background:#5fd39a}.src .dot.sync{background:#f2c14e}
+.src button{font:600 12.5px var(--body);color:#fff;background:#c8102e;border:0;border-radius:6px;padding:4px 9px}
+.figs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;background:var(--panel);border-bottom:1px solid var(--line)}
+.fig{padding:10px 14px;border-right:1px solid var(--line)}
+.fig:last-child{border-right:0}
+.fig b{display:block;font:700 26px/1 var(--display);font-variant-numeric:tabular-nums}
+.fig span{font-size:12.5px;color:var(--muted)}
+.fig i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.strip{background:var(--panel);border-bottom:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.strip .lb{font:600 14px var(--display);color:var(--muted);line-height:1.15}
+.days{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;height:46px;align-items:end}
+.day{position:relative;height:100%;border:0;padding:0;background:transparent;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;border-radius:3px;font:inherit;color:var(--muted)}
+.day.pk{background:var(--peak)}
+.day .bar{background:var(--sia);border-radius:2px 2px 0 0;min-height:2px;opacity:.85}
+.day .dl{font:600 11px/1 var(--display);text-align:center;padding:2px 0 1px;font-variant-numeric:tabular-nums}
+.day.sel{outline:2px solid var(--blue);outline-offset:-1px}
+.day.today .dl{color:var(--fg);text-decoration:underline}
+.day:hover{background:var(--chip)}
+.day:focus-visible,.tabs button:focus-visible,.it:focus-visible,input:focus-visible,select:focus-visible,.ctl button:focus-visible,.chp:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
+#map{min-height:0;background:var(--sea)}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+.tabs{position:sticky;top:0;z-index:5;display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
+.tabs button{flex:1;font:600 15px/1 var(--display);padding:12px 4px 9px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted)}
+.tabs button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--area)}
+.tabs .n{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:99px;background:var(--chip);color:var(--fg);font-size:12px}
+.tabs .n.hot{background:var(--kj);color:#fff}
+.pane{padding:12px 16px 20px}
+.pane h2{margin:4px 0 8px;font:600 17px/1.2 var(--display)}
+.hint{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.card{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.card .hd{display:flex;gap:10px;align-items:center;padding:8px 10px;background:var(--chip);border:0;width:100%;text-align:left;font:inherit;color:var(--fg)}
+.rb{flex:none;font:700 13px/1 var(--display);color:#fff;background:#c8102e;border-radius:5px;padding:4px 6px}
+.card .t{font:600 15.5px/1.15 var(--display)}
+.card .m{font-size:12px;color:var(--muted)}
+.card .bd{padding:6px 10px 8px;font-size:13px}
+.kl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:3px 0;border-bottom:1px dashed var(--line)}
+.kl:last-child{border-bottom:0}
+.kl .a{font-size:12px;color:var(--muted)}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;white-space:nowrap}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.st.bel::before{background:transparent;border:2px solid var(--c);width:7px;height:7px}
+.grp{font:600 12.5px var(--display);color:var(--muted);margin:8px 0 2px;letter-spacing:.01em}
+.fbar{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.fbar input[type=search],.fbar select{width:100%;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.chps{display:flex;flex-wrap:wrap;gap:6px}
+.chp{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--fg)}
+.chp[aria-pressed=true]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.it{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);font:inherit;padding:8px 2px}
+.it:hover{background:var(--chip)}
+.it .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.it .nm{font-weight:600}
+.it .ct{font:600 13px var(--display);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.pl{font:600 11.5px/1 var(--display);padding:3px 6px;border-radius:99px;color:#fff;background:var(--c);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pl.bel{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--c)}
+.pl.nat{box-shadow:0 0 0 2px #c8102e}
+.kj{border-left:3px solid var(--kj);padding:8px 10px;margin-bottom:10px;background:var(--chip);border-radius:0 8px 8px 0;font-size:13px}
+.kj .h{font-weight:600}
+.kj .w{font-size:12px;color:var(--muted)}
+.empty{padding:16px 4px;color:var(--muted);font-size:13.5px}
+.lyrs{position:absolute;z-index:500;right:10px;top:10px;background:var(--panel);color:var(--fg);border-radius:10px;box-shadow:0 1px 2px rgba(10,30,60,.15),0 6px 18px rgba(10,30,60,.12);padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:3px;max-width:230px}
+.lyrs label{display:flex;gap:7px;align-items:center}
+.lyrs .lg{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin-top:4px;padding-top:5px}
+.mapw{position:relative;min-height:0;display:flex}
+.mapw #map{flex:1}
+.kn{display:flex;flex-direction:column;align-items:center}
+.kn img{display:block;width:var(--w)!important;height:auto!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.kn .p{margin-top:1px;font:600 11px/1 var(--display);padding:2px 5px;border-radius:99px;color:#fff;background:var(--c);white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.kn .p.bel{background:#fff;color:#13202e;box-shadow:inset 0 0 0 1.5px var(--c),0 1px 2px rgba(0,0,0,.3)}
+.rlab{font:700 13px/1 var(--display);color:#fff;background:#c8102e;border:1.5px solid #fff;border-radius:5px;padding:3px 6px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.plbl{font:700 12px var(--display);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;pointer-events:none;color:var(--c);opacity:.85}
+.kjm{width:16px;height:16px;background:var(--kj);transform:rotate(45deg);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.leaflet-container{background:var(--sea);font-family:var(--body)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--fg)}
+.leaflet-popup-content{margin:0;width:300px!important;font-size:13px}
+.pp-h{background:var(--navy);color:#fff;border-radius:12px 12px 0 0;padding:10px 30px 8px 12px}
+.pp-h b{display:block;font:700 18px/1.1 var(--display)}
+.pp-h span{font-size:12px;opacity:.85}
+.pp-b{padding:8px 12px 10px;max-height:min(50vh,420px);overflow-y:auto}
+.pp-b table{border-collapse:collapse;width:100%}
+.pp-b th{text-align:left;font-weight:500;color:var(--muted);padding:2px 8px 2px 0;vertical-align:top;white-space:nowrap;font-size:12px}
+.pp-b td{padding:2px 0;vertical-align:top}
+.pp-b .sec{margin-top:8px;padding-top:6px;border-top:1px solid var(--line);font:600 13px var(--display)}
+.leaflet-container a.leaflet-popup-close-button{color:#fff}
+.leaflet-control-zoom a{background:var(--panel)!important;color:var(--fg)!important}
+.foot{flex:none;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));font-size:12px;color:var(--muted);background:var(--panel);border-top:1px solid var(--line)}
+@media (max-width:1100px){.figs{grid-template-columns:repeat(4,minmax(0,1fr))}.fig:nth-child(4){border-right:0}.fig:nth-child(n+5){border-top:1px solid var(--line)}}
+@media (max-width:860px){
+ html,body{height:auto}body{display:block}
+ header{grid-template-columns:minmax(0,1fr)}.ctl{justify-content:flex-start}
+ main{display:flex;flex-direction:column}
+ .mapw{height:60vh;min-height:360px}
+ aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
+ .tabs button,.chp,.ctl button{min-height:44px}
+ .strip{grid-template-columns:minmax(0,1fr)}
+ .day .dl{font-size:10px}
+ .lyrs{top:auto;bottom:10px;right:10px;max-width:200px}
+}
+@media (max-width:520px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{border-right:1px solid var(--line)!important;border-top:1px solid var(--line)}.day:nth-child(even) .dl{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<header>
+ <div>
+  <h1>Pengawasan Nataru KPLP 2026/2027</h1>
+  <div class="sub" id="phase">Posko Terpadu 18 Desember 2026 sampai 6 Januari 2027</div>
+ </div>
+ <div class="ctl">
+  <button type="button" id="prev" aria-label="Hari sebelumnya">‹</button>
+  <label for="dt" class="fl" style="position:absolute;left:-9999px">Tanggal laporan</label>
+  <input type="date" id="dt">
+  <button type="button" id="next" aria-label="Hari berikutnya">›</button>
+  <button type="button" id="today">Hari ini</button>
+ </div>
+ <div class="src"><span id="srcTxt"><span class="dot"></span>Memuat data laporan…</span><span id="srcNote"></span></div>
+</header>
+<section class="figs" aria-label="Ringkasan laporan harian">
+ <div class="fig"><b id="fLap">–</b><span>KN melapor dari <span id="fTot">–</span> KN aktif</span></div>
+ <div class="fig"><b id="fPat">–</b><span><i style="--c:var(--pat)"></i>Patroli</span></div>
+ <div class="fig"><b id="fSia">–</b><span><i style="--c:var(--sia)"></i>Siaga di dermaga</span></div>
+ <div class="fig"><b id="fRus">–</b><span><i style="--c:var(--rus)"></i>Perbaikan / tidak siap</span></div>
+ <div class="fig"><b id="fBel">–</b><span><i style="--c:var(--bel)"></i>Belum lapor</span></div>
+ <div class="fig"><b id="fKj">–</b><span><i style="--c:var(--kj)"></i>Kejadian menonjol</span></div>
+ <div class="fig"><b id="fUpt">–</b><span>UPT lengkap melapor</span></div>
+</section>
+<section class="strip" aria-label="Kalender Posko">
+ <div class="lb">Masa Posko<br><span style="font-weight:500;font-size:12px">arsir merah = puncak arus</span></div>
+ <div class="days" id="days"></div>
+</section>
+<main>
+ <div class="mapw">
+  <div id="map" aria-label="Peta pengawasan Nataru"></div>
+  <div class="lyrs" id="lyrs">
+   <label><input type="checkbox" data-l="area" checked> Area pengawasan R1–R6</label>
+   <label><input type="checkbox" data-l="kn" checked> KN penugasan Nataru</label>
+   <label><input type="checkbox" data-l="upt" checked> UPT dan status lapor</label>
+   <label><input type="checkbox" data-l="all"> Semua KN aktif</label>
+   <label><input type="checkbox" data-l="kj" checked> Kejadian menonjol</label>
+   <label><input type="checkbox" data-l="pplp" checked> Wilayah PPLP</label>
+   <div class="lg"><span>Titik UPT: hijau semua KN lapor, kuning sebagian, kosong belum ada</span><span class="st" style="--c:var(--pat)">Patroli</span><span class="st" style="--c:var(--sia)">Siaga</span><span class="st" style="--c:var(--rus)">Perbaikan</span><span class="st bel" style="--c:var(--bel)">Belum lapor</span></div>
+  </div>
+ </div>
+ <aside>
+  <div class="tabs" role="tablist">
+   <button role="tab" aria-selected="true" data-t="area">Area</button>
+   <button role="tab" aria-selected="false" data-t="upt">UPT</button>
+   <button role="tab" aria-selected="false" data-t="kj">Kejadian<span class="n" id="nKj">0</span></button>
+   <button role="tab" aria-selected="false" data-t="lap">Laporan<span class="n" id="nLap">0</span></button>
+  </div>
+  <div class="pane" id="p-area"></div>
+  <div class="pane" id="p-upt" hidden>
+   <div class="fbar">
+    <input type="search" id="q" placeholder="Cari UPT atau nomor lambung" aria-label="Cari UPT atau nomor lambung">
+    <div class="chps" id="pf"></div>
+    <div class="chps" id="sf">
+     <button type="button" class="chp" data-s="all" aria-pressed="true">Semua UPT ber-KN</button>
+     <button type="button" class="chp" data-s="bel" aria-pressed="false">Ada yang belum lapor</button>
+     <button type="button" class="chp" data-s="nat" aria-pressed="false">Penugasan Nataru</button>
+     <button type="button" class="chp" data-s="nokn" aria-pressed="false">Tanpa KN</button>
+    </div>
+   </div>
+   <div id="uptList"></div>
+  </div>
+  <div class="pane" id="p-kj" hidden></div>
+  <div class="pane" id="p-lap" hidden></div>
+ </aside>
+</main>
+<div class="foot" id="foot"></div>
+<script src="vendor/leaflet.js"></script>
+<script>
+{
+const FORM="q5V9Wk",SRV="Claude";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const wib=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+const addD=(d,n)=>{const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const BL=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const fmtD=d=>{const [y,m,dd]=d.split("-");return +dd+" "+BL[+m-1]+" "+y};
+const STC={pat:["Patroli","var(--pat)"],sia:["Siaga di dermaga","var(--sia)"],rus:["Perbaikan / tidak siap","var(--rus)"],bel:["Belum lapor","var(--bel)"]};
+const stOf=t=>!t?"bel":/patroli/i.test(t)?"pat":/perbaikan|tidak siap/i.test(t)?"rus":"sia";
+let N=null,ICONS={},sel=wib(),rows=new Map(),liveAt=null,syncAt=null,mode="none",tab="area",pf="all",sf="all",canEdit=false,dbRef=null,lastPush={};
+let map,L1={},shipMk=[],uptMk=[];
+
+/* ---------- data laporan (data/laporan.json, disegarkan terjadwal dari Tally) ---------- */
+let SK=new Map();
+function shipFor(r){return SK.get(r.u+"|"+r.kp)}
+function dayRows(d){const by=new Map();for(const r of rows.values()){if(r.d!==d)continue;const i=shipFor(r);const k=i??("x"+r.kp);const o=by.get(k);if(!o||o.at<r.at)by.set(k,r)}return by}
+
+/* ---------- peta ---------- */
+function icon(s,st){const ic=ICONS[s.k]||ICONS.V;const w=Math.round(ic.w*.8);
+ return L.divIcon({className:"",iconSize:[60,30],iconAnchor:[30,10],html:`<div class="kn"><img src="${ic.src}" style="--w:${w}px" alt=""><span class="p ${st==="bel"?"bel":""}" style="--c:${STC[st][1]}">${esc(s.pl)}</span></div>`})}
+function shipPop(i){const s=N.ships[i],u=N.upts[s.u],r=cur.get(i),st=stOf(r&&r.st);
+ const rr=s.r?N.routes.find(x=>x.no===s.r):null;
+ let h=`<div class="pp-h"><b>${esc(s.n)}</b><span>Kelas ${esc(s.k)} · ${esc(u.n)}</span></div><div class="pp-b"><table>
+ <tr><th>Penugasan</th><td>${esc(s.at)}${rr?`<br><b>R${rr.no}</b> ${esc(rr.nm)}`:""}${s.nonaktif?"<br><i>Tidak aktif di direktori, tidak ada di form</i>":""}</td></tr>
+ <tr><th>Status ${esc(fmtD(sel))}</th><td><span class="st ${st==="bel"?"bel":""}" style="--c:${STC[st][1]}">${STC[st][0]}</span></td></tr>`;
+ if(r){h+=`<tr><th>Kondisi teknis</th><td>${esc(r.kt)}</td></tr><tr><th>Posisi</th><td>${esc(r.pos)}</td></tr><tr><th>Awak / BBM</th><td>${esc(r.aw||"–")} orang · ${esc(r.bbm||"–")} L</td></tr>`;
+  if(r.rt)h+=`<tr><th>Patroli</th><td>${esc(r.rt)}${r.j1?` · ${esc(r.j1)}–${esc(r.j2)}`:""}${r.nm?` · ${esc(r.nm)} NM`:""}</td></tr>`;
+  if(r.kd)h+=`<tr><th>Kendala</th><td>${esc(r.kd)}</td></tr>`;if(r.tm)h+=`<tr><th>Temuan</th><td>${esc(r.tm)}</td></tr>`;
+  h+=`<tr><th>Dilapor</th><td>${esc(r.pl)} · ${esc(new Date(r.at).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}))} WIB</td></tr>`}
+ const nk=(r&&r.nk)||s.nk;
+ h+=`<tr><th>Nakhoda</th><td>${esc(nk||"belum ada data")}</td></tr></table>`;
+ if(r&&r.kj)h+=`<div class="sec" style="color:var(--kj)">Kejadian menonjol</div><div>${esc(r.jk)} · ${esc(r.wk)} · ${esc(r.lk)}</div><div>${esc(r.kr)}</div><div class="hint">MCC Hubla: ${esc(r.mcc||"–")}</div>`;
+ return h+"</div>"}
+function uptPop(ui){const u=N.upts[ui];let h=`<div class="pp-h"><b>${esc(u.n)}</b><span>${esc(N.pplp[u.p]?N.pplp[u.p].nm:"")}${u.pv?" · "+esc(u.pv):""}</span></div><div class="pp-b">`;
+ if(!u.s.length)return h+`<p class="hint">UPT ini tidak memiliki KN aktif.</p></div>`;
+ h+=`<div class="grp">Penempatan dan status ${esc(fmtD(sel))}</div>`;
+ for(const i of u.s){const s=N.ships[i],r=cur.get(i),st=stOf(r&&r.st);
+  h+=`<div class="kl"><div><b>${esc(s.n)}</b> <span class="a">Kelas ${esc(s.k)}</span><div class="a">${esc(s.at)}${s.r?" · R"+s.r:""}</div>${r&&r.kj?`<div style="color:var(--kj);font-size:12px">Kejadian: ${esc(r.jk)}</div>`:""}</div><span class="st ${st==="bel"?"bel":""}" style="--c:${STC[st][1]}">${STC[st][0]}</span></div>`}
+ return h+"</div>"}
+function buildMap(base,wil){
+ map=L.map("map",{zoomControl:true,preferCanvas:true,minZoom:4,maxBounds:[[-16,88],[12,148]],worldCopyJump:false,zoomSnap:.25}).fitBounds([[-10.5,95],[5.5,141]]);
+ const fit=()=>{map.invalidateSize();map.fitBounds([[-10.5,95],[5.5,141]],{padding:[8,8]})};requestAnimationFrame(fit);new ResizeObserver(()=>map.invalidateSize()).observe($("map"));
+ const cs=getComputedStyle(document.documentElement),cv=n=>cs.getPropertyValue(n).trim();
+ L.geoJSON(base,{style:f=>({color:cv("--coast"),weight:.6,fillColor:f.properties.name==="Indonesia"?cv("--land"):cv("--land2"),fillOpacity:1}),interactive:false}).addTo(map);
+ L1.pplp=L.geoJSON(wil,{style:f=>({color:f.properties.warna,weight:1.1,fillColor:f.properties.warna,fillOpacity:.07,dashArray:"4 3"}),interactive:false}).addTo(map);
+ for(const k in N.pplp){const p=N.pplp[k];L.marker(p.lbl,{interactive:false,icon:L.divIcon({className:"",html:`<span class="plbl" style="--c:${p.c}">PPLP ${esc(p.nm.replace(/PPLP Kelas I+ /,""))}</span>`,iconSize:[0,0]})}).addTo(L1.pplp)}
+ L1.area=L.layerGroup().addTo(map);
+ for(const r of N.routes){const a=cv("--area")||"#c8102e";
+  L.circle(r.c,{radius:r.rkm*1000,color:a,weight:1.4,dashArray:"6 5",fillColor:a,fillOpacity:.08}).bindTooltip(`R${r.no} ${r.nm}`).on("click",()=>openRoute(r.no)).addTo(L1.area);
+  L.polyline(r.line,{color:a,weight:3.5,opacity:.9,lineCap:"round"}).addTo(L1.area);
+  r.line.forEach(p=>L.circleMarker(p,{radius:4,color:a,weight:2,fillColor:"#fff",fillOpacity:1}).addTo(L1.area));
+  const off=r.rkm/111*.72;L.marker([r.c[0]+off,r.c[1]+off],{icon:L.divIcon({className:"",html:`<span class="rlab">R${r.no}</span>`,iconSize:[30,20],iconAnchor:[15,10]})}).on("click",()=>openRoute(r.no)).addTo(L1.area)}
+ L1.upt=L.layerGroup().addTo(map);L1.all=L.layerGroup();L1.kn=L.layerGroup().addTo(map);L1.kj=L.layerGroup().addTo(map);
+ N.upts.forEach((u,ui)=>{const m=L.circleMarker([u.la,u.lo],{radius:u.s.length?Math.min(4+u.s.length*1.2,11):3.5,weight:2,fillOpacity:.9});m.bindPopup(()=>uptPop(ui),{maxWidth:320});m.addTo(L1.upt);uptMk[ui]=m});
+ N.ships.forEach((s,i)=>{if(s.m==="rute"||s.m==="sektor"){const m=L.marker(s.pos,{icon:icon(s,"bel"),zIndexOffset:s.m==="rute"?500:0});m.bindPopup(()=>shipPop(i),{maxWidth:320});m.addTo(L1.kn);shipMk[i]=m}
+  else{const m=L.circleMarker(s.pos,{radius:4,weight:1.5,fillOpacity:.95});m.bindPopup(()=>shipPop(i),{maxWidth:320});m.addTo(L1.all);shipMk[i]=m}});
+ $("lyrs").addEventListener("change",e=>{const l=e.target.dataset.l;if(!l)return;e.target.checked?L1[l].addTo(map):L1[l].remove()});
+}
+let cur=new Map();
+function paintMap(){if(!map)return;
+ N.ships.forEach((s,i)=>{const m=shipMk[i];if(!m)return;const st=stOf(cur.get(i)&&cur.get(i).st);
+  if(m.setIcon)m.setIcon(icon(s,st));else{const c=getComputedStyle(document.documentElement).getPropertyValue(st==="pat"?"--pat":st==="sia"?"--sia":st==="rus"?"--rus":"--bel").trim();m.setStyle({color:st==="bel"?c:"#fff",fillColor:st==="bel"?"#fff":c})}});
+ const cs=getComputedStyle(document.documentElement),cv=n=>cs.getPropertyValue(n).trim();
+ N.upts.forEach((u,ui)=>{const m=uptMk[ui];if(!u.s.length){m.setStyle({color:cv("--bel"),fillColor:cv("--panel"),fillOpacity:1,weight:1.5});return}
+  const lap=u.s.filter(i=>cur.has(i)).length,act=u.s.filter(i=>!N.ships[i].nonaktif).length;
+  if(!lap){m.setStyle({color:cv("--bel"),fillColor:cv("--panel"),fillOpacity:1,weight:2});return}
+  m.setStyle({color:"#fff",fillColor:lap>=act?cv("--sia"):"#d9a21a",fillOpacity:.95,weight:1.5})});
+ L1.kj.clearLayers();
+ for(const [i,r] of cur){if(!r.kj||typeof i!=="number")continue;const s=N.ships[i];
+  L.marker(s.pos,{zIndexOffset:900,icon:L.divIcon({className:"",html:'<div class="kjm"></div>',iconSize:[16,16],iconAnchor:[8,22]})}).bindPopup(()=>shipPop(i),{maxWidth:320}).addTo(L1.kj)}}
+function openRoute(no){setTab("area");const el=document.getElementById("r"+no);if(el){el.scrollIntoView({block:"start",behavior:"smooth"})}}
+function flyShip(i){const s=N.ships[i];if(!map)return;if(!map.hasLayer(L1.all)&&!(s.m==="rute"||s.m==="sektor")){L1.all.addTo(map);document.querySelector('[data-l=all]').checked=true}
+ map.flyTo(s.pos,9,{duration:.6});setTimeout(()=>shipMk[i].openPopup(),650);if(innerWidth<860)$("map").scrollIntoView({behavior:"smooth"})}
+function flyUpt(ui){const u=N.upts[ui];map.flyTo([u.la,u.lo],9,{duration:.6});setTimeout(()=>uptMk[ui].openPopup(),650);if(innerWidth<860)$("map").scrollIntoView({behavior:"smooth"})}
+
+/* ---------- panel ---------- */
+const stHtml=st=>`<span class="st ${st==="bel"?"bel":""}" style="--c:${STC[st][1]}">${STC[st][0]}</span>`;
+function kLine(i){const s=N.ships[i],r=cur.get(i),st=stOf(r&&r.st);
+ return `<button type="button" class="it kl" data-ship="${i}" style="padding:4px 2px"><div><b>${esc(s.n)}</b> <span class="a">Kelas ${esc(s.k)}</span><div class="a">${esc(s.at)}</div></div>${stHtml(st)}</button>`}
+function renderArea(){let h=`<h2>Area pengawasan dan penempatan KN</h2><p class="hint">Sesuai Rencana Operasi Waspam Nataru 2026/2027. Status mengikuti laporan harian tanggal ${esc(fmtD(sel))}.</p>`;
+ for(const r of N.routes){const main=N.ships.map((s,i)=>i).filter(i=>N.ships[i].r===r.no&&N.ships[i].m!=="dukung"),dk=N.ships.map((s,i)=>i).filter(i=>N.ships[i].r===r.no&&N.ships[i].m==="dukung");
+  const lap=[...main,...dk].filter(i=>cur.has(i)).length;
+  h+=`<div class="card" id="r${r.no}"><button type="button" class="hd" data-route="${r.no}"><span class="rb">R${r.no}</span><span><span class="t">${esc(r.nm)}</span><br><span class="m">PPLP ${esc(r.pplp)} · ${lap} dari ${main.length+dk.length} KN melapor</span></span></button><div class="bd">
+  ${r.ket.map(k=>`<div class="a" style="font-size:12px;color:var(--muted)">${esc(k)}</div>`).join("")}<div class="a" style="font-size:12px;color:var(--muted)">Posisi siaga: ${esc(r.siaga)}. ${esc(r.cat)}</div>
+  <div class="grp">KN Pangkalan PLP</div>${main.map(kLine).join("")}${dk.length?`<div class="grp">KN KSOP/UPP di pelabuhan rute</div>${dk.map(kLine).join("")}`:""}</div></div>`}
+ const sek=N.ships.map((s,i)=>i).filter(i=>N.ships[i].m==="sektor"&&!N.ships[i].r);
+ h+=`<div class="card"><div class="hd" style="cursor:default"><span class="rb" style="background:var(--navy)">S</span><span><span class="t">Patroli sektor pangkalan</span><br><span class="m">KN PPLP di luar rute R1–R6</span></span></div><div class="bd">${sek.map(kLine).join("")}</div></div>`;
+ $("p-area").innerHTML=h}
+function uptMatch(u,ui){const q=$("q").value.trim().toLowerCase();if(pf!=="all"&&u.p!==pf)return false;
+ if(sf==="nokn")return!u.s.length;if(!u.s.length&&!q)return sf==="all"?false:false;
+ if(sf==="bel"&&!u.s.some(i=>!cur.has(i)&&!N.ships[i].nonaktif))return false;if(sf==="nat"&&!u.s.some(i=>N.ships[i].r||N.ships[i].m==="sektor"))return false;
+ if(!q)return true;return u.n.toLowerCase().includes(q)||(u.pv||"").toLowerCase().includes(q)||u.s.some(i=>N.ships[i].pl.toLowerCase().includes(q)||N.ships[i].n.toLowerCase().includes(q))}
+function renderUpt(){const list=N.upts.map((u,ui)=>ui).filter(ui=>uptMatch(N.upts[ui],ui));
+ list.sort((a,b)=>N.upts[b].s.length-N.upts[a].s.length||N.upts[a].n.localeCompare(N.upts[b].n,"id"));
+ $("uptList").innerHTML=list.length?list.map(ui=>{const u=N.upts[ui],lap=u.s.filter(i=>cur.has(i)).length;
+  return `<button type="button" class="it" data-upt="${ui}"><div class="r1"><span class="nm">${esc(u.n)}</span><span class="ct">${u.s.length?`${lap}/${u.s.length} lapor`:"tanpa KN"}</span></div>
+  <div class="a" style="font-size:12px;color:var(--muted)">${u.pplp?"Pangkalan PLP":esc(N.pplp[u.p]?N.pplp[u.p].nm:"")}${u.pv?" · "+esc(u.pv):""}${u.luar?" · di luar matriks KP-DJPL 592":""}</div>
+  <div class="pills">${u.s.map(i=>{const s=N.ships[i],st=stOf(cur.get(i)&&cur.get(i).st);return `<span class="pl ${st==="bel"?"bel":""} ${s.r||s.m==="sektor"?"nat":""}" style="--c:${STC[st][1]}" title="${esc(s.at)}">${esc(s.pl)}</span>`}).join("")}</div></button>`}).join(""):`<p class="empty">Tidak ada UPT yang cocok dengan pencarian ini.</p>`}
+function renderKj(){const all=[...rows.values()].filter(r=>r.kj).sort((a,b)=>b.at.localeCompare(a.at));$("nKj").textContent=all.filter(r=>r.d===sel).length;$("nKj").classList.toggle("hot",all.some(r=>r.d===sel));
+ $("p-kj").innerHTML=`<h2>Kejadian menonjol</h2><p class="hint">Seluruh kejadian yang dilaporkan lewat form, terbaru di atas. Kejadian hari terpilih ditandai belah ketupat oranye di peta.</p>`+
+ (all.length?all.map(r=>{const i=shipFor(r);return `<div class="kj"><div class="h">${esc(r.jk||"Kejadian")}</div><div class="w">${esc(fmtD(r.d))}${r.wk?" · "+esc(r.wk):""} · ${esc(r.kp)} · ${esc(r.u)}</div><div>${esc(r.lk)}</div><div>${esc(r.kr)}</div><div class="w">Dilaporkan ke MCC Hubla: ${esc(r.mcc||"–")}${i!=null?` · <button type="button" class="chp" data-ship="${i}" style="padding:1px 8px">Lihat di peta</button>`:""}</div></div>`}).join(""):`<p class="empty">Belum ada kejadian menonjol yang dilaporkan.</p>`)}
+function renderLap(){const d=[...cur.values()].sort((a,b)=>b.at.localeCompare(a.at));$("nLap").textContent=d.length;
+ $("p-lap").innerHTML=`<h2>Laporan ${esc(fmtD(sel))}</h2><p class="hint">Laporan terakhir tiap KN pada tanggal ini. Isi form: <a href="${N.form.url}" target="_blank" rel="noopener">${N.form.url.replace("https://","")}</a></p>`+
+ (d.length?d.map(r=>{const i=shipFor(r),st=stOf(r.st);return `<button type="button" class="it" ${i!=null?`data-ship="${i}"`:""}><div class="r1"><span class="nm">${esc(r.kp.replace(/ · Kelas.*/,""))}</span>${stHtml(st)}</div><div style="font-size:12px;color:var(--muted)">${esc(r.u)} · ${esc(r.kt)}${r.rt?" · "+esc(r.rt):""}${r.kj?' · <b style="color:var(--kj)">kejadian</b>':""}</div></button>`}).join(""):`<p class="empty">Belum ada laporan untuk tanggal ini. Laporan masuk otomatis begitu Nakhoda atau petugas UPT mengisi form.</p>`)}
+function renderFigs(){const tot=N.ships.filter(s=>!s.nonaktif).length;let c={pat:0,sia:0,rus:0};let kj=0;
+ for(const [i,r] of cur){if(typeof i!=="number")continue;c[stOf(r.st)]++;if(r.kj)kj++}
+ const lap=[...cur.keys()].filter(k=>typeof k==="number").length;
+ $("fLap").textContent=lap;$("fTot").textContent=tot;$("fPat").textContent=c.pat;$("fSia").textContent=c.sia;$("fRus").textContent=c.rus;$("fBel").textContent=tot-lap;$("fKj").textContent=kj;
+ const wk=N.upts.filter(u=>u.s.some(i=>!N.ships[i].nonaktif));$("fUpt").textContent=wk.filter(u=>u.s.every(i=>N.ships[i].nonaktif||cur.has(i))).length+"/"+wk.length}
+function renderDays(){const [a,b]=N.periode.posko;const ds=[];for(let d=a;d<=b;d=addD(d,1))ds.push(d);
+ const tot=N.ships.filter(s=>!s.nonaktif).length,pk=new Set();N.periode.puncak.forEach(([x,y])=>{for(let d=x;d<=y;d=addD(d,1))pk.add(d)});
+ const cnt={};for(const r of rows.values()){const i=shipFor(r);if(i==null)continue;(cnt[r.d]=cnt[r.d]||new Set()).add(i)}
+ $("days").style.setProperty("--n",ds.length);const td=wib();
+ $("days").innerHTML=ds.map(d=>{const n=cnt[d]?cnt[d].size:0,h=Math.max(2,Math.round(n/tot*30));
+  return `<button type="button" class="day ${pk.has(d)?"pk":""} ${d===sel?"sel":""} ${d===td?"today":""}" data-d="${d}" title="${fmtD(d)}: ${n} KN melapor${pk.has(d)?" · puncak arus":""}"><span class="bar" style="height:${h}px"></span><span class="dl">${+d.slice(8)}</span></button>`}).join("")}
+function phase(){const t=wib(),[a,b]=N.periode.posko;let s;
+ if(t<a){const n=Math.round((new Date(a)-new Date(t))/864e5);s=`Persiapan · Posko Terpadu dimulai 18 Desember 2026 (${n} hari lagi)`}
+ else if(t<=b){const n=Math.round((new Date(t)-new Date(a))/864e5)+1;s=`Hari ke-${n} Posko Terpadu (18 Desember 2026 sampai 6 Januari 2027)`}
+ else s="Posko Terpadu selesai 6 Januari 2027 · rekap sampai 8 Januari 2027";$("phase").textContent=s}
+function render(){cur=dayRows(sel);$("dt").value=sel;renderFigs();renderDays();paintMap();renderArea();renderUpt();renderKj();renderLap()}
+function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));["area","upt","kj","lap"].forEach(x=>$("p-"+x).hidden=x!==t)}
+
+/* ---------- sumber data ---------- */
+function srcLine(){const t=x=>new Date(x).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"});
+ if(mode==="live")$("srcTxt").innerHTML=`<span class="dot live"></span>Data dari form Tally · disegarkan ${t(liveAt)} WIB · ${rows.size} laporan · <a href="data/laporan.csv">CSV</a> · <a href="data/laporan.json">JSON</a>`;
+ else $("srcTxt").innerHTML=`<span class="dot"></span>Belum ada laporan masuk`}
+async function loadData(){
+ try{const r=await fetch("data/laporan.json?t="+Math.floor(Date.now()/60000),{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();
+  if(d.generatedAt===liveAt&&mode==="live")return;
+  rows=new Map(d.rows.map(x=>[x.id,x]));mode="live";liveAt=d.generatedAt;$("srcNote").textContent="";srcLine();render()}
+ catch(e){$("srcNote").textContent="Data laporan belum bisa dimuat; mencoba lagi."}}
+async function boot(){
+ const [n,ic,base,wil]=await Promise.all(["nataru.json","icons.json","base.json","wilayah.json"].map(f=>fetch(f).then(r=>r.json())));
+ N=n;ICONS=ic;N.ships.forEach((s,i)=>{if(s.tu)SK.set(s.tu+"|"+s.tl,i)});
+ const pp=[["all","Semua PPLP"],...Object.entries(N.pplp).map(([k,p])=>[k,p.nm.replace(/PPLP Kelas I+ /,"")])];
+ $("pf").innerHTML=pp.map(([k,t])=>`<button type="button" class="chp" data-p="${k}" aria-pressed="${k==="all"}">${esc(t)}</button>`).join("");
+ $("foot").textContent="Sumber: "+N.sumber.join(" · ")+". Laporan harian: form Tally "+N.form.url.replace("https://","")+". Data terbuka: data/laporan.json, data/laporan.csv, data/ringkasan.json. Nomor HP tidak ditampilkan.";
+ phase();buildMap(base,wil);render();srcLine();
+ await loadData();setInterval(loadData,120000);
+}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-ship],[data-upt],[data-d],[data-t],[data-p],[data-s],[data-route]");if(!t)return;
+ if(t.dataset.ship!=null)flyShip(+t.dataset.ship);else if(t.dataset.upt!=null)flyUpt(+t.dataset.upt);else if(t.dataset.d){sel=t.dataset.d;render()}
+ else if(t.dataset.t)setTab(t.dataset.t);else if(t.dataset.p){pf=t.dataset.p;document.querySelectorAll("#pf .chp").forEach(b=>b.setAttribute("aria-pressed",b===t));renderUpt()}
+ else if(t.dataset.s){sf=t.dataset.s;document.querySelectorAll("#sf .chp").forEach(b=>b.setAttribute("aria-pressed",b===t));renderUpt()}
+ else if(t.dataset.route){const r=N.routes.find(x=>x.no===+t.dataset.route);map.flyToBounds(L.latLng(r.c).toBounds(r.rkm*2000),{duration:.6})}});
+$("q").addEventListener("input",()=>renderUpt());
+$("dt").addEventListener("change",e=>{if(e.target.value){sel=e.target.value;render()}});
+$("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};$("today").onclick=()=>{sel=wib();render()};
+boot().catch(()=>{$("srcTxt").textContent="Data peta gagal dimuat. Muat ulang halaman."});
+}
+</script>
+
+</body></html>
