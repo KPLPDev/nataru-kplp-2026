@@ -112,7 +112,7 @@ def html_email(upt, tanggal, baris, uji_ke=None):
 {ban}
 <tr><td style="background:{NAVY};padding:16px 20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="padding-right:10px"><img src="cid:kemenhub" height="42" alt="Kemenhub" style="display:block;border:0"></td>
-<td style="padding-right:14px"><img src="cid:kplp" height="42" alt="KPLP" style="display:block;border:0"></td>
+<td style="padding-right:14px"><img src="cid:kplp" height="42" alt="Dit. KPLP" style="display:block;border:0"></td>
 <td style="{F};color:#FFFFFF;font-size:12px;line-height:1.35">Kementerian Perhubungan<br>Direktorat Jenderal Perhubungan Laut<br><b>Direktorat Kesatuan Penjagaan Laut dan Pantai</b></td></tr></table></td></tr>
 <tr><td style="background:{RED};height:3px;line-height:3px;font-size:0">&nbsp;</td></tr>
 <tr><td style="background:{NAVY};padding:18px 20px 20px">
