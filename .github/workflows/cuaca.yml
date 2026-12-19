@@ -1,0 +1,36 @@
+name: Cuaca BMKG semua perairan
+
+# Prakiraan BMKG Maritim untuk semua wilayah perairan (API terbuka, tanpa kunci), tiap 3 jam.
+on:
+  schedule:
+    - cron: "20 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: cuaca
+  cancel-in-progress: false
+
+jobs:
+  cuaca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tarik prakiraan BMKG
+        run: python3 scripts/fetch_bmkg.py
+      - name: Simpan dan terbitkan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain data/)" ]; then echo "Tidak berubah"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cuaca.json
+          git commit -m "Segarkan prakiraan cuaca BMKG"
+          git pull --rebase --quiet
+          git push
+          gh workflow run sync-dan-deploy.yml --ref main
