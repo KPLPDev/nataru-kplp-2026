@@ -1123,7 +1123,7 @@ function waRoute(no,short){const r=N.routes.find(x=>x.no===no),{main,dk}=routeSh
  L2.push(`*R${r.no} ${r.nm}* (PPLP ${r.pplp})`);
  if(!ids.length)L2.push(`_Tidak ada KN kelas terpilih di rute ini._`);
  L2.push(`*Status KN (${lap.length}/${ids.length} melapor)*`);
- for(const i of ids){const s=N.ships[i],x=cur.get(i),st=stOf(x&&x.st),p=posOf(i);let t=`${STE[st]} ${s.n.replace(/^KN\.?\s*/,"KN ")} – ${STC[st][0]}`;
+ for(const i of ids){const s=N.ships[i],x=cur.get(i),st=stOf(x&&x.st),p=posOf(i);let t=`${STE[st]} ${s.n.replace(/^KN\.?\s*/,"KN ")}${s.tu?` (${s.tu})`:""} – ${STC[st][0]}`;
   if(x){const loc=x.pos||"";const g=[];if(st==="pat"&&(x.rt||x.j1))g.push(`patroli ${x.rt||""}${x.j1?` ${x.j1}–${x.j2} ${tzI(i)}`:""}${x.nm?`, ${x.nm} NM`:""}`.replace(/\s+/g," ").trim());
    if(x.ku)g.push(`${x.ku} kapal dipantau/diperiksa`);if(x.tm)g.push(`temuan: ${x.tm}`);if(st==="rus"&&x.kd)g.push(`kendala: ${x.kd}`);
    t+=`. Posisi: ${loc||"–"}${p.k==="ais"?` (AIS ${hm(p.at)} WIB)`:""}${g.length?". "+g.join("; "):""}`}
@@ -1141,8 +1141,8 @@ function waRoute(no,short){const r=N.routes.find(x=>x.no===no),{main,dk}=routeSh
   else if(md.length)sg.push(`Gelombang sedang (1,25–2,5 m) di ${md.map(x=>x.nm).join(", ")}: waspadai kapal kecil dan tradisional, pastikan jaket keselamatan penumpang tersedia.`);
   if(wxRank(w.wx)>=wxRank("hujan lebat"))sg.push(`Diprakirakan ${w.wx.toLowerCase()}: siagakan KN untuk SAR dan pantau jarak pandang alur pelayaran.`);
   if(w.gust>=25)sg.push(`Hembusan angin hingga ${w.gust} knot: periksa tali tambat KN dan kapal di dermaga.`)}
- const bel=ids.filter(i=>!cur.has(i)&&!N.ships[i].nonaktif);if(bel.length)sg.push(`${bel.length} KN belum lapor (${bel.map(i=>N.ships[i].pl).join(", ")}): minta Nakhoda segera mengisi form ${N.form.url}.`);
- const rus=ids.filter(i=>cur.get(i)&&stOf(cur.get(i).st)==="rus");if(rus.length)sg.push(`${rus.map(i=>N.ships[i].pl).join(", ")} tidak siap: siapkan KN pengganti atau dukungan UPT terdekat.`);
+ const bel=ids.filter(i=>!cur.has(i)&&!N.ships[i].nonaktif);if(bel.length)sg.push(`${bel.length} KN belum lapor (${bel.map(i=>N.ships[i].pl+(N.ships[i].tu?` – ${N.ships[i].tu}`:"")).join("; ")}): minta Nakhoda segera mengisi form ${N.form.url}.`);
+ const rus=ids.filter(i=>cur.get(i)&&stOf(cur.get(i).st)==="rus");if(rus.length)sg.push(`${rus.map(i=>N.ships[i].pl+(N.ships[i].tu?` – ${N.ships[i].tu}`:"")).join("; ")} tidak siap: siapkan KN pengganti atau dukungan UPT terdekat.`);
  const nm=kj.filter(x=>!/^ya/i.test(x.mcc||""));if(nm.length)sg.push(`Pastikan ${nm.length} kejadian sudah dilaporkan ke MCC Hubla.`);
  if(lap.length&&!ids.some(i=>cur.get(i)&&stOf(cur.get(i).st)==="pat"))sg.push("Belum ada KN berpatroli di rute ini hari ini: jadwalkan patroli sesuai Renops.");
  const nx=[0,1,2].map(n=>addD(sel,n)).filter(d=>pk.has(d));if(nx.length)sg.push(`${nx[0]===sel?"Hari ini puncak arus":"Puncak arus "+fmtD(nx[0])}: tingkatkan pengawasan kelaiklautan, muatan, dan jumlah penumpang di pelabuhan rute.`);
