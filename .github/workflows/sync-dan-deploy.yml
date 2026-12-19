@@ -60,7 +60,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A data/
             git commit -m "Segarkan data laporan dari Tally"
-            git pull --rebase --quiet
+            git pull --rebase -X theirs --quiet  # bentrok pada data/ diselesaikan dengan data yang baru dibuat proses ini
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
@@ -68,7 +68,7 @@ jobs:
       - name: Siapkan berkas situs
         if: steps.data.outputs.changed == 'true' || github.event_name != 'schedule'
         run: |
-          git pull --rebase --quiet || true
+          git pull --rebase -X theirs --quiet || git rebase --abort || true
           mkdir -p _site
           cp -r index.html nataru.json icons.json base.json wilayah.json vendor data robots.txt llms.txt _site/
           rm -rf _site/data/private _site/data/.hash _site/data/.kapal_hash
