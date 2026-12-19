@@ -1,4 +1,4 @@
-<!doctype html><html class="locked" data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Pengawasan Nataru KPLP</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -709,21 +709,20 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
  .lyrs{top:auto;bottom:10px;right:10px;max-width:200px}
 }
 @media (max-width:520px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{border-right:1px solid var(--line)!important;border-top:1px solid var(--line)}.day:nth-child(even) .dl{visibility:hidden}}
-/* kunci, tombol alat, pencarian, bantuan */
-html.locked body>header,html.locked body>section,html.locked body>main,html.locked body>.foot{visibility:hidden}
-.gate{position:fixed;inset:0;z-index:5000;display:none;place-items:center;padding:20px;background:var(--bg);color:var(--fg)}
-html.locked .gate{display:grid}
-.gate form,.help{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:20px;width:min(360px,100%);box-sizing:border-box}
-.gate h2,.help h2{margin:0 0 10px}
-.gate input,.cari input,.cari select{width:100%;box-sizing:border-box;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);font:inherit}
-.gate button,.cari .btn,.help button{min-height:40px;margin-top:10px;padding:6px 14px;border:0;border-radius:6px;background:#12305f;color:#fff;font:inherit;font-weight:600;cursor:pointer}
-.gate .err{color:#c8102e;min-height:1.4em;margin:6px 0 0}
-.cari .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
-.cari label{font-size:12px;color:var(--muted)}
-.help{width:min(520px,calc(100% - 32px));max-height:85vh;overflow:auto}
-.help::backdrop{background:rgba(0,0,0,.5)}
-.help li{margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.gate{position:fixed;inset:0;z-index:5000;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:16px}
+.gate form{background:var(--panel);color:var(--fg);border-radius:12px;padding:24px;max-width:360px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.35);border-top:4px solid var(--area)}
+.gate h2{font:700 24px var(--display);margin:0 0 4px}.gate p{margin:0 0 14px;color:var(--muted);font-size:13px}
+.gate input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.gate button{margin-top:12px;width:100%;font:600 15px var(--body);padding:10px;border:0;border-radius:8px;background:var(--navy);color:#fff;min-height:44px}
+.gate .err{color:var(--rus);font-size:13px;min-height:18px;margin-top:8px}
+.help{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:12px}
+.help>div{background:var(--panel);color:var(--fg);border-radius:12px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:18px 22px;line-height:1.5}
+.help h2{font:700 24px var(--display);margin:0 0 6px}.help h3{font:700 16px var(--display);letter-spacing:.02em;margin:14px 0 4px;color:var(--blue);text-transform:uppercase}
+.help ul{margin:0;padding-left:18px}.help li{margin:2px 0}.help .x{float:right;font:600 14px var(--body);padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--fg);min-height:36px}
+.help kbd{background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+.src a{cursor:pointer;text-decoration:underline}
 </style>
 <header>
  <div>
@@ -736,9 +735,8 @@ html.locked .gate{display:grid}
   <input type="date" id="dt">
   <button type="button" id="next" aria-label="Hari berikutnya">›</button>
   <button type="button" id="today">Hari ini</button>
-  <button type="button" id="bCari">Cari &amp; filter</button>
-  <button type="button" id="bHelp">Bantuan</button>
-  <button type="button" id="bTheme" aria-pressed="false">Tema gelap</button>
+  <button type="button" id="helpBtn" aria-haspopup="dialog">? Bantuan</button>
+  <button type="button" id="themeBtn" aria-label="Ganti tema terang atau gelap">Tema</button>
  </div>
  <div class="src"><span id="srcTxt"><span class="dot"></span>Memuat data laporan…</span><span id="srcNote"></span></div>
 </header>
@@ -771,23 +769,11 @@ html.locked .gate{display:grid}
  <aside>
   <div class="tabs" role="tablist">
    <button role="tab" aria-selected="true" data-t="area">Area</button>
-   <button role="tab" aria-selected="false" data-t="cari">Cari</button>
    <button role="tab" aria-selected="false" data-t="upt">UPT</button>
    <button role="tab" aria-selected="false" data-t="kj">Kejadian<span class="n" id="nKj">0</span></button>
    <button role="tab" aria-selected="false" data-t="lap">Laporan<span class="n" id="nLap">0</span></button>
   </div>
   <div class="pane" id="p-area"></div>
-  <div class="pane cari" id="p-cari" hidden>
-   <input type="search" id="cq" placeholder="Cari kapal, UPT, nakhoda, atau posisi" aria-label="Cari kapal, UPT, nakhoda, atau posisi">
-   <div class="row">
-    <label>PPLP<select id="cp"></select></label>
-    <label>Status<select id="cs"><option value="">Semua</option><option value="pat">Patroli</option><option value="sia">Siaga di dermaga</option><option value="rus">Perbaikan / tidak siap</option><option value="bel">Belum lapor</option></select></label>
-    <label>Kelas<select id="ck"></select></label>
-   </div>
-   <button type="button" class="btn" id="creset">Hapus filter</button>
-   <p class="hint" id="cn" aria-live="polite"></p>
-   <div id="cariList"></div>
-  </div>
   <div class="pane" id="p-upt" hidden>
    <div class="fbar">
     <input type="search" id="q" placeholder="Cari UPT atau nomor lambung" aria-label="Cari UPT atau nomor lambung">
@@ -806,18 +792,15 @@ html.locked .gate{display:grid}
  </aside>
 </main>
 <div class="foot" id="foot"></div>
-<div class="gate"><form id="gateForm"><h2>Pengawasan Nataru KPLP</h2><p>Masukkan kata sandi akses.</p>
- <input type="password" id="pw" autocomplete="current-password" aria-label="Kata sandi" required>
- <button type="submit">Masuk</button><p class="err" id="pwErr" role="alert"></p></form></div>
-<dialog class="help" id="help"><h2>Cara mencari dan menyaring</h2><ul>
- <li><b>Cari &amp; filter</b>: ketik nama atau nomor lambung kapal, UPT, nakhoda, atau posisi. Gabungkan dengan pilihan PPLP, status, dan kelas.</li>
- <li>Selama filter aktif, peta hanya menampilkan kapal yang cocok. Tekan <b>Hapus filter</b> untuk menampilkan semua lagi.</li>
- <li>Klik baris kapal untuk terbang ke posisinya dan membuka rinciannya.</li>
- <li><b>Tanggal</b>: tombol ‹ › atau kalender 20 hari untuk melihat laporan hari lain. Status mengikuti tanggal yang dipilih.</li>
- <li><b>Tab UPT</b>: daftar per UPT, termasuk yang belum lapor.</li>
- <li><b>Kotak di peta</b>: nyalakan atau matikan lapisan.</li>
- <li>Tautan <b>MarineTraffic</b> di rincian kapal membuka peta AIS di sekitar titik itu; cari nama kapalnya di kotak pencarian MarineTraffic. Titik di dashboard ini bukan posisi AIS langsung.</li>
-</ul><button type="button" id="helpClose">Tutup</button></dialog>
+<div class="gate" id="gate" hidden><form id="gateF" autocomplete="off"><h2>Pengawasan Nataru KPLP</h2><p>Masukkan kata sandi untuk melihat data laporan harian.</p>
+<label for="pw" style="position:absolute;left:-9999px">Kata sandi</label><input type="password" id="pw" placeholder="Kata sandi" autocomplete="current-password" required><div class="err" id="gateE" role="alert"></div><button type="submit">Buka dashboard</button></form></div>
+<div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpT" hidden><div><button type="button" class="x" id="helpX">Tutup</button><h2 id="helpT">Bantuan: mencari dan menyaring</h2>
+<h3>Memilih tanggal</h3><ul><li>Tombol ‹ › atau kolom tanggal di kanan atas mengganti hari laporan. <b>Hari ini</b> kembali ke tanggal sekarang.</li><li>Klik batang di kalender Posko (18 Des sampai 6 Jan) untuk melompat ke tanggal itu. Arsir merah = puncak arus.</li></ul>
+<h3>Mencari</h3><ul><li>Tab <b>UPT</b>: ketik nama UPT, provinsi, nama KN, atau nomor lambung (misalnya <kbd>P.111</kbd> atau <kbd>Tanjung Priok</kbd>) di kolom Cari.</li><li>Klik hasil pencarian untuk terbang ke lokasinya di peta dan membuka rinciannya.</li></ul>
+<h3>Menyaring</h3><ul><li><b>Pangkalan PLP</b>: deretan tombol di tab UPT menyaring UPT menurut wilayah kerja PPLP.</li><li><b>Status</b>: Semua UPT ber-KN, Ada yang belum lapor, Penugasan Nataru, atau Tanpa KN.</li><li><b>Lapisan peta</b> (kotak di atas peta): nyalakan atau matikan area R1–R6, KN penugasan, titik UPT, semua KN aktif, kejadian menonjol, dan wilayah PPLP.</li><li>Tab <b>Area</b> mengelompokkan KN per lintasan R1–R6; klik judul lintasan untuk memperbesar petanya.</li></ul>
+<h3>Membaca peta</h3><ul><li>Titik UPT: hijau = semua KN sudah lapor, kuning = sebagian, kosong = belum ada. Warna status KN: biru Patroli, hijau Siaga, merah Perbaikan, abu-abu Belum lapor.</li><li>Tab <b>Kejadian</b> memuat kejadian menonjol; tab <b>Laporan</b> memuat laporan terakhir tiap KN pada tanggal terpilih.</li></ul>
+<h3>Tampilan dan data</h3><ul><li><b>Tema</b> berganti terang atau gelap; pilihan diingat di perangkat ini.</li><li>Tautan <b>Unduh CSV</b> di bawah judul mengunduh seluruh laporan (nomor HP tidak disertakan).</li></ul></div></div>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("nataru-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <script src="vendor/leaflet.js"></script>
 <script>
 {
@@ -831,7 +814,7 @@ const fmtD=d=>{const [y,m,dd]=d.split("-");return +dd+" "+BL[+m-1]+" "+y};
 const STC={pat:["Patroli","var(--pat)"],sia:["Siaga di dermaga","var(--sia)"],rus:["Perbaikan / tidak siap","var(--rus)"],bel:["Belum lapor","var(--bel)"]};
 const stOf=t=>!t?"bel":/patroli/i.test(t)?"pat":/perbaikan|tidak siap/i.test(t)?"rus":"sia";
 let N=null,ICONS={},sel=wib(),rows=new Map(),liveAt=null,syncAt=null,mode="none",tab="area",pf="all",sf="all",canEdit=false,dbRef=null,lastPush={};
-let map,L1={},shipMk=[],uptMk=[],geoBase=null,areaItems=[];
+let map,L1={},shipMk=[],uptMk=[];
 
 /* ---------- data laporan (data/laporan.json, disegarkan terjadwal dari Tally) ---------- */
 let SK=new Map();
@@ -852,10 +835,8 @@ function shipPop(i){const s=N.ships[i],u=N.upts[s.u],r=cur.get(i),st=stOf(r&&r.s
   h+=`<tr><th>Dilapor</th><td>${esc(r.pl)} · ${esc(new Date(r.at).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}))} WIB</td></tr>`}
  const nk=(r&&r.nk)||s.nk;
  h+=`<tr><th>Nakhoda</th><td>${esc(nk||"belum ada data")}</td></tr></table>`;
- h+=`<p><a href="${mt(s)}" target="_blank" rel="noopener">Lihat lalu lintas AIS sekitar titik ini di MarineTraffic</a></p>`;
  if(r&&r.kj)h+=`<div class="sec" style="color:var(--kj)">Kejadian menonjol</div><div>${esc(r.jk)} · ${esc(r.wk)} · ${esc(r.lk)}</div><div>${esc(r.kr)}</div><div class="hint">MCC Hubla: ${esc(r.mcc||"–")}</div>`;
  return h+"</div>"}
-function mt(s){return `https://www.marinetraffic.com/en/ais/home/centerx:${s.pos[1]}/centery:${s.pos[0]}/zoom:10`}
 function uptPop(ui){const u=N.upts[ui];let h=`<div class="pp-h"><b>${esc(u.n)}</b><span>${esc(N.pplp[u.p]?N.pplp[u.p].nm:"")}${u.pv?" · "+esc(u.pv):""}</span></div><div class="pp-b">`;
  if(!u.s.length)return h+`<p class="hint">UPT ini tidak memiliki KN aktif.</p></div>`;
  h+=`<div class="grp">Penempatan dan status ${esc(fmtD(sel))}</div>`;
@@ -866,7 +847,7 @@ function buildMap(base,wil){
  map=L.map("map",{zoomControl:true,preferCanvas:true,minZoom:4,maxBounds:[[-16,88],[12,148]],worldCopyJump:false,zoomSnap:.25}).fitBounds([[-10.5,95],[5.5,141]]);
  const fit=()=>{map.invalidateSize();map.fitBounds([[-10.5,95],[5.5,141]],{padding:[8,8]})};requestAnimationFrame(fit);new ResizeObserver(()=>map.invalidateSize()).observe($("map"));
  const cs=getComputedStyle(document.documentElement),cv=n=>cs.getPropertyValue(n).trim();
- geoBase=L.geoJSON(base,{style:f=>({color:cv("--coast"),weight:.6,fillColor:f.properties.name==="Indonesia"?cv("--land"):cv("--land2"),fillOpacity:1}),interactive:false}).addTo(map);
+ L.geoJSON(base,{style:f=>({color:cv("--coast"),weight:.6,fillColor:f.properties.name==="Indonesia"?cv("--land"):cv("--land2"),fillOpacity:1}),interactive:false}).addTo(map);
  L1.pplp=L.geoJSON(wil,{style:f=>({color:f.properties.warna,weight:1.1,fillColor:f.properties.warna,fillOpacity:.07,dashArray:"4 3"}),interactive:false}).addTo(map);
  for(const k in N.pplp){const p=N.pplp[k];L.marker(p.lbl,{interactive:false,icon:L.divIcon({className:"",html:`<span class="plbl" style="--c:${p.c}">PPLP ${esc(p.nm.replace(/PPLP Kelas I+ /,""))}</span>`,iconSize:[0,0]})}).addTo(L1.pplp)}
  L1.area=L.layerGroup().addTo(map);
@@ -942,46 +923,41 @@ function phase(){const t=wib(),[a,b]=N.periode.posko;let s;
  if(t<a){const n=Math.round((new Date(a)-new Date(t))/864e5);s=`Persiapan · Posko Terpadu dimulai 18 Desember 2026 (${n} hari lagi)`}
  else if(t<=b){const n=Math.round((new Date(t)-new Date(a))/864e5)+1;s=`Hari ke-${n} Posko Terpadu (18 Desember 2026 sampai 6 Januari 2027)`}
  else s="Posko Terpadu selesai 6 Januari 2027 · rekap sampai 8 Januari 2027";$("phase").textContent=s}
-/* ---------- cari & filter ---------- */
-let filtering=false;
-function cariMatch(s,i){const u=N.upts[s.u],r=cur.get(i),q=$("cq").value.trim().toLowerCase();
- if($("cp").value&&(!u||u.p!==$("cp").value))return false;
- if($("cs").value&&stOf(r&&r.st)!==$("cs").value)return false;
- if($("ck").value&&String(s.k)!==$("ck").value)return false;
- return!q||[s.n,s.pl,s.at,s.nk,u&&u.n,u&&u.pv,r&&r.pos,r&&r.nk].join(" ").toLowerCase().includes(q)}
-function renderCari(){const on=!!($("cq").value.trim()||$("cp").value||$("cs").value||$("ck").value);
- const list=N.ships.map((s,i)=>i).filter(i=>!N.ships[i].nonaktif&&cariMatch(N.ships[i],i));
- $("cn").textContent=list.length+" KN cocok"+(list.length>100?" · 100 pertama ditampilkan":"")+" · status "+fmtD(sel);
- $("cariList").innerHTML=list.length?list.slice(0,100).map(kLine).join(""):`<p class="empty">Tidak ada kapal yang cocok.</p>`;
- if(map&&(on||filtering)){const keep=new Set(list),all=document.querySelector("[data-l=all]").checked;
-  N.ships.forEach((s,i)=>{const m=shipMk[i];if(!m)return;const g=(s.m==="rute"||s.m==="sektor")?L1.kn:L1.all;!on||keep.has(i)?g.addLayer(m):g.removeLayer(m)});
-  const kn=document.querySelector("[data-l=kn]").checked;if(kn)L1.kn.addTo(map);on||all?L1.all.addTo(map):L1.all.remove()}
- filtering=on}
-function themeMap(){if(!map)return;const cs=getComputedStyle(document.documentElement),cv=n=>cs.getPropertyValue(n).trim();
- geoBase.setStyle(f=>({color:cv("--coast"),fillColor:f.properties.name==="Indonesia"?cv("--land"):cv("--land2")}));
- const a=cv("--area")||"#c8102e";L1.area.eachLayer(l=>{if(l.setStyle)l.setStyle(l instanceof L.CircleMarker&&!(l instanceof L.Circle)?{color:a}:{color:a,fillColor:a})});paintMap()}
-function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("tema",t)}catch(e){}
- $("bTheme").textContent=t==="dark"?"Tema terang":"Tema gelap";$("bTheme").setAttribute("aria-pressed",t==="dark");themeMap()}
-function render(){cur=dayRows(sel);$("dt").value=sel;renderFigs();renderDays();paintMap();renderArea();renderUpt();renderKj();renderLap();renderCari()}
-function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));["area","cari","upt","kj","lap"].forEach(x=>$("p-"+x).hidden=x!==t)}
+function render(){cur=dayRows(sel);$("dt").value=sel;renderFigs();renderDays();paintMap();renderArea();renderUpt();renderKj();renderLap()}
+function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));["area","upt","kj","lap"].forEach(x=>$("p-"+x).hidden=x!==t)}
 
 /* ---------- sumber data ---------- */
 function srcLine(){const t=x=>new Date(x).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"});
- if(mode==="live")$("srcTxt").innerHTML=`<span class="dot live"></span>Data dari form Tally · disegarkan ${t(liveAt)} WIB · ${rows.size} laporan · <a href="data/laporan.csv">CSV</a> · <a href="data/laporan.json">JSON</a>`;
+ if(mode==="live")$("srcTxt").innerHTML=`<span class="dot live"></span>Data dari form Tally · disegarkan ${t(liveAt)} WIB · ${rows.size} laporan · <a id="dlCsv" role="button" tabindex="0">Unduh CSV</a>`;
  else $("srcTxt").innerHTML=`<span class="dot"></span>Belum ada laporan masuk`}
+const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function decrypt(o,pw){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(o.salt),iterations:o.it,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(o.iv)},key,b64(o.ct)))}
+let PW=null;try{PW=sessionStorage.getItem("nataru-pw")}catch(e){}
+function gate(msg){$("gate").hidden=false;$("gateE").textContent=msg||"";setTimeout(()=>$("pw").focus(),50)}
+async function getEnc(name){const r=await fetch("data/"+name+".enc?t="+Math.floor(Date.now()/60000),{cache:"no-store"});if(!r.ok)throw new Error("net");return decrypt(await r.json(),PW)}
 async function loadData(){
- try{const r=await fetch("data/laporan.json?t="+Math.floor(Date.now()/60000),{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();
-  if(d.generatedAt===liveAt&&mode==="live")return;
-  rows=new Map(d.rows.map(x=>[x.id,x]));mode="live";liveAt=d.generatedAt;$("srcNote").textContent="";srcLine();render()}
- catch(e){$("srcNote").textContent="Data laporan belum bisa dimuat; mencoba lagi."}}
+ if(!PW){gate();return}
+ let txt;
+ try{txt=await getEnc("laporan.json")}
+ catch(e){if(e&&e.name==="OperationError"){PW=null;try{sessionStorage.removeItem("nataru-pw")}catch(_){}gate("Kata sandi salah.");return}
+  $("srcNote").textContent="Data laporan belum bisa dimuat; mencoba lagi.";return}
+ $("gate").hidden=true;const d=JSON.parse(txt);
+ if(d.generatedAt===liveAt&&mode==="live")return;
+ rows=new Map(d.rows.map(x=>[x.id,x]));mode="live";liveAt=d.generatedAt;$("srcNote").textContent="";srcLine();render()}
+document.addEventListener("click",async e=>{if(e.target.id==="dlCsv"){try{const t=await getEnc("laporan.csv"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv;charset=utf-8"}));a.download="laporan-nataru-"+wib()+".csv";a.click()}catch(_){$("srcNote").textContent="Unduhan gagal."}}});
+$("gateF").addEventListener("submit",e=>{e.preventDefault();PW=$("pw").value;try{sessionStorage.setItem("nataru-pw",PW)}catch(_){}$("gateE").textContent="Memeriksa…";loadData()});
+const openHelp=()=>{$("help").hidden=false;$("helpX").focus()},closeHelp=()=>{$("help").hidden=true;$("helpBtn").focus()};
+$("helpBtn").onclick=openHelp;$("helpX").onclick=closeHelp;$("help").addEventListener("click",e=>{if(e.target.id==="help")closeHelp()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("help").hidden)closeHelp()});
+$("themeBtn").onclick=()=>{const d=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("nataru-theme",d)}catch(e){}location.reload()};
 async function boot(){
  const [n,ic,base,wil]=await Promise.all(["nataru.json","icons.json","base.json","wilayah.json"].map(f=>fetch(f).then(r=>r.json())));
  N=n;ICONS=ic;N.ships.forEach((s,i)=>{if(s.tu)SK.set(s.tu+"|"+s.tl,i)});
  const pp=[["all","Semua PPLP"],...Object.entries(N.pplp).map(([k,p])=>[k,p.nm.replace(/PPLP Kelas I+ /,"")])];
  $("pf").innerHTML=pp.map(([k,t])=>`<button type="button" class="chp" data-p="${k}" aria-pressed="${k==="all"}">${esc(t)}</button>`).join("");
- $("foot").textContent="Sumber: "+N.sumber.join(" · ")+". Laporan harian: form Tally "+N.form.url.replace("https://","")+". Data terbuka: data/laporan.json, data/laporan.csv, data/ringkasan.json. Nomor HP tidak ditampilkan.";
- $("cp").innerHTML=pp.map(([k,t])=>`<option value="${k==="all"?"":k}">${esc(t)}</option>`).join("");
- $("ck").innerHTML=`<option value="">Semua</option>`+[...new Set(N.ships.map(s=>String(s.k)))].sort().map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
+ $("foot").textContent="Sumber: "+N.sumber.join(" · ")+". Laporan harian: form Tally "+N.form.url.replace("https://","")+". Nomor HP tidak ditampilkan.";
  phase();buildMap(base,wil);render();srcLine();
  await loadData();setInterval(loadData,120000);
 }
@@ -991,17 +967,6 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-ship],[dat
  else if(t.dataset.s){sf=t.dataset.s;document.querySelectorAll("#sf .chp").forEach(b=>b.setAttribute("aria-pressed",b===t));renderUpt()}
  else if(t.dataset.route){const r=N.routes.find(x=>x.no===+t.dataset.route);map.flyToBounds(L.latLng(r.c).toBounds(r.rkm*2000),{duration:.6})}});
 $("q").addEventListener("input",()=>renderUpt());
-["cq","cp","cs","ck"].forEach(id=>$(id).addEventListener("input",()=>renderCari()));
-$("creset").onclick=()=>{["cq","cp","cs","ck"].forEach(id=>$(id).value="");renderCari()};
-$("bCari").onclick=()=>{setTab("cari");$("cq").focus({preventScroll:true});if(innerWidth<860)$("p-cari").scrollIntoView({behavior:"smooth"})};
-$("bHelp").onclick=()=>$("help").showModal();$("helpClose").onclick=()=>$("help").close();
-$("bTheme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
-{let t="light";try{t=localStorage.getItem("tema")||"light"}catch(e){}setTheme(t)}
-/* layar kata sandi: hanya pembatas tampilan, berkas data tetap terbuka */
-const KUNCI="9f0b299e38329cf630d616fa9407bf2d6600a44985ef51a3e55ee54b76d1aecb";
-const hash=async v=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)))].map(b=>b.toString(16).padStart(2,"0")).join("");
-$("gateForm").addEventListener("submit",async e=>{e.preventDefault();if(await hash($("pw").value)===KUNCI){try{localStorage.setItem("akses",KUNCI)}catch(x){}document.documentElement.classList.remove("locked")}else{$("pwErr").textContent="Kata sandi salah.";$("pw").select()}});
-{let a="";try{a=localStorage.getItem("akses")}catch(e){}if(a===KUNCI)document.documentElement.classList.remove("locked")}
 $("dt").addEventListener("change",e=>{if(e.target.value){sel=e.target.value;render()}});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};$("today").onclick=()=>{sel=wib();render()};
 boot().catch(()=>{$("srcTxt").textContent="Data peta gagal dimuat. Muat ulang halaman."});
