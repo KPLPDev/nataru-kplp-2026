@@ -46,7 +46,7 @@ jobs:
             case "${{ github.event.schedule }}" in
               "0 2 * * *") Z=WIT;; "0 3 * * *") Z=WITA;; *) Z=WIB;;
             esac
-            echo "zona=$Z" >> "$GITHUB_OUTPUT"; echo "mode=live" >> "$GITHUB_OUTPUT"; echo "maks=0" >> "$GITHUB_OUTPUT"
+            echo "zona=$Z" >> "$GITHUB_OUTPUT"; echo "mode=live" >> "$GITHUB_OUTPUT"; echo "maks=${{ vars.NOTIFY_MAKS || 0 }}" >> "$GITHUB_OUTPUT"  # NOTIFY_MAKS: batas email per proses (pemanasan akun pengirim)
           else
             echo "zona=${{ inputs.zona }}" >> "$GITHUB_OUTPUT"; echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"; echo "maks=${{ inputs.maks }}" >> "$GITHUB_OUTPUT"
           fi

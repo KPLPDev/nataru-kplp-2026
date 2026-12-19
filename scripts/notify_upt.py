@@ -85,8 +85,8 @@ def teks(upt, tanggal, baris):
             f"laporan harian Waspam Nataru 2026/2027 untuk tanggal {fmt_tgl(tanggal)}:\n\n" + "\n".join(b) +
             f"\n\nMohon Nakhoda atau petugas UPT segera mengisi form berikut (satu formulir per kapal per hari):\n{FORM}\n\n"
             "Apabila laporan sudah diisi, abaikan pesan ini.\n\n"
-            f"Hormat kami,\n{TTD}\nDirektorat Kesatuan Penjagaan Laut dan Pantai\nDirektorat Jenderal Perhubungan Laut\nKementerian Perhubungan\n\n"
-            "(Pesan otomatis. Mohon tidak membalas ke alamat pengirim ini.)\n")
+            f"Hormat kami,\n{TTD}\nDirektorat Kesatuan Pengawasan Laut dan Pelayaran\nDirektorat Jenderal Perhubungan Laut\nKementerian Perhubungan\n\n"
+            "(Pesan pengingat otomatis dari Posko Nataru. Balas email ini bila ada nomor Nakhoda yang berubah atau UPT tidak lagi ingin menerima pengingat.)\n")
 
 
 def html_email(upt, tanggal, baris, uji_ke=None):
@@ -113,7 +113,7 @@ def html_email(upt, tanggal, baris, uji_ke=None):
 <tr><td style="background:{NAVY};padding:16px 20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="padding-right:10px"><img src="cid:kemenhub" height="42" alt="Kemenhub" style="display:block;border:0"></td>
 <td style="padding-right:14px"><img src="cid:kplp" height="42" alt="Dit. KPLP" style="display:block;border:0"></td>
-<td style="{F};color:#FFFFFF;font-size:12px;line-height:1.35">Kementerian Perhubungan<br>Direktorat Jenderal Perhubungan Laut<br><b>Direktorat Kesatuan Penjagaan Laut dan Pantai</b></td></tr></table></td></tr>
+<td style="{F};color:#FFFFFF;font-size:12px;line-height:1.35">Kementerian Perhubungan<br>Direktorat Jenderal Perhubungan Laut<br><b>Direktorat Kesatuan Pengawasan Laut dan Pelayaran</b></td></tr></table></td></tr>
 <tr><td style="background:{RED};height:3px;line-height:3px;font-size:0">&nbsp;</td></tr>
 <tr><td style="background:{NAVY};padding:18px 20px 20px">
 <div style="{F};color:{AMBER};font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Pengingat laporan harian</div>
@@ -129,9 +129,9 @@ Yth. Kepala <b>{e(upt)}</b>,<br><br>Berdasarkan data siang ini, <b style="color:
 <tr><td style="padding:6px 20px 0;{F};font-size:13px;color:#5B6B7A">Apabila laporan sudah diisi, abaikan pesan ini.</td></tr>
 <tr><td style="padding:22px 20px 18px;{F};font-size:14px;line-height:1.5;color:{SLATE}">Hormat kami,<br>
 <div style="margin-top:6px;padding-left:10px;border-left:3px solid {RED}"><b style="font-size:15px;color:{NAVY}">{TTD}</b><br>
-<span style="color:#5B6B7A">Direktorat Kesatuan Penjagaan Laut dan Pantai<br>Direktorat Jenderal Perhubungan Laut · Kementerian Perhubungan</span></div></td></tr>
+<span style="color:#5B6B7A">Direktorat Kesatuan Pengawasan Laut dan Pelayaran<br>Direktorat Jenderal Perhubungan Laut · Kementerian Perhubungan</span></div></td></tr>
 <tr><td style="background:{BG};padding:10px 20px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td style="{F};font-size:11px;color:#5B6B7A;vertical-align:bottom;padding-bottom:8px">Pesan otomatis. Mohon tidak membalas ke alamat pengirim ini.</td>
+<td style="{F};font-size:11px;color:#5B6B7A;vertical-align:bottom;padding-bottom:8px">Pesan pengingat otomatis dari Posko Nataru. Balas email ini bila ada nomor Nakhoda yang berubah atau UPT tidak ingin menerima pengingat.</td>
 <td align="right"><table role="presentation" cellpadding="0" cellspacing="0"><tr>{ikon}</tr></table></td></tr></table></td></tr>
 <tr><td style="background:{BLUE};height:4px;line-height:4px;font-size:0">&nbsp;</td></tr>
 </table></td></tr></table></body></html>"""
@@ -173,6 +173,8 @@ def main():
         for x in daftar:
             m = EmailMessage()
             m["From"] = formataddr((nama, user)); m["Date"] = formatdate(localtime=False); m["Message-ID"] = make_msgid(domain=user.split("@")[-1])
+            m["Reply-To"] = formataddr((nama, user)); m["Auto-Submitted"] = "auto-generated"
+            m["List-Unsubscribe"] = f"<mailto:{user}?subject=Berhenti%20pengingat%20Nataru>"
             subj = f"Pengingat laporan Nataru {fmt_tgl(tanggal)}: {x['n']} KN belum lapor ({x['upt']})"
             if a.mode == "test":
                 m["To"] = test_to; m["Subject"] = "[UJI " + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime("%H:%M") + "] " + subj  # jam WIB agar tidak menumpuk di satu percakapan Gmail
