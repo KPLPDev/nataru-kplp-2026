@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ambil laporan harian KN dari Tally, buang nomor HP, tulis data/laporan.json, laporan.csv, ringkasan.json.
 
-Pakai:  TALLY_API_KEY=... python3 scripts/fetch_tally.py
+Pakai:  TALLY_API_KEY=... DASHBOARD_PASSWORD=... python3 scripts/fetch_tally.py
 Uji:    python3 scripts/fetch_tally.py --from-file contoh_respons.json
 Hanya pustaka standar Python. Nomor HP (pelapor dan Nakhoda) tidak pernah ditulis ke keluaran.
 """
@@ -127,28 +127,58 @@ def summary(rows):
     return out
 
 
+def encrypt(text, password):
+    """PBKDF2-SHA256 (250rb iterasi) + AES-256-GCM; format dibaca browser lewat WebCrypto."""
+    import base64
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    from cryptography.hazmat.primitives import hashes
+    salt, iv, it = os.urandom(16), os.urandom(12), 250000
+    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=it).derive(password.encode())
+    ct = AESGCM(key).encrypt(iv, text.encode("utf-8"), None)
+    b = lambda x: base64.b64encode(x).decode()
+    return json.dumps({"v": 1, "it": it, "salt": b(salt), "iv": b(iv), "ct": b(ct)})
+
+
 def write(rows, source):
+    import hashlib, io
     os.makedirs(OUT, exist_ok=True)
+    pw = os.environ.get("DASHBOARD_PASSWORD")
+    plain = "--plain" in sys.argv
+    if not pw and not plain:
+        raise SystemExit("DASHBOARD_PASSWORD belum diatur (data hanya ditulis terenkripsi). Pakai --plain untuk uji lokal.")
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    # tulis ulang hanya bila isi berubah, agar riwayat git tidak penuh
-    old = {}
-    try: old = json.load(open(os.path.join(OUT, "laporan.json"), encoding="utf-8"))
-    except Exception: pass
-    if old.get("rows") == rows:
+    h = hashlib.sha256(json.dumps(rows, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    hp = os.path.join(OUT, ".hash")
+    if os.path.exists(hp) and open(hp).read().strip() == h:
         print("Tidak ada perubahan:", len(rows), "laporan"); return False
     doc = {"generatedAt": now, "form": FORM, "count": len(rows), "keterangan": source, "rows": rows}
-    with open(os.path.join(OUT, "laporan.json"), "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
-    with open(os.path.join(OUT, "laporan.csv"), "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.writer(f); w.writerow(COLS)
-        for r in rows: w.writerow([("ya" if r[c] else "tidak") if c == "kj" else r.get(c, "") for c in COLS])
-    with open(os.path.join(OUT, "ringkasan.json"), "w", encoding="utf-8") as f:
-        json.dump({"generatedAt": now, "perHari": summary(rows)}, f, ensure_ascii=False, indent=1)
-    print("Tertulis:", len(rows), "laporan")
+    laporan = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
+    buf = io.StringIO(newline="")
+    w = csv.writer(buf, lineterminator="\n"); w.writerow(COLS)
+    for r in rows: w.writerow([("ya" if r[c] else "tidak") if c == "kj" else r.get(c, "") for c in COLS])
+    ring = json.dumps({"generatedAt": now, "perHari": summary(rows)}, ensure_ascii=False, indent=1)
+    files = {"laporan.json": laporan, "laporan.csv": "\ufeff" + buf.getvalue(), "ringkasan.json": ring}
+    for name, text in files.items():
+        for ext in ("", ".enc"):
+            try: os.remove(os.path.join(OUT, name + ext))
+            except FileNotFoundError: pass
+        if pw:
+            open(os.path.join(OUT, name + ".enc"), "w").write(encrypt(text, pw))
+        else:
+            open(os.path.join(OUT, name), "w", encoding="utf-8", newline="").write(text)
+    open(hp, "w").write(h)
+    print("Tertulis:", len(rows), "laporan", "(terenkripsi)" if pw else "(TEKS BIASA, hanya uji)")
     return True
 
 
 if __name__ == "__main__":
+    if "--encrypt-existing" in sys.argv:
+        # satu kali: enkripsi salinan awal teks biasa yang sudah ada di data/
+        doc = json.load(open(os.path.join(OUT, "laporan.json"), encoding="utf-8"))
+        try: os.remove(os.path.join(OUT, ".hash"))
+        except FileNotFoundError: pass
+        write(doc["rows"], "salinan awal"); raise SystemExit(0)
     if len(sys.argv) > 2 and sys.argv[1] == "--from-file":
         pages = [json.load(open(sys.argv[2], encoding="utf-8"))]
         src = "contoh/awal dari berkas"
