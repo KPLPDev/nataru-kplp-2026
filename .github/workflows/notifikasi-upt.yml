@@ -1,0 +1,63 @@
+name: Email pengingat ke UPT
+
+# Setiap hari pukul 11.00 waktu setempat (WIT 02.00 UTC, WITA 03.00 UTC, WIB 04.00 UTC) mengirim satu email per UPT
+# berisi daftar KN yang belum melapor. Jadwal BARU berjalan bila variabel repo NOTIFY_LIVE bernilai "true"
+# (Settings > Secrets and variables > Actions > Variables). Tanpa itu, hanya jalan manual (mode dry atau test).
+# GitHub bisa terlambat beberapa menit sampai puluhan menit pada jadwal.
+on:
+  schedule:
+    - cron: "0 2 * * *"
+    - cron: "0 3 * * *"
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      zona:
+        description: "Zona waktu UPT"
+        type: choice
+        options: [WIB, WITA, WIT]
+        default: WIB
+      mode:
+        description: "dry = hitung saja, test = kirim ke SMTP_TEST_TO, live = kirim ke UPT"
+        type: choice
+        options: [dry, test, live]
+        default: dry
+      maks:
+        description: "Batasi jumlah email (0 = semua)"
+        default: "0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notifikasi-upt
+  cancel-in-progress: false
+
+jobs:
+  kirim:
+    if: github.event_name != 'schedule' || vars.NOTIFY_LIVE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tentukan zona dan mode
+        id: p
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            case "${{ github.event.schedule }}" in
+              "0 2 * * *") Z=WIT;; "0 3 * * *") Z=WITA;; *) Z=WIB;;
+            esac
+            echo "zona=$Z" >> "$GITHUB_OUTPUT"; echo "mode=live" >> "$GITHUB_OUTPUT"; echo "maks=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "zona=${{ inputs.zona }}" >> "$GITHUB_OUTPUT"; echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"; echo "maks=${{ inputs.maks }}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Kirim
+        env:
+          DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
+          DATA_KEY: ${{ secrets.DATA_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_TEST_TO: ${{ secrets.SMTP_TEST_TO }}
+          SMTP_FROM_NAME: ${{ vars.SMTP_FROM_NAME }}
+        run: |
+          pip install --quiet cryptography
+          python3 scripts/notify_upt.py --zona "${{ steps.p.outputs.zona }}" --mode "${{ steps.p.outputs.mode }}" --maks "${{ steps.p.outputs.maks }}"
