@@ -630,7 +630,7 @@ h1{margin:0;font:700 clamp(22px,2.6vw,32px)/1.05 var(--display);letter-spacing:-
 .day.today .dl{color:var(--fg);text-decoration:underline}
 .day:hover{background:var(--chip)}
 .day:focus-visible,.tabs button:focus-visible,.it:focus-visible,input:focus-visible,select:focus-visible,.ctl button:focus-visible,.chp:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(410px,32vw,480px)}
 #map{min-height:0;background:var(--sea)}
 aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow-y:auto}
 .tabs{position:sticky;top:0;z-index:5;display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -698,6 +698,18 @@ details.kset{border:1px solid var(--line);border-radius:8px;padding:6px 10px;mar
 .remr{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line)}.remr .it{border-bottom:0;flex:1}.rem{flex:none;text-decoration:none;padding:4px 10px;min-height:30px;display:inline-flex;align-items:center}
 .itb{display:block;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0}
 button.pl{border:0;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn:focus-visible,a.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;text-decoration:none;min-height:40px;padding:8px 14px}
+.wab{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.wab .btn{width:100%}
+.wag{font:600 12px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+.wa-b .btn{min-height:40px}
+.remr .btn.rem{min-height:36px}
+.fbar input[type=search]{text-overflow:ellipsis}
+aside{min-width:0}
+.tabs{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;white-space:nowrap;padding:12px 14px 9px;min-height:44px}
+.tabs .n{vertical-align:1px}
 .lyrs summary{font:600 13px var(--display);cursor:pointer;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
 .lyrs[open] summary{margin-bottom:3px}
 .lg .wv{display:inline-flex;gap:2px;align-items:center}.lg .wv i{width:14px;height:9px;border-radius:2px;background:var(--c)}
@@ -736,10 +748,18 @@ button.pl{border:0;cursor:pointer}
 @media (max-width:860px){
  html,body{height:auto}body{display:block}
  header{grid-template-columns:minmax(0,1fr)}.ctl{justify-content:flex-start}
+ .ctl #prev,.ctl #next{flex:0 0 48px;padding:0}.ctl #dt{flex:1 1 calc(100% - 120px);min-width:0;min-height:44px}
+ .ctl #today,.ctl #helpBtn,.ctl #themeBtn{flex:1 1 0;padding:0 6px}
+ .fig{padding:8px 12px}.fig b{font-size:22px}
  main{display:flex;flex-direction:column}
- .mapw{height:60vh;min-height:360px}
+ .mapw{height:52vh;min-height:340px}
  aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
- .tabs button,.chp,.ctl button{min-height:44px}
+ .tabs button,.chp,.ctl button,.btn{min-height:44px}
+ .wab{grid-template-columns:repeat(2,minmax(0,1fr))}.wab .btn{padding:8px 8px;font-size:13.5px}
+ .fbar input[type=search],.kf input,.kf select{min-height:44px}
+ .remr .btn.rem{min-height:44px}
+ .pills{gap:8px;margin-top:8px}.pl{padding:0 11px;min-height:36px;font-size:12.5px}
+ .chp{padding:8px 14px}
  .strip{grid-template-columns:minmax(0,1fr)}
  .day .dl{font-size:10px}
  .lyrs{top:auto;bottom:10px;right:10px;max-width:210px}
@@ -1081,7 +1101,8 @@ function kLine(i){const s=N.ships[i],r=cur.get(i),st=stOf(r&&r.st);
  return `<button type="button" class="it kl" data-ship="${i}" style="padding:4px 2px"><div><b>${esc(s.n)}</b> <span class="a">Kelas ${esc(s.k)}</span><div class="a">${esc(r&&r.pos?r.pos:s.at)}${r&&r.rt?" · "+esc(r.rt):""}${r&&r.fu?" · 📷 "+r.fu.length:""}</div></div>${stHtml(st)}</button>`}
 const routeShips=no=>{const ids=N.ships.map((s,i)=>i).filter(i=>N.ships[i].r===no);return{main:ids.filter(i=>N.ships[i].m!=="dukung"),dk:ids.filter(i=>N.ships[i].m==="dukung")}};
 function renderArea(){let h=`<h2>Area pengawasan dan penempatan KN</h2><p class="hint">Sesuai Rencana Operasi Waspam Nataru 2026/2027. Status dari laporan harian ${esc(fmtD(sel))}; cuaca dari BMKG Maritim.</p>
- <div class="wab"><button type="button" class="btn" data-waall="1">Salin laporan WA semua rute</button> <button type="button" class="btn" data-wakn="1">Salin laporan WA seluruh KN</button> <button type="button" class="btn" data-wahim="1">Himbauan pagi 6 rute prioritas</button> <button type="button" class="btn" data-waajak="1">Himbauan pagi semua KN</button> <button type="button" class="btn" data-wasta="1">Status pelaporan</button> <button type="button" class="btn" data-wakew="1">Kewaspadaan perairan</button> <button type="button" class="btn" data-wapat="1">Laporan patroli</button></div>`;
+ <div class="wag">Laporan harian</div><div class="wab"><button type="button" class="btn" data-waall="1">Laporan WA semua rute</button> <button type="button" class="btn" data-wakn="1">Laporan WA seluruh KN</button> <button type="button" class="btn" data-wapat="1">Laporan patroli</button> <button type="button" class="btn" data-wasta="1">Status pelaporan</button></div>
+ <div class="wag">Himbauan dan kewaspadaan</div><div class="wab"><button type="button" class="btn sec2" data-wahim="1">Himbauan pagi 6 rute prioritas</button> <button type="button" class="btn sec2" data-waajak="1">Himbauan pagi semua KN</button> <button type="button" class="btn sec2" data-wakew="1">Kewaspadaan perairan</button></div>`;
  for(const r of N.routes){const {main,dk}=routeShips(r.no),lap=[...main,...dk].filter(i=>cur.has(i)).length,w=WXR[r.no];
   const kj=[...main,...dk].filter(i=>cur.get(i)&&cur.get(i).kj).length;
   h+=`<div class="card" id="r${r.no}"><button type="button" class="hd" data-route="${r.no}"><span class="rb">R${r.no}</span><span><span class="t">${esc(r.nm)}</span><br><span class="m">PPLP ${esc(r.pplp)} · ${lap} dari ${main.length+dk.length} KN melapor${kj?` · <b style="color:var(--kj)">${kj} kejadian</b>`:""}</span></span></button><div class="bd">
@@ -1126,7 +1147,7 @@ function phase(){const t=wib(),[a,b]=N.periode.posko;let s;
  else if(t<=b)s=`Hari ke-${hariKe(t)} Posko Terpadu (18 Desember 2026 sampai 6 Januari 2027)`;
  else s="Posko Terpadu selesai 6 Januari 2027 · rekap sampai 8 Januari 2027";$("phase").textContent=s}
 function render(){cur=dayRows(sel);if(CW)setTimeout(paintWx,0);LAST=lastRows();$("dt").value=sel;renderFigs();renderDays();paintMap();renderArea();renderUpt();renderPat();renderKj();renderLap();if(tab==="kn")renderKn();loadWx()}
-function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));["area","upt","pat","kj","lap","kn","f"].forEach(x=>$("p-"+x).hidden=x!==t);if(t==="kn")openKnTab()}
+function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>{b.setAttribute("aria-selected",b.dataset.t===t);if(b.dataset.t===t){const bar=b.parentElement;bar.scrollTo({left:b.offsetLeft-(bar.clientWidth-b.offsetWidth)/2,behavior:"smooth"})}});["area","upt","pat","kj","lap","kn","f"].forEach(x=>$("p-"+x).hidden=x!==t);if(t==="kn")openKnTab();if(matchMedia("(max-width:860px)").matches){const a=document.querySelector("aside");if(a&&a.getBoundingClientRect().top<-4)a.scrollIntoView({block:"start"})}}
 
 
 
@@ -1184,7 +1205,7 @@ function renderKn(){const el=$("p-kn");if(!el)return;const q=($("qk")&&$("qk").v
  let h=`<h2>Kelola Kapal Negara</h2><p class="hint">Tambah KN, ubah nama, kelas, UPT, status, Nakhoda, dan data teknis. Isiannya dicek silang dengan KPLP Maritime Directory (database kapal patroli per 1 Agustus 2026). Perubahan tersimpan di peramban ini lebih dulu; klik <b>Simpan permanen</b> agar berlaku untuk semua pengguna.</p>
  <div class="wab"><button type="button" class="btn" data-knew="1">+ Tambah KN</button> <button type="button" class="btn sec2" data-xl="all">Ekspor Excel keseluruhan data</button></div>
  <div class="hint"><b>${N.ships.length}</b> KN di dashboard · ${DIR?`<b>${DIR.length}</b> di Directory · <b>${dif.length}</b> berselisih · <b>${DIRO.length}</b> hanya di Directory`:"memuat Directory…"}</div>
- <div class="hint" style="${pend?"color:var(--kj);font-weight:600":""}">${pend?`${pend} perubahan belum disimpan permanen. `:""}<button type="button" class="chp" data-ksave="1" ${pend?"":"disabled"}>Simpan permanen</button> <button type="button" class="chp" data-kdl="1" ${pend?"":"disabled"}>Unduh perubahan (.json)</button> <button type="button" class="chp" data-kdrop="1" ${pend?"":"disabled"}>Buang perubahan lokal</button></div>
+ <div class="hint" style="${pend?"color:var(--kj);font-weight:600":""}">${pend?`${pend} perubahan belum disimpan permanen. `:""}</div><div class="wab"><button type="button" class="btn" data-ksave="1" ${pend?"":"disabled"}>Simpan permanen</button> <button type="button" class="btn sec2" data-kdl="1" ${pend?"":"disabled"}>Unduh perubahan</button> <button type="button" class="btn sec2" data-kdrop="1" ${pend?"":"disabled"}>Buang perubahan lokal</button></div>
  <details class="kset"><summary>Token penyimpanan permanen ${tok?"(sudah diisi untuk sesi ini)":""}</summary><p class="hint">Penyimpanan permanen menulis berkas terenkripsi ke repositori lewat GitHub. Isi token GitHub fine-grained untuk repositori ${REPO} dengan izin <i>Contents: Read and write</i> (opsional <i>Actions: Read and write</i> agar situs segera diperbarui). Token hanya disimpan di sesi peramban ini dan tidak pernah dikirim ke tempat lain.</p><input type="password" id="ghT" placeholder="Token GitHub" autocomplete="off" style="width:100%;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)"> <button type="button" class="chp" data-ktok="1" style="margin-top:6px">Pakai token ini</button></details>
  <div id="knMsg" class="hint" role="status">${esc(knMsg)}</div>
  <div class="fbar"><input type="search" id="qk" placeholder="Cari KN, UPT, wilayah kerja, atau Nakhoda" aria-label="Cari KN" value="${esc(keep)}"><div class="chps">${chip("all","Semua",N.ships.length)}${chip("diff","Selisih dengan Directory",DIR?dif.length:null)}${chip("dir","Hanya di Directory",DIR?DIRO.length:null)}${chip("edit","Diedit/baru",edt.length)}${chip("non","Nonaktif",non.length)}</div></div>`;
