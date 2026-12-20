@@ -70,7 +70,7 @@ jobs:
         run: |
           git pull --rebase -X theirs --quiet || git rebase --abort || true
           mkdir -p _site
-          cp -r index.html nataru.json icons.json base.json wilayah.json vendor data robots.txt llms.txt _site/
+          cp -r index.html directory.json nataru.json icons.json base.json wilayah.json vendor data robots.txt llms.txt _site/
           rm -rf _site/data/private _site/data/.hash _site/data/.kapal_hash
 
       - uses: actions/configure-pages@v5

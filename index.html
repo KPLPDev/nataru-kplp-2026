@@ -688,6 +688,11 @@ div.it{cursor:default}div.it:hover{background:none}
 .wxl{font-size:12.5px;padding:3px 0;border-top:1px dashed var(--line)}.wxl:first-of-type{border-top:0}
 .wb{float:right;margin-left:6px;font:700 12px/1 var(--display);padding:3px 6px;border-radius:5px;background:var(--c);color:#13202e;font-variant-numeric:tabular-nums}
 .wab{margin:4px 0 8px}
+.kb{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--chip);color:var(--fg);margin:2px 4px 0 0}.kb.w{background:var(--kj);color:#fff}.kb.n{background:#1a8f4c;color:#fff}
+.kf{margin:9px 0}.kf>label{display:block;font:600 13px var(--body);margin-bottom:2px}
+.kf input,.kf select,.kf textarea{width:100%;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.kd{font-size:12.5px;color:var(--muted);margin-top:2px}.kd.dif{color:var(--kj);font-weight:600}.kd button{font:600 12px var(--body);margin-left:6px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:var(--fg)}
+details.kset{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:8px 0}details.kset summary{font-weight:600;cursor:pointer}
 .btn{font:600 13px var(--body);padding:6px 12px;border-radius:8px;border:1px solid #1a8f4c;background:#1fa855;color:#fff;min-height:34px}
 .btn:hover{background:#178a45}.btn.sec2{background:var(--panel);color:var(--fg);border-color:var(--line)}
 .remr{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line)}.remr .it{border-bottom:0;flex:1}.rem{flex:none;text-decoration:none;padding:4px 10px;min-height:30px;display:inline-flex;align-items:center}
@@ -810,6 +815,7 @@ button.pl{border:0;cursor:pointer}
    <button role="tab" aria-selected="false" data-t="pat">Patroli<span class="n" id="nPat">0</span></button>
    <button role="tab" aria-selected="false" data-t="kj">Kejadian<span class="n" id="nKj">0</span></button>
    <button role="tab" aria-selected="false" data-t="lap">Laporan<span class="n" id="nLap">0</span></button>
+   <button role="tab" aria-selected="false" data-t="kn">Kelola KN</button>
    <button role="tab" aria-selected="false" data-t="f" id="tabF" hidden>Fokus</button>
   </div>
   <div class="pane" id="p-area"></div>
@@ -830,6 +836,7 @@ button.pl{border:0;cursor:pointer}
   <div class="pane" id="p-pat" hidden></div>
   <div class="pane" id="p-kj" hidden></div>
   <div class="pane" id="p-lap" hidden></div>
+  <div class="pane" id="p-kn" hidden></div>
   <div class="pane" id="p-f" hidden></div>
  </aside>
 </main>
@@ -842,10 +849,12 @@ button.pl{border:0;cursor:pointer}
 <h3>Mencari</h3><ul><li>Tab <b>UPT</b>: ketik nama UPT, provinsi, nama KN, nomor lambung, atau nama Nakhoda (misalnya <kbd>P.111</kbd> atau <kbd>Tanjung Priok</kbd>).</li><li>Klik nama UPT untuk terbang ke lokasinya; klik nomor lambung untuk membuka kartu KN.</li><li>Saringan: Pangkalan PLP, Ada yang belum lapor, Lengkap melapor, Penugasan Nataru, Tanpa KN.</li></ul>
 <h3>Peta</h3><ul><li>Geser dengan seret, perbesar dengan roda tetikus, cubit, atau klik ganda. <b>Layar penuh</b> memperbesar peta; <b>Seluruh Indonesia</b> mengembalikan tampilan; tombol <b>R1–R6</b> melompat ke rute.</li><li>Bawaan hanya KN rute prioritas R1–R6. Nyalakan <b>KN patroli sektor</b> atau <b>KN lainnya</b> di kotak Lapisan peta untuk kapal lain.</li><li>Posisi ikon KN: AIS sekitar pukul 12.00 WIB bila ada, lalu koordinat atau nama tempat di laporan Tally, lalu rencana penempatan. Sumbernya tertulis di kartu KN.</li><li>Lapisan <b>Cuaca BMKG</b> mewarnai seluruh wilayah perairan Indonesia menurut gelombang tertinggi prakiraan BMKG pada tanggal terpilih (hijau tenang sampai merah tinggi; arahkan kursor untuk rincian). Untuk hari ini, perairan rute memakai prakiraan 12 jam ke depan. Label rute menampilkan gelombang tertinggi.</li></ul>
 <h3>Zona waktu</h3><ul><li>Waktu kirim laporan, waktu data disegarkan, dan prakiraan cuaca ditampilkan dalam <b>WIB</b>.</li><li>Jam patroli dan waktu kejadian adalah jam setempat yang diisi Nakhoda, ditandai WIB, WITA, atau WIT menurut provinsi UPT.</li><li>Posisi AIS diambil sekitar pukul 12.00 WIB (13.00 WITA, 14.00 WIT), satu waktu yang sama untuk semua KN.</li></ul>
-<h3>Tab Patroli dan ekspor Excel</h3><ul><li>Tab Patroli (setelah UPT) memuat KN yang berpatroli atau mengisi data kegiatan pada tanggal terpilih, lengkap dengan Nakhoda, rute, jam, jarak, kapal dipantau, dan temuan.</li><li>Ekspor Excel hari ini menghasilkan dua lembar: laporan patroli harian dan status seluruh KN. Ekspor seluruh periode menghasilkan satu lembar berisi semua laporan. Berkas memuat nomor HP Nakhoda, jadi jangan disebarkan ke luar.</li></ul>
+<h3>Tab Patroli dan ekspor Excel</h3><ul><li>Tab Patroli (setelah UPT) memuat KN yang berpatroli atau mengisi data kegiatan pada tanggal terpilih, lengkap dengan Nakhoda, rute, jam, jarak, kapal dipantau, dan temuan.</li><li>Ekspor Excel hari ini menghasilkan dua lembar: laporan patroli harian dan status seluruh KN. Ekspor keseluruhan data menghasilkan lima lembar: Daftar KN (data induk), Seluruh laporan, Kejadian menonjol, Rekap harian, dan Rekap per UPT. Berkas memuat nomor HP Nakhoda, jadi jangan disebarkan ke luar.</li></ul>
+<h3>Kelola KN</h3><ul><li>Tab Kelola KN untuk menambah KN, mengubah nama, kelas, UPT, status (aktif atau nonaktif), Nakhoda, dan data teknis. Tiap isian dibandingkan dengan KPLP Maritime Directory; klik "Pakai nilai Directory" untuk menyalinnya.</li><li>Perubahan tersimpan lebih dulu di peramban. Klik Simpan permanen (perlu token GitHub) agar berlaku untuk semua pengguna. KN baru juga harus ditambahkan ke daftar kapal di form Tally agar dapat melapor.</li></ul>
 <h3>Kartu KN</h3><ul><li>Klik ikon KN: data Nataru hari itu (status, posisi, giat patroli, temuan, kendala, kejadian, foto, Nakhoda dan nomornya), lalu data kapal dari KPLP Maritime Directory (ukuran, AIS, senjata api).</li><li>Klik foto untuk membukanya ukuran penuh.</li></ul>
 <h3>Laporan WhatsApp</h3><ul><li><b>Laporan patroli</b> menyusun kegiatan patroli hari terpilih: ringkasan (KN berpatroli, jarak tempuh, kapal diperiksa, temuan) dan rincian per KN menurut wilayah kerja PPLP, dengan pilihan kelas dan PPLP.</li><li>Tab <b>Kejadian</b>: tombol <b>Salin ke WA</b> pada tiap kejadian, dan <b>Salin kejadian hari ini ke WA</b> untuk semuanya. Teks diawali sapaan pimpinan dan memuat waktu (dengan zona), KN, UPT, lokasi, kronologi, status lapor MCC, pelapor, dan Nakhoda.</li><li><b>Kewaspadaan perairan</b> menyusun peringatan dari prakiraan BMKG Maritim untuk seluruh perairan: gelombang tinggi (≥ 2,5 m), sangat tinggi (≥ 4 m), dan angin kencang (≥ 25 kt) untuk hari ini dan besok, plus rute prioritas yang terdampak.</li><li><b>Himbauan pagi semua KN</b> menyusun himbauan melapor untuk seluruh KN dengan rekap kemarin menurut wilayah kerja. <b>Status pelaporan</b> menampilkan daftar KN ke bawah dengan status patroli, sudah lapor, atau belum lapor beserta UPT-nya, dikelompokkan menurut wilayah kerja PPLP dan dipisah antara KN yang dioperasikan PPLP dan yang dioperasikan UPT, dengan pilihan kelas dan PPLP; sengaja tanpa kendala, temuan, posisi, atau kejadian, sehingga aman ditempel di grup.</li><li>Tombol <b>Himbauan pagi 6 rute prioritas</b> menyusun pesan pagi untuk para Nakhoda: pengingat laporan tengah hari pukul 12.00, rekap laporan kemarin menurut wilayah kerja, dan status ✅/❌ KN di 6 rute prioritas. Tidak memakai sapaan pimpinan.</li><li>Tombol <b>Salin laporan WA seluruh KN</b> (tab Area) menyusun laporan untuk semua KN di luar rute prioritas, dikelompokkan per PPLP, dengan pilihan kelas dan PPLP. Semua teks WA diawali sapaan Yth. Bapak Direktur KPLP, Kasubdit Waskipgakkum, dan Katim Patroli.</li><li>Tab <b>Area</b>: tombol <b>Laporan WA R1</b> dan seterusnya menyusun ringkasan rute (status KN, lokasi dan giat, kejadian, cuaca BMKG, saran). <b>Salin laporan WA semua rute</b> menggabungkan keenamnya.</li><li>Di jendela laporan, tombol <b>Kelas I–V</b> dan <b>RB</b> menyaring KN yang dimasukkan ke laporan (misalnya hanya kelas I–III).</li><li>Klik kotak <b>Belum lapor</b>: tiap KN punya tombol <b>Ingatkan</b> yang membuka WhatsApp dengan pesan pengingat siap kirim ke Nakhoda. Tombol yang sama ada di kartu KN yang belum lapor.</li><li>Teks bisa disunting dulu, lalu <b>Salin teks</b> dan tempel di grup, atau <b>Kirim lewat WhatsApp</b>.</li></ul>
 <h3>Tampilan dan data</h3><ul><li><b>Tema</b> berganti terang atau gelap; pilihan diingat di perangkat ini.</li><li><b>Unduh CSV</b> di bawah judul mengunduh seluruh laporan (tanpa nomor HP).</li></ul></div></div>
+<div class="help" id="kn" role="dialog" aria-modal="true" aria-labelledby="knT" hidden><div id="knB"></div></div>
 <div class="help" id="wa" role="dialog" aria-modal="true" aria-labelledby="waT" hidden><div><button type="button" class="x" id="waX">Tutup</button><h2 id="waT">Laporan WA</h2><p class="hint">Pilih kelas KN yang dimasukkan, lalu periksa dan sunting bila perlu (mengganti kelas menyusun ulang teks). Format tebal (*…*) tampil otomatis di WhatsApp.</p>
 <div class="chps" id="waK" style="margin-bottom:8px;align-items:center"></div><label for="waTx" style="position:absolute;left:-9999px">Teks laporan</label><textarea id="waTx" spellcheck="false"></textarea>
 <div class="wa-b"><button type="button" class="btn" id="waCopy">Salin teks</button><a class="btn sec2" id="waSend" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><span id="waMsg" role="status" class="a"></span></div></div></div>
@@ -960,7 +969,7 @@ function icon(s,st,big){const ic=ICONS[s.k]||ICONS.V;const w=Math.round(ic.w*(bi
 const telHref=h=>{const d=String(h||"").replace(/[^\d+]/g,"");return d};
 const waNum=h=>{let d=String(h||"").replace(/\D/g,"");if(d.startsWith("0"))d="62"+d.slice(1);return d};
 function nakOf(i){const s=N.ships[i],r=LAST.get(i),k=KAP[i]||{};
- return{nm:(r&&r.nk)||s.nk||"",hp:(r&&r.hp)||k.hp||"",src:r&&(r.nk||r.hp)?"laporan "+fmtD(r.d):"data penempatan"}}
+ const ed=s.ed||{};return{nm:ed.nk||(r&&r.nk)||s.nk||"",hp:ed.hp||(r&&r.hp)||k.hp||"",src:ed.nk||ed.hp?"diedit di Kelola KN":r&&(r.nk||r.hp)?"laporan "+fmtD(r.d):"data penempatan"}}
 function remUrl(i){const n=nakOf(i);if(!n.hp)return"";const s=N.ships[i];
  const t=`Yth. ${n.nm?"Nakhoda "+n.nm:"Nakhoda"} ${s.n.replace(/^KN\.?\s*/,"KN ")}, mohon segera mengisi laporan harian Waspam Nataru tanggal ${fmtD(sel)} melalui ${N.form.url}. Terima kasih. – Posko KPLP`;
  return"https://wa.me/"+waNum(n.hp)+"?text="+encodeURIComponent(t)}
@@ -995,6 +1004,9 @@ function uptPop(ui){const u=N.upts[ui];let h=`<div class="pp-h"><b>${esc(u.n)}</
   h+=`<button type="button" class="it kl" data-ship="${i}"><div><b>${esc(s.n)}</b> <span class="a">Kelas ${esc(s.k)}</span><div class="a">${esc(s.at)}${s.r?" · R"+s.r:""}</div>${r&&r.kj?`<div style="color:var(--kj);font-size:12px">Kejadian: ${esc(r.jk)}</div>`:""}</div>${stHtml(st)}</button>`}
  return h+"</div>"}
 const VIEW=[[-10.5,95],[5.5,141]];
+function mkShip(i){const s=N.ships[i],lg=layerOf(s);let m;if(shipMk[i])shipMk[i].remove();
+ if(lg==="all")m=L.circleMarker(s.pos,{radius:4.5,weight:1.5,fillOpacity:.95});else m=L.marker(s.pos,{icon:icon(s,"bel",lg==="kn"),zIndexOffset:lg==="kn"?500:0,riseOnHover:true});
+ m.bindPopup(()=>shipPop(i),PO);m.addTo(L1[lg]);shipMk[i]=m}
 function buildMap(base,wil){
  map=L.map("map",{zoomControl:true,preferCanvas:true,minZoom:4,maxZoom:15,maxBounds:[[-25,78],[22,160]],maxBoundsViscosity:.6,zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:90,inertiaDeceleration:2200,tapTolerance:20,worldCopyJump:false}).fitBounds(VIEW);
  const fit=()=>{map.invalidateSize();map.fitBounds(VIEW,{padding:[8,8]})};requestAnimationFrame(fit);new ResizeObserver(()=>map.invalidateSize()).observe($("map"));
@@ -1012,9 +1024,7 @@ function buildMap(base,wil){
   const off=r.rkm/111*.72;routeLbl[r.no]=L.marker([r.c[0]+off,r.c[1]+off],{zIndexOffset:1000,icon:L.divIcon({className:"",html:`<span class="rlab">R${r.no}</span>`,iconSize:[30,20],iconAnchor:[15,10]})}).on("click",()=>openRoute(r.no)).addTo(L1.area)}
  L1.upt=L.layerGroup().addTo(map);L1.kn=L.layerGroup().addTo(map);L1.sek=L.layerGroup();L1.all=L.layerGroup();L1.kj=L.layerGroup().addTo(map);L1.f=L.layerGroup();
  N.upts.forEach((u,ui)=>{const m=L.circleMarker([u.la,u.lo],{radius:u.s.length?Math.min(4+u.s.length*1.2,11):3.5,weight:2,fillOpacity:.9});m.bindPopup(()=>uptPop(ui),PO);m.addTo(L1.upt);uptMk[ui]=m});
- N.ships.forEach((s,i)=>{const lg=layerOf(s);let m;
-  if(lg==="all")m=L.circleMarker(s.pos,{radius:4.5,weight:1.5,fillOpacity:.95});else m=L.marker(s.pos,{icon:icon(s,"bel",lg==="kn"),zIndexOffset:lg==="kn"?500:0,riseOnHover:true});
-  m.bindPopup(()=>shipPop(i),PO);m.addTo(L1[lg]);shipMk[i]=m});
+ N.ships.forEach((s,i)=>mkShip(i));
  $("lyrs").addEventListener("change",e=>{const l=e.target.dataset.l;if(!l)return;if(FOC&&["kn","sek","all"].includes(l)){focPrev[l]=e.target.checked;return}
   e.target.checked?L1[l].addTo(map):L1[l].remove();if(l==="wx"&&e.target.checked)loadWxGeo()});
  $("mapFs").onclick=()=>{const w=document.querySelector(".mapw"),on=!w.classList.contains("fs");w.classList.toggle("fs",on);$("mapFs").setAttribute("aria-pressed",on);$("mapFs").textContent=on?"Keluar layar penuh":"Layar penuh";setTimeout(()=>map.invalidateSize(),50)};
@@ -1115,9 +1125,131 @@ function phase(){const t=wib(),[a,b]=N.periode.posko;let s;
  if(t<a){const n=Math.round((new Date(a)-new Date(t))/864e5);s=`Persiapan · Posko Terpadu dimulai 18 Desember 2026 (${n} hari lagi)`}
  else if(t<=b)s=`Hari ke-${hariKe(t)} Posko Terpadu (18 Desember 2026 sampai 6 Januari 2027)`;
  else s="Posko Terpadu selesai 6 Januari 2027 · rekap sampai 8 Januari 2027";$("phase").textContent=s}
-function render(){cur=dayRows(sel);if(CW)setTimeout(paintWx,0);LAST=lastRows();$("dt").value=sel;renderFigs();renderDays();paintMap();renderArea();renderUpt();renderPat();renderKj();renderLap();loadWx()}
-function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));["area","upt","pat","kj","lap","f"].forEach(x=>$("p-"+x).hidden=x!==t)}
+function render(){cur=dayRows(sel);if(CW)setTimeout(paintWx,0);LAST=lastRows();$("dt").value=sel;renderFigs();renderDays();paintMap();renderArea();renderUpt();renderPat();renderKj();renderLap();if(tab==="kn")renderKn();loadWx()}
+function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));["area","upt","pat","kj","lap","kn","f"].forEach(x=>$("p-"+x).hidden=x!==t);if(t==="kn")openKnTab()}
 
+
+
+/* ---------- kelola KN: tambah, edit, status, cek silang Directory ---------- */
+const REPO="KPLPDev/nataru-kplp-2026",KSTAT=["Aktif","Non aktif (proses penghapusan)","Non aktif (rencana penghapusan)","Non aktif (lainnya)"];
+let ORIGS=null,ORIGU=null,ORIGKEY=[],IDXK=new Map(),KE={ships:{}},KEP=null,knDirty=false,DIR=null,DIRM={},DIRO=[],KNF="all",knMsg="";
+const nz=v=>String(v??"").toLowerCase().replace(/[^a-z0-9]/g,""),kelasLbl=k=>k==="RB"?"Rigid Boat":"Kelas "+k;
+const plOf=n=>{const m=String(n).trim().match(/(RB\s?\d+|P\.\s?\d+)\s*$/i);return m?m[1].replace(/^(P\.)\s+/i,"$1").toUpperCase().replace(/^RB\s?/,"RB "):String(n).trim()};
+function snapKn(){ORIGS=N.ships.map(s=>JSON.parse(JSON.stringify(s)));ORIGU=N.upts.map(u=>u.s.slice());
+ ORIGKEY=ORIGS.map(o=>o.n+"|"+N.upts[o.u].n);IDXK=new Map(ORIGKEY.map((k,i)=>[k,i]));
+ try{const t=localStorage.getItem("nataru-kn-pending");if(t)KEP=JSON.parse(t)}catch(e){}
+ if(KEP&&Object.keys(KEP.ships||{}).length)applyKn(false)}
+const effKn=()=>{const m={...(KE&&KE.ships||{})};for(const [k,v] of Object.entries(KEP&&KEP.ships||{})){if(v===null)delete m[k];else m[k]=v}return m};
+function addShipKn(key,e){const ui=N.upts.findIndex(u=>u.n===e.upt);if(ui<0)return null;const u=N.upts[ui],n=e.n||"KN. (tanpa nama)",k=e.k||"V",pl=plOf(n);
+ const s={pl,n,k,u:ui,tu:u.t||u.n,tl:`${n} · ${kelasLbl(k)}`,hl:[u.la,u.lo],nk:"",m:"siaga",r:null,at:u.n,pos:[u.la,u.lo],d:{},num:(pl.match(/\d+/)||[""])[0],baru:true,kkey:key};
+ N.ships.push(s);const i=N.ships.length-1;u.s.push(i);SK.set(s.tu+"|"+s.tl,i);return i}
+function patchShip(i,e){const s=N.ships[i];let relabel=false;
+ if(e.n&&e.n!==s.n){s.n=e.n;s.pl=plOf(e.n);s.num=(s.pl.match(/\d+/)||[s.num])[0];relabel=true}
+ if(e.k&&e.k!==s.k){s.k=e.k;relabel=true}
+ if(e.upt){const ui=N.upts.findIndex(u=>u.n===e.upt);if(ui>=0&&ui!==s.u){N.upts[s.u].s=N.upts[s.u].s.filter(x=>x!==i);const u=N.upts[ui];u.s.push(i);s.u=ui;s.tu=u.t||u.n;s.at=u.n;s.pos=[u.la,u.lo];s.hl=[u.la,u.lo];relabel=true}}
+ if(relabel){s.tl=`${s.n} · ${kelasLbl(s.k)}`;SK.set(s.tu+"|"+s.tl,i)}
+ if(e.st){s.stx=e.st;s.nonaktif=e.st!=="Aktif"}
+ if(e.nk!=null||e.hp!=null)s.ed={...(s.ed||{}),...(e.nk!=null?{nk:e.nk}:{}),...(e.hp!=null?{hp:e.hp}:{})};
+ const dm={thn:"y",loa:"loa",b:"b",t:"t",gt:"gt",ket:"ket"},d={...(s.d||{})};let ch=false;for(const [a,b] of Object.entries(dm))if(e[a]!=null){d[b]=e[a];ch=true}if(ch)s.d=d}
+function applyKn(draw=true){if(!ORIGS)return;
+ while(N.ships.length>ORIGS.length){const i=N.ships.length-1;if(shipMk[i]){shipMk[i].remove();shipMk.length=Math.min(shipMk.length,i)}N.ships.pop()}
+ ORIGS.forEach((o,i)=>{N.ships[i]=JSON.parse(JSON.stringify(o))});N.upts.forEach((u,ui)=>{u.s=ORIGU[ui].slice()});
+ const E=effKn();
+ for(const [key,e] of Object.entries(E).sort((a,b)=>a[0].localeCompare(b[0]))){if(!e)continue;let i=IDXK.get(key);
+  if(i==null){if(!e.baru)continue;i=addShipKn(key,e);if(i==null)continue}
+  patchShip(i,e)}
+ if(DIR)buildDirM();
+ if(map){N.ships.forEach((s,i)=>{if(draw||!shipMk[i])mkShip(i)});if(draw)render()}}
+function buildDirM(){DIRM={};const by={},used=new Set();DIR.forEach((r,j)=>{(by[r.pill]=by[r.pill]||[]).push(j)});
+ N.ships.forEach((s,i)=>{const b=ORIGS[i]||s,c=(by[b.pl]||[]).filter(j=>!used.has(j));if(!c.length)return;const u=N.upts[b.u],nm=[u.n,u.t,b.tu].filter(Boolean).map(nz);
+  const j=c.find(j=>nm.includes(nz(DIR[j].u))||nm.includes(nz(DIR[j].u23)))??c[0];used.add(j);DIRM[i]=j});
+ DIRO=DIR.map((r,j)=>j).filter(j=>!used.has(j))}
+function knCur(i){const s=N.ships[i],d=s.d||{},nk=nakOf(i);return{n:s.n,k:s.k,upt:N.upts[s.u].n,st:s.stx||(s.nonaktif?"Non aktif (lainnya)":"Aktif"),nk:nk.nm,hp:nk.hp,thn:d.y||"",loa:d.loa||"",b:d.b||"",t:d.t||"",gt:d.gt||"",ket:d.ket||""}}
+function knOrig(i){const o=ORIGS[i];if(!o)return{};const d=o.d||{};return{n:o.n,k:o.k,upt:N.upts[o.u].n,st:o.nonaktif?"Non aktif (lainnya)":"Aktif",nk:o.nk||"",hp:(KAP[i]&&KAP[i].hp)||"",thn:d.y||"",loa:d.loa||"",b:d.b||"",t:d.t||"",gt:d.gt||"",ket:d.ket||""}}
+const dirVals=r=>r?{n:r.n,k:r.k,upt:r.u,st:r.st,thn:r.y,loa:r.loa,b:r.b,t:r.t,gt:r.gt,ket:r.ket}:null;
+const KF=[["n","Nama KN dan nomor lambung","text"],["k","Kelas","kelas"],["upt","UPT / Pangkalan penempatan","upt"],["st","Status kapal","stat"],["nk","Nakhoda","text"],["hp","No. HP Nakhoda","tel"],["thn","Tahun bangun","text"],["loa","Panjang (LOA)","text"],["b","Lebar","text"],["t","Sarat","text"],["gt","GT","text"],["ket","Catatan","text"]];
+const KLB=Object.fromEntries(KF.map(f=>[f[0],f[1]]));
+const KCMP=["n","k","upt","st","thn","loa","b","t","gt"];
+function knDiffs(i){const j=DIRM[i];if(j==null||!DIR)return null;const c=knCur(i),d=dirVals(DIR[j]);return KCMP.filter(f=>d[f]!=null&&d[f]!==""&&nz(c[f])!==nz(d[f]))}
+function knMark(i){const k=N.ships[i].kkey||ORIGKEY[i],e=effKn()[k];return e?(e.baru?"baru":"edit"):""}
+function openKnTab(){if(!DIR){fetch("directory.json").then(r=>r.json()).then(j=>{DIR=j;buildDirM();if(tab==="kn")renderKn()}).catch(()=>{})}renderKn()}
+function renderKn(){const el=$("p-kn");if(!el)return;const q=($("qk")&&$("qk").value||"").trim().toLowerCase(),keep=$("qk")?$("qk").value:"";
+ const act=N.ships.map((s,i)=>i);const dif=DIR?act.filter(i=>(knDiffs(i)||[]).length):[],edt=act.filter(i=>knMark(i)),non=act.filter(i=>N.ships[i].nonaktif);
+ const pend=KEP?Object.keys(KEP.ships||{}).length:0;
+ let ids=KNF==="diff"?dif:KNF==="edit"?edt:KNF==="non"?non:KNF==="dir"?[]:act;
+ if(q)ids=ids.filter(i=>{const s=N.ships[i];return[s.n,s.tu,N.upts[s.u].n,wkNm(i),nakOf(i).nm].join(" ").toLowerCase().includes(q)});
+ ids=ids.slice().sort((a,b)=>wkNm(a).localeCompare(wkNm(b),"id")||N.upts[N.ships[a].u].n.localeCompare(N.upts[N.ships[b].u].n,"id")||N.ships[a].n.localeCompare(N.ships[b].n,"id",{numeric:true}));
+ const chip=(k,t,n)=>`<button type="button" class="chp" data-kf="${k}" aria-pressed="${KNF===k}">${t}${n==null?"":" ("+n+")"}</button>`;
+ const tok=(()=>{try{return sessionStorage.getItem("nataru-gh")?1:0}catch(e){return 0}})();
+ let h=`<h2>Kelola Kapal Negara</h2><p class="hint">Tambah KN, ubah nama, kelas, UPT, status, Nakhoda, dan data teknis. Isiannya dicek silang dengan KPLP Maritime Directory (database kapal patroli per 1 Agustus 2026). Perubahan tersimpan di peramban ini lebih dulu; klik <b>Simpan permanen</b> agar berlaku untuk semua pengguna.</p>
+ <div class="wab"><button type="button" class="btn" data-knew="1">+ Tambah KN</button> <button type="button" class="btn sec2" data-xl="all">Ekspor Excel keseluruhan data</button></div>
+ <div class="hint"><b>${N.ships.length}</b> KN di dashboard · ${DIR?`<b>${DIR.length}</b> di Directory · <b>${dif.length}</b> berselisih · <b>${DIRO.length}</b> hanya di Directory`:"memuat Directory…"}</div>
+ <div class="hint" style="${pend?"color:var(--kj);font-weight:600":""}">${pend?`${pend} perubahan belum disimpan permanen. `:""}<button type="button" class="chp" data-ksave="1" ${pend?"":"disabled"}>Simpan permanen</button> <button type="button" class="chp" data-kdl="1" ${pend?"":"disabled"}>Unduh perubahan (.json)</button> <button type="button" class="chp" data-kdrop="1" ${pend?"":"disabled"}>Buang perubahan lokal</button></div>
+ <details class="kset"><summary>Token penyimpanan permanen ${tok?"(sudah diisi untuk sesi ini)":""}</summary><p class="hint">Penyimpanan permanen menulis berkas terenkripsi ke repositori lewat GitHub. Isi token GitHub fine-grained untuk repositori ${REPO} dengan izin <i>Contents: Read and write</i> (opsional <i>Actions: Read and write</i> agar situs segera diperbarui). Token hanya disimpan di sesi peramban ini dan tidak pernah dikirim ke tempat lain.</p><input type="password" id="ghT" placeholder="Token GitHub" autocomplete="off" style="width:100%;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)"> <button type="button" class="chp" data-ktok="1" style="margin-top:6px">Pakai token ini</button></details>
+ <div id="knMsg" class="hint" role="status">${esc(knMsg)}</div>
+ <div class="fbar"><input type="search" id="qk" placeholder="Cari KN, UPT, wilayah kerja, atau Nakhoda" aria-label="Cari KN" value="${esc(keep)}"><div class="chps">${chip("all","Semua",N.ships.length)}${chip("diff","Selisih dengan Directory",DIR?dif.length:null)}${chip("dir","Hanya di Directory",DIR?DIRO.length:null)}${chip("edit","Diedit/baru",edt.length)}${chip("non","Nonaktif",non.length)}</div></div>`;
+ if(KNF==="dir"){h+=DIR?(DIRO.length?DIRO.filter(j=>{const r=DIR[j];return!q||[r.n,r.u,r.pill].join(" ").toLowerCase().includes(q)}).map(j=>{const r=DIR[j];return `<button type="button" class="it" data-kadd="${j}"><div class="r1"><span class="nm">${esc(r.n)}</span><span class="ct">${esc(kelasLbl(r.k))}</span></div><div class="a">${esc(r.u)} · ${esc(r.st)}</div><div class="a"><span class="kb n">Klik untuk menambahkan ke dashboard</span></div></button>`}).join(""):`<p class="empty">Semua KN di Directory sudah ada di dashboard.</p>`):`<p class="empty">Memuat Directory…</p>`}
+ else h+=ids.length?ids.slice(0,300).map(i=>{const s=N.ships[i],df=knDiffs(i),mk=knMark(i);
+  return `<button type="button" class="it" data-kedit="${i}"><div class="r1"><span class="nm">${esc(s.n)}</span><span class="ct">${esc(kelasLbl(s.k))}</span></div><div class="a">${esc(N.upts[s.u].n)} · ${esc(wkNm(i))}</div><div class="a">${s.nonaktif?`<span class="kb w">${esc(s.stx||"Nonaktif")}</span>`:""}${mk==="baru"?'<span class="kb n">Baru</span>':mk==="edit"?'<span class="kb n">Diedit</span>':""}${df&&df.length?`<span class="kb w">Selisih Directory: ${df.map(f=>esc(KLB[f].split(" ")[0])).join(", ")}</span>`:""}</div></button>`}).join("")+(ids.length>300?`<p class="hint">Menampilkan 300 dari ${ids.length}. Persempit dengan pencarian.</p>`:""):`<p class="empty">Tidak ada KN yang cocok.</p>`;
+ el.innerHTML=h;const qi=$("qk");qi.addEventListener("input",()=>{const p=qi.selectionStart;renderKn();const n=$("qk");n.focus();n.setSelectionRange(p,p)})}
+function openKnForm(i,pre){const isNew=i==null,s=isNew?null:N.ships[i],j=isNew?(pre&&pre._j):DIRM[i],dr=DIR&&j!=null?dirVals(DIR[j]):null;
+ const cur=isNew?{n:"KN. ",k:"V",upt:"",st:"Aktif",nk:"",hp:"",thn:"",loa:"",b:"",t:"",gt:"",ket:"",...(pre||{})}:knCur(i);
+ const opt=(arr,v)=>arr.map(x=>`<option value="${esc(x[0])}" ${x[0]===v?"selected":""}>${esc(x[1])}</option>`).join("");
+ const fld=([f,l,ty])=>{const v=cur[f]??"",dv=dr?dr[f]:null;let inp;
+  if(ty==="kelas")inp=`<select id="kf_${f}">${opt(KLS_ALL.map(k=>[k,kelasLbl(k)]),v)}</select>`;
+  else if(ty==="stat")inp=`<select id="kf_${f}">${opt(KSTAT.map(x=>[x,x]),KSTAT.includes(v)?v:v||"Aktif")}</select>`;
+  else if(ty==="upt")inp=`<input id="kf_${f}" list="kUpts" value="${esc(v)}" placeholder="Ketik nama UPT, mis. KSOP Kelas I Dumai" autocomplete="off">`;
+  else inp=`<input id="kf_${f}" type="${ty==="tel"?"tel":"text"}" value="${esc(v)}" autocomplete="off">`;
+  const cmp=dr&&dv!=null&&dv!==""&&KCMP.includes(f),dif=cmp&&nz(v)!==nz(dv);
+  return `<div class="kf"><label for="kf_${f}">${esc(l)}</label>${inp}${dr&&f!=="nk"&&f!=="hp"?`<div class="kd ${dif?"dif":""}">Directory: ${dv?esc(dv):"(kosong)"}${dif?` · berbeda <button type="button" data-kuse="${f}" data-v="${esc(dv)}">Pakai nilai Directory</button>`:cmp?" · sama":""}</div>`:""}</div>`};
+ $("knB").innerHTML=`<button type="button" class="x" data-kx="1">Tutup</button><h2 id="knT">${isNew?"Tambah KN":esc(s.n)}</h2><p class="hint">${isNew?"Isi data KN baru. Posisi di peta mengikuti titik UPT yang dipilih.":esc(N.upts[s.u].n)+" · "+esc(wkNm(i))}${dr?` · Cek silang: ${esc(DIR[j].n)} (Directory)`:DIR?" · tidak ada padanan di Directory":""}</p>
+ <datalist id="kUpts">${N.upts.map(u=>`<option value="${esc(u.n)}"></option>`).join("")}</datalist>${KF.map(fld).join("")}
+ <div class="wa-b"><button type="button" class="btn" data-ksv="1">Simpan perubahan</button>${!isNew&&knMark(i)?'<button type="button" class="btn sec2" data-krv="1">Kembalikan ke data awal</button>':""}<span id="knFm" class="a" role="status"></span></div>`;
+ KN.i=i;KN.init=cur;$("kn").hidden=false;const f=$("kf_n");f&&f.focus()}
+const KLS_ALL=["I","II","III","IV","V","RB"];
+function saveKnForm(){const i=KN.i,isNew=i==null,v={};KF.forEach(([f])=>{v[f]=$("kf_"+f).value.trim()});const fm=$("knFm");
+ if(!v.n||v.n==="KN."){fm.textContent="Nama KN wajib diisi.";return}
+ if(!N.upts.some(u=>u.n===v.upt)){fm.textContent="UPT tidak dikenal. Pilih dari daftar usulan (ketik sebagian nama).";return}
+ const key=isNew?"baru|"+Date.now().toString(36):(N.ships[i].kkey||ORIGKEY[i]);KEP=KEP||{v:1,ships:{}};
+ if(isNew){KEP.ships[key]={baru:1,...v}}
+ else{const o=knOrig(i),old=effKn()[key]||{},e={...old};
+  for(const f of Object.keys(v)){if(v[f]===(KN.init[f]??""))continue;e[f]=v[f]}
+  for(const f of Object.keys(e)){if(f==="baru")continue;if((e[f]??"")===(o[f]??""))delete e[f]}
+  KEP.ships[key]=Object.keys(e).length?e:null}
+ try{localStorage.setItem("nataru-kn-pending",JSON.stringify(KEP))}catch(_){}
+ knMsg="Perubahan disimpan di peramban ini. Klik Simpan permanen agar berlaku untuk semua pengguna.";KN.close();applyKn(true);renderKn()}
+async function encJ(text,pw){const te=new TextEncoder(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const km=await crypto.subtle.importKey("raw",te.encode(pw),"PBKDF2",false,["deriveKey"]),key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt"]);
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,te.encode(text))),b=x=>{let o="";for(let k=0;k<x.length;k+=8000)o+=String.fromCharCode(...x.subarray(k,k+8000));return btoa(o)};
+ return JSON.stringify({v:1,it:250000,salt:b(salt),iv:b(iv),ct:b(ct)})}
+async function saveKnRemote(){const m=t=>{knMsg=t;const e=$("knMsg");if(e)e.textContent=t};let tok="";try{tok=sessionStorage.getItem("nataru-gh")||""}catch(e){}
+ if(!tok){m("Isi token GitHub dulu (buka bagian Token penyimpanan permanen).");return}
+ if(!KEP||!Object.keys(KEP.ships||{}).length){m("Tidak ada perubahan lokal.");return}
+ const H={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"},U=`https://api.github.com/repos/${REPO}/contents/data/kn_edit.json.enc`;
+ m("Menyimpan permanen…");
+ try{for(let t=0;t<2;t++){
+  let rem={v:1,ships:{}},sha;const g=await fetch(U,{headers:H,cache:"no-store"});
+  if(g.status===200){const o=await g.json();sha=o.sha;try{rem=JSON.parse(await decrypt(JSON.parse(new TextDecoder().decode(b64(o.content.replace(/\n/g,"")))),PW))}catch(e){m("Berkas di server tidak bisa dibuka dengan kata sandi ini. Dibatalkan agar tidak menimpa.");return}}
+  else if(g.status!==404){m(g.status===401||g.status===403?"Token ditolak atau izinnya kurang (perlu Contents: Read and write).":"Gagal membaca server ("+g.status+").");return}
+  const ships={...(rem.ships||{})};for(const [k,v] of Object.entries(KEP.ships)){if(v===null)delete ships[k];else ships[k]=v}
+  const doc={v:1,at:new Date().toISOString(),ships},enc=await encJ(JSON.stringify(doc),PW);
+  const bytes=new TextEncoder().encode(enc);let bs="";for(let k=0;k<bytes.length;k+=8000)bs+=String.fromCharCode(...bytes.subarray(k,k+8000));
+  const pr=await fetch(U,{method:"PUT",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({message:"Perbarui data KN dari dashboard (Kelola KN)",content:btoa(bs),...(sha?{sha}:{})})});
+  if(pr.status===200||pr.status===201){KE=doc;KEP=null;try{localStorage.removeItem("nataru-kn-pending")}catch(_){}
+   try{fetch(`https://api.github.com/repos/${REPO}/actions/workflows/sync-dan-deploy.yml/dispatches`,{method:"POST",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({ref:"main"})}).catch(()=>{})}catch(_){}
+   knMsg="Tersimpan permanen. Pengguna lain melihatnya dalam beberapa menit, setelah situs diterbitkan ulang.";applyKn(true);renderKn();return}
+  if(pr.status!==409&&pr.status!==422){m(pr.status===401||pr.status===403?"Token ditolak atau izinnya kurang (perlu Contents: Read and write).":"Gagal menyimpan ("+pr.status+").");return}}
+  m("Server berubah saat menyimpan. Coba klik Simpan permanen sekali lagi.")}catch(e){m("Gagal menghubungi GitHub: "+(e&&e.message||e))}}
+$("p-kn").addEventListener("click",e=>{const t=e.target.closest("[data-kf],[data-kedit],[data-kadd],[data-knew],[data-ksave],[data-kdl],[data-kdrop],[data-ktok]");if(!t||t.disabled)return;const d=t.dataset;
+ if(d.kf){KNF=d.kf;renderKn()}else if(d.kedit!=null)openKnForm(+d.kedit);else if(d.knew)openKnForm(null);
+ else if(d.kadd!=null){const r=DIR[+d.kadd];openKnForm(null,{_j:+d.kadd,n:r.n,k:r.k,upt:(N.upts.find(u=>nz(u.n)===nz(r.u))||{}).n||"",st:r.st,thn:r.y||"",loa:r.loa||"",b:r.b||"",t:r.t||"",gt:r.gt||"",ket:r.ket||""})}
+ else if(d.ksave)saveKnRemote();
+ else if(d.kdl){saveBlob(new Blob([JSON.stringify({v:1,at:new Date().toISOString(),ships:KEP.ships},null,1)],{type:"application/json"}),"perubahan-kn-"+wib()+".json")}
+ else if(d.kdrop){if(confirm("Buang semua perubahan yang belum disimpan permanen?")){KEP=null;try{localStorage.removeItem("nataru-kn-pending")}catch(_){}knMsg="Perubahan lokal dibuang.";applyKn(true);renderKn()}}
+ else if(d.ktok){const v=$("ghT").value.trim();if(v){try{sessionStorage.setItem("nataru-gh",v)}catch(_){}$("ghT").value="";knMsg="Token dipakai untuk sesi ini.";renderKn()}}});
+$("kn").addEventListener("click",e=>{if(e.target.id==="kn"){KN.close();return}const t=e.target.closest("[data-kx],[data-ksv],[data-krv],[data-kuse]");if(!t)return;const d=t.dataset;
+ if(d.kx)KN.close();else if(d.ksv)saveKnForm();else if(d.kuse){const el=$("kf_"+d.kuse);el.value=d.v;t.closest(".kd").textContent="Nilai Directory dipakai (belum disimpan)"}
+ else if(d.krv){const i=KN.i,key=N.ships[i].kkey||ORIGKEY[i];KEP=KEP||{v:1,ships:{}};KEP.ships[key]=null;try{localStorage.setItem("nataru-kn-pending",JSON.stringify(KEP))}catch(_){}KN.close();applyKn(true);renderKn()}});
 
 /* ---------- tab Patroli dan ekspor Excel ---------- */
 const xnum=v=>{const n=parseFloat(String(v||"").replace(",","."));return isNaN(n)?null:n};
@@ -1129,7 +1261,7 @@ function renderPat(){const ids=patIds(),q=($("qp")&&$("qp").value||"").trim().to
  const list=all.filter(([i,x])=>!q||[N.ships[i].n,N.ships[i].tu,wkNm(i),x.rt,nakOf(i).nm].join(" ").toLowerCase().includes(q));
  const keep=$("qp")?$("qp").value:"";
  $("p-pat").innerHTML=`<h2>Patroli ${esc(fmtD(sel))}</h2><p class="hint">KN yang berstatus patroli atau mengisi data kegiatan (rute, jam, jarak, kapal diperiksa) pada tanggal ini, mengikuti laporan terakhir tiap KN.</p>
- <div class="wab"><button type="button" class="btn" data-wapat="1">Salin laporan patroli ke WA</button> <button type="button" class="btn sec2" data-xl="day">Ekspor Excel hari ini</button> <button type="button" class="btn sec2" data-xl="all">Ekspor Excel seluruh periode</button></div>
+ <div class="wab"><button type="button" class="btn" data-wapat="1">Salin laporan patroli ke WA</button> <button type="button" class="btn sec2" data-xl="day">Ekspor Excel hari ini</button> <button type="button" class="btn sec2" data-xl="all">Ekspor Excel keseluruhan data</button></div>
  <div class="fbar"><input type="search" id="qp" placeholder="Cari KN, UPT, wilayah kerja, perairan, atau Nakhoda" aria-label="Cari patroli" value="${esc(keep)}"></div>
  <p class="hint"><b>${ids.length}</b> KN · <b>${nf(nm)}</b> NM · <b>${nf(ku,0)}</b> kapal dipantau/diperiksa · <b>${tm}</b> laporan dengan temuan</p>`+
  (list.length?list.map(([i,x])=>{const s=N.ships[i],nk=nakOf(i);
@@ -1189,12 +1321,30 @@ function exportXl(mode){const hk=hariKe(sel),dibuat=`${new Date(Date.now()+7*360
     w:[5,26,28,24,11,30,22,9,10,40,24,16,17],rows:S}];
   fn=`Laporan-Harian-KN-Patroli-${sel}.xlsx`}
  else{
-  const R=[...rows.values()].sort((a,b)=>a.d.localeCompare(b.d)||a.at.localeCompare(b.at)),H=R.map((x,k)=>{const i=shipFor(x),s=i!=null?N.ships[i]:null;
-   return [k+1,fmtD(x.d),i!=null?wkNm(i):"",i!=null?N.upts[s.u].n:x.u||"",x.kp||"",s?(s.k==="RB"?"Rigid Boat":"Kelas "+s.k):"",x.st||"",x.kt||"",x.nk||"",x.hp||"",x.rt||"",x.j1||"",x.j2||"",i!=null?tzI(i):"",xnum(x.nm),xnum(x.ku),x.pos||"",x.cu||"",x.tm||"",x.kj?(x.jk||"Ya"):"",x.kj?x.lk||"":"",x.kj?x.kr||"":"",x.kj?x.mcc||"":"",x.kd||"",xnum(x.aw),xnum(x.bbm),wkt(x)]});
-  sheets=[{name:"Seluruh laporan",title:ttl("REKAP LAPORAN HARIAN KAPAL NEGARA PATROLI · POSKO NATARU 2026/2027",`Seluruh periode sampai ${fmtD(wib())} · ${H.length} laporan`),
+  const R=[...rows.values()].sort((a,b)=>a.d.localeCompare(b.d)||a.at.localeCompare(b.at)),T=wib();
+  const kl=k=>k==="RB"?"Rigid Boat":"Kelas "+k,H=R.map((x,k)=>{const i=shipFor(x),s=i!=null?N.ships[i]:null;
+   return [k+1,fmtD(x.d),i!=null?wkNm(i):"",i!=null?N.upts[s.u].n:x.u||"",x.kp||"",s?kl(s.k):"",x.st||"",x.kt||"",x.nk||"",x.hp||"",x.rt||"",x.j1||"",x.j2||"",i!=null?tzI(i):"",xnum(x.nm),xnum(x.ku),x.pos||"",x.cu||"",x.tm||"",x.kj?(x.jk||"Ya"):"",x.kj?x.lk||"":"",x.kj?x.kr||"":"",x.kj?x.mcc||"":"",x.kd||"",xnum(x.aw),xnum(x.bbm),wkt(x)]});
+  const lastD=new Map();for(const x of R){const i=shipFor(x);if(i!=null)lastD.set(i,x)}
+  const nRep=new Map();for(const x of R){const i=shipFor(x);if(i!=null)nRep.set(i,(nRep.get(i)||0)+1)}
+  const pen=s=>s.r?"Rute prioritas R"+s.r+(s.m==="dukung"?" (dukungan)":""):s.m==="sektor"?"Patroli sektor pangkalan":s.m==="rute"?"Rute":"Siaga di home base";
+  const K=N.ships.map((s,i)=>i).sort((a,b)=>wkNm(a).localeCompare(wkNm(b),"id")||N.upts[N.ships[a].u].n.localeCompare(N.upts[N.ships[b].u].n,"id")||N.ships[a].n.localeCompare(N.ships[b].n,"id",{numeric:true})).map((i,k)=>{const s=N.ships[i],d=s.d||{},nk=nakOf(i),kp=KAP[i]||{},sn=kp.sen,lr=lastD.get(i),j=DIRM[i],df=knDiffs(i);
+   return [k+1,wkNm(i),N.upts[s.u].n,N.upts[s.u].pv||"",s.n,kl(s.k),s.stx||(s.nonaktif?"Non aktif":"Aktif"),nk.nm,nk.hp,d.y||"",d.loa||"",d.b||"",d.t||"",d.gt||"",d.mmsi||"",pen(s),s.at||"",sn?sn.n:null,sn?sn.hmg.length:null,nRep.get(i)||0,lr?fmtD(lr.d):"Belum pernah",lr?lr.st||"":"",DIR&&j!=null?DIR[j].st:(DIR?"Tidak ada di Directory":""),df?df.map(f=>KLB[f]).join(", "):"",knMark(i)==="baru"?"Baru":knMark(i)==="edit"?"Diedit":""]});
+  const KJ=R.filter(x=>x.kj).map((x,k)=>{const i=shipFor(x);return [k+1,fmtD(x.d),x.wk||"",i!=null?tzI(i):"",i!=null?wkNm(i):"",x.u||"",x.kp||"",x.jk||"",x.lk||"",x.kr||"",x.mcc||"",x.nk||"",x.hp||"",x.fu?x.fu.length:0,wkt(x)]});
+  const dates=[...new Set(R.map(x=>x.d))].sort(),tot=actIdx().length;
+  const RH=dates.map((d,k)=>{const by=dayRows(d);let c={pat:0,sia:0,rus:0},nm=0,ku=0,tm=0,kj=0,lap=0;for(const [i,x] of by){if(typeof i!=="number")continue;lap++;c[stOf(x.st)]++;nm+=xnum(x.nm)||0;ku+=xnum(x.ku)||0;if(x.tm)tm++;if(x.kj)kj++}
+   return [k+1,fmtD(d),hariKe(d)||"",lap,c.pat,c.sia,c.rus,Math.max(0,tot-lap),Math.round(lap/tot*1000)/10,Math.round(nm*10)/10,ku,tm,kj]});
+  const PU=N.upts.filter(u=>u.s.length).map((u,k)=>{const a=u.s.filter(i=>!N.ships[i].nonaktif),l=a.filter(i=>cur.has(i)).length;return [k+1,N.pplp[u.p]?N.pplp[u.p].nm:"",u.n,u.pv||"",a.length,l,a.length-l]});
+  const tt=(a,b)=>ttl(a,b);
+  sheets=[{name:"Daftar KN",title:tt("DAFTAR KAPAL NEGARA PATROLI · DATA INDUK",`${K.length} KN di dashboard · status per ${fmtD(T)}`),
+   head:["No","Wilayah Kerja PPLP","UPT / Pangkalan","Provinsi","Nama KN","Kelas","Status Kapal","Nakhoda","No. HP Nakhoda","Tahun","Panjang (LOA)","Lebar","Sarat","GT","MMSI","Penugasan Nataru","Lokasi Penempatan","Senjata Api Perorangan (pucuk)","Jumlah HMG","Jumlah Laporan","Laporan Terakhir","Status Laporan Terakhir","Status di Directory","Selisih dengan Directory","Diubah di Kelola KN"],
+   w:[5,26,28,16,24,11,24,24,16,8,11,9,9,8,13,26,26,12,9,9,14,26,26,24,14],rows:K},
+   {name:"Seluruh laporan",title:tt("SELURUH LAPORAN HARIAN KAPAL NEGARA",`Seluruh periode sampai ${fmtD(T)} · ${H.length} laporan`),
    head:["No","Tanggal","Wilayah Kerja PPLP","UPT","Nama KN","Kelas","Status","Kondisi Teknis","Nakhoda","No. HP Nakhoda","Perairan / Rute Patroli","Jam Mulai","Jam Selesai","Zona","Jarak Tempuh (NM)","Kapal Dipantau / Diperiksa","Posisi","Cuaca di Lapangan","Temuan / Pelanggaran","Kejadian Menonjol","Lokasi Kejadian","Kronologi dan Tindakan","Lapor MCC","Kendala","Jumlah Awak","BBM (liter)","Waktu Kirim (WIB)"],
-   w:[5,13,26,28,24,11,22,20,22,16,28,9,9,7,11,12,28,22,34,20,26,40,12,34,9,10,17],rows:H}];
-  fn=`Rekap-Laporan-KN-Nataru-sd-${wib()}.xlsx`}
+   w:[5,13,26,28,24,11,22,20,22,16,28,9,9,7,11,12,28,22,34,20,26,40,12,34,9,10,17],rows:H},
+   {name:"Kejadian menonjol",title:tt("KEJADIAN MENONJOL",`${KJ.length} kejadian dilaporkan`),head:["No","Tanggal","Waktu","Zona","Wilayah Kerja PPLP","UPT","Nama KN","Jenis Kejadian","Lokasi","Kronologi, Korban, Tindakan Awal","Lapor MCC","Pelapor/Nakhoda","No. HP","Jumlah Foto","Waktu Kirim (WIB)"],w:[5,13,9,7,26,28,24,22,28,50,14,24,16,8,17],rows:KJ},
+   {name:"Rekap harian",title:tt("REKAP HARIAN PELAPORAN KN",`${dates.length} hari berisi laporan · ${tot} KN aktif`),head:["No","Tanggal","Hari ke-Posko","KN Melapor","Patroli","Siaga di Dermaga","Perbaikan / Tidak Siap","Belum Lapor","% Melapor","Jarak Tempuh (NM)","Kapal Dipantau/Diperiksa","Laporan dengan Temuan","Kejadian Menonjol"],w:[5,13,10,10,9,12,12,10,9,12,14,12,12],rows:RH},
+   {name:"Rekap per UPT",title:tt("REKAP PER UPT",`Tanggal ${fmtD(sel)} · ${PU.length} UPT ber-KN`),head:["No","Wilayah Kerja PPLP","UPT","Provinsi","KN Aktif","KN Lapor","Belum Lapor"],w:[5,26,30,18,10,10,10],rows:PU}];
+  fn=`Data-Lengkap-KN-Nataru-${wib()}.xlsx`}
  try{saveBlob(XL.book(sheets),fn);$("srcNote").textContent="Berkas "+fn+" diunduh."}catch(e){console.error(e);$("srcNote").textContent="Ekspor gagal: "+e.message}}
 
 /* ---------- laporan WhatsApp per rute ---------- */
@@ -1379,6 +1529,7 @@ async function getEnc(name,opt){const r=await fetch("data/"+name+".enc?t="+Math.
 async function loadExtra(){let ch=false;
  try{const t=await getEnc("kapal.json",1);if(t){KAP=JSON.parse(t);ch=true}}catch(e){}
  try{const t=await getEnc("ais.json",1);if(t){AIS=JSON.parse(t);ch=true}}catch(e){}
+ try{const t=await getEnc("kn_edit",1);if(t){KE=JSON.parse(t);knDirty=true;ch=true}}catch(e){}
  return ch}
 async function loadData(){
  if(!PW){gate();return}
@@ -1388,18 +1539,19 @@ async function loadData(){
   $("srcNote").textContent="Data laporan belum bisa dimuat; mencoba lagi.";return}
  $("gate").hidden=true;const d=JSON.parse(txt),ex=await loadExtra();
  if(d.generatedAt===liveAt&&mode==="live"&&!ex)return;
+ if(knDirty){applyKn(false);knDirty=false}
  rows=new Map(d.rows.map(x=>[x.id,x]));mode="live";liveAt=d.generatedAt;$("srcNote").textContent="";srcLine();render()}
 document.addEventListener("click",async e=>{if(e.target.id==="dlCsv"){try{const t=await getEnc("laporan.csv"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv;charset=utf-8"}));a.download="laporan-nataru-"+wib()+".csv";a.click()}catch(_){$("srcNote").textContent="Unduhan gagal."}}});
 $("gateF").addEventListener("submit",e=>{e.preventDefault();PW=$("pw").value;try{sessionStorage.setItem("nataru-pw",PW)}catch(_){}$("gateE").textContent="Memeriksa…";loadData()});
 const dlg=(id,opener)=>({open(){$(id).hidden=false},close(){$(id).hidden=true;opener&&$(opener).focus()}});
-const H=dlg("help","helpBtn"),WA=dlg("wa");
+const H=dlg("help","helpBtn"),WA=dlg("wa"),KN=dlg("kn");
 $("helpBtn").onclick=()=>{H.open();$("helpX").focus()};$("helpX").onclick=H.close;$("help").addEventListener("click",e=>{if(e.target.id==="help")H.close()});
 $("waX").onclick=WA.close;$("wa").addEventListener("click",e=>{if(e.target.id==="wa")WA.close()});$("waCopy").onclick=copyWa;$("waTx").addEventListener("input",updWaLink);
-document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("help").hidden)H.close();else if(!$("wa").hidden)WA.close();else if(document.querySelector(".mapw.fs"))$("mapFs").click()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("kn").hidden)KN.close();else if(!$("help").hidden)H.close();else if(!$("wa").hidden)WA.close();else if(document.querySelector(".mapw.fs"))$("mapFs").click()});
 $("themeBtn").onclick=()=>{const d=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("nataru-theme",d)}catch(e){}location.reload()};
 async function boot(){
  const [n,ic,base,wil]=await Promise.all(["nataru.json","icons.json","base.json","wilayah.json"].map(f=>fetch(f).then(r=>r.json())));
- N=n;ICONS=ic;N.ships.forEach((s,i)=>{if(s.tu)SK.set(s.tu+"|"+s.tl,i)});
+ N=n;ICONS=ic;N.ships.forEach((s,i)=>{if(s.tu)SK.set(s.tu+"|"+s.tl,i)});snapKn();
  N.upts.forEach((u,ui)=>addGz(u.n,[u.la,u.lo],ui));
  const pp=[["all","Semua PPLP"],...Object.entries(N.pplp).map(([k,p])=>[k,p.nm.replace(/PPLP Kelas I+ /,"")])];
  $("pf").innerHTML=pp.map(([k,t])=>`<button type="button" class="chp" data-p="${k}" aria-pressed="${k==="all"}">${esc(t)}</button>`).join("");
