@@ -807,6 +807,7 @@ button.pl{border:0;cursor:pointer}
   <div class="tabs" role="tablist">
    <button role="tab" aria-selected="true" data-t="area">Area</button>
    <button role="tab" aria-selected="false" data-t="upt">UPT</button>
+   <button role="tab" aria-selected="false" data-t="pat">Patroli<span class="n" id="nPat">0</span></button>
    <button role="tab" aria-selected="false" data-t="kj">Kejadian<span class="n" id="nKj">0</span></button>
    <button role="tab" aria-selected="false" data-t="lap">Laporan<span class="n" id="nLap">0</span></button>
    <button role="tab" aria-selected="false" data-t="f" id="tabF" hidden>Fokus</button>
@@ -826,6 +827,7 @@ button.pl{border:0;cursor:pointer}
    </div>
    <div id="uptList"></div>
   </div>
+  <div class="pane" id="p-pat" hidden></div>
   <div class="pane" id="p-kj" hidden></div>
   <div class="pane" id="p-lap" hidden></div>
   <div class="pane" id="p-f" hidden></div>
@@ -840,6 +842,7 @@ button.pl{border:0;cursor:pointer}
 <h3>Mencari</h3><ul><li>Tab <b>UPT</b>: ketik nama UPT, provinsi, nama KN, nomor lambung, atau nama Nakhoda (misalnya <kbd>P.111</kbd> atau <kbd>Tanjung Priok</kbd>).</li><li>Klik nama UPT untuk terbang ke lokasinya; klik nomor lambung untuk membuka kartu KN.</li><li>Saringan: Pangkalan PLP, Ada yang belum lapor, Lengkap melapor, Penugasan Nataru, Tanpa KN.</li></ul>
 <h3>Peta</h3><ul><li>Geser dengan seret, perbesar dengan roda tetikus, cubit, atau klik ganda. <b>Layar penuh</b> memperbesar peta; <b>Seluruh Indonesia</b> mengembalikan tampilan; tombol <b>R1–R6</b> melompat ke rute.</li><li>Bawaan hanya KN rute prioritas R1–R6. Nyalakan <b>KN patroli sektor</b> atau <b>KN lainnya</b> di kotak Lapisan peta untuk kapal lain.</li><li>Posisi ikon KN: AIS sekitar pukul 12.00 WIB bila ada, lalu koordinat atau nama tempat di laporan Tally, lalu rencana penempatan. Sumbernya tertulis di kartu KN.</li><li>Lapisan <b>Cuaca BMKG</b> mewarnai seluruh wilayah perairan Indonesia menurut gelombang tertinggi prakiraan BMKG pada tanggal terpilih (hijau tenang sampai merah tinggi; arahkan kursor untuk rincian). Untuk hari ini, perairan rute memakai prakiraan 12 jam ke depan. Label rute menampilkan gelombang tertinggi.</li></ul>
 <h3>Zona waktu</h3><ul><li>Waktu kirim laporan, waktu data disegarkan, dan prakiraan cuaca ditampilkan dalam <b>WIB</b>.</li><li>Jam patroli dan waktu kejadian adalah jam setempat yang diisi Nakhoda, ditandai WIB, WITA, atau WIT menurut provinsi UPT.</li><li>Posisi AIS diambil sekitar pukul 12.00 WIB (13.00 WITA, 14.00 WIT), satu waktu yang sama untuk semua KN.</li></ul>
+<h3>Tab Patroli dan ekspor Excel</h3><ul><li>Tab Patroli (setelah UPT) memuat KN yang berpatroli atau mengisi data kegiatan pada tanggal terpilih, lengkap dengan Nakhoda, rute, jam, jarak, kapal dipantau, dan temuan.</li><li>Ekspor Excel hari ini menghasilkan dua lembar: laporan patroli harian dan status seluruh KN. Ekspor seluruh periode menghasilkan satu lembar berisi semua laporan. Berkas memuat nomor HP Nakhoda, jadi jangan disebarkan ke luar.</li></ul>
 <h3>Kartu KN</h3><ul><li>Klik ikon KN: data Nataru hari itu (status, posisi, giat patroli, temuan, kendala, kejadian, foto, Nakhoda dan nomornya), lalu data kapal dari KPLP Maritime Directory (ukuran, AIS, senjata api).</li><li>Klik foto untuk membukanya ukuran penuh.</li></ul>
 <h3>Laporan WhatsApp</h3><ul><li><b>Laporan patroli</b> menyusun kegiatan patroli hari terpilih: ringkasan (KN berpatroli, jarak tempuh, kapal diperiksa, temuan) dan rincian per KN menurut wilayah kerja PPLP, dengan pilihan kelas dan PPLP.</li><li>Tab <b>Kejadian</b>: tombol <b>Salin ke WA</b> pada tiap kejadian, dan <b>Salin kejadian hari ini ke WA</b> untuk semuanya. Teks diawali sapaan pimpinan dan memuat waktu (dengan zona), KN, UPT, lokasi, kronologi, status lapor MCC, pelapor, dan Nakhoda.</li><li><b>Kewaspadaan perairan</b> menyusun peringatan dari prakiraan BMKG Maritim untuk seluruh perairan: gelombang tinggi (≥ 2,5 m), sangat tinggi (≥ 4 m), dan angin kencang (≥ 25 kt) untuk hari ini dan besok, plus rute prioritas yang terdampak.</li><li><b>Himbauan pagi semua KN</b> menyusun himbauan melapor untuk seluruh KN dengan rekap kemarin menurut wilayah kerja. <b>Status pelaporan</b> menampilkan daftar KN ke bawah dengan status patroli, sudah lapor, atau belum lapor beserta UPT-nya, dikelompokkan menurut wilayah kerja PPLP dan dipisah antara KN yang dioperasikan PPLP dan yang dioperasikan UPT, dengan pilihan kelas dan PPLP; sengaja tanpa kendala, temuan, posisi, atau kejadian, sehingga aman ditempel di grup.</li><li>Tombol <b>Himbauan pagi 6 rute prioritas</b> menyusun pesan pagi untuk para Nakhoda: pengingat laporan tengah hari pukul 12.00, rekap laporan kemarin menurut wilayah kerja, dan status ✅/❌ KN di 6 rute prioritas. Tidak memakai sapaan pimpinan.</li><li>Tombol <b>Salin laporan WA seluruh KN</b> (tab Area) menyusun laporan untuk semua KN di luar rute prioritas, dikelompokkan per PPLP, dengan pilihan kelas dan PPLP. Semua teks WA diawali sapaan Yth. Bapak Direktur KPLP, Kasubdit Waskipgakkum, dan Katim Patroli.</li><li>Tab <b>Area</b>: tombol <b>Laporan WA R1</b> dan seterusnya menyusun ringkasan rute (status KN, lokasi dan giat, kejadian, cuaca BMKG, saran). <b>Salin laporan WA semua rute</b> menggabungkan keenamnya.</li><li>Di jendela laporan, tombol <b>Kelas I–V</b> dan <b>RB</b> menyaring KN yang dimasukkan ke laporan (misalnya hanya kelas I–III).</li><li>Klik kotak <b>Belum lapor</b>: tiap KN punya tombol <b>Ingatkan</b> yang membuka WhatsApp dengan pesan pengingat siap kirim ke Nakhoda. Tombol yang sama ada di kartu KN yang belum lapor.</li><li>Teks bisa disunting dulu, lalu <b>Salin teks</b> dan tempel di grup, atau <b>Kirim lewat WhatsApp</b>.</li></ul>
 <h3>Tampilan dan data</h3><ul><li><b>Tema</b> berganti terang atau gelap; pilihan diingat di perangkat ini.</li><li><b>Unduh CSV</b> di bawah judul mengunduh seluruh laporan (tanpa nomor HP).</li></ul></div></div>
@@ -1112,8 +1115,87 @@ function phase(){const t=wib(),[a,b]=N.periode.posko;let s;
  if(t<a){const n=Math.round((new Date(a)-new Date(t))/864e5);s=`Persiapan · Posko Terpadu dimulai 18 Desember 2026 (${n} hari lagi)`}
  else if(t<=b)s=`Hari ke-${hariKe(t)} Posko Terpadu (18 Desember 2026 sampai 6 Januari 2027)`;
  else s="Posko Terpadu selesai 6 Januari 2027 · rekap sampai 8 Januari 2027";$("phase").textContent=s}
-function render(){cur=dayRows(sel);if(CW)setTimeout(paintWx,0);LAST=lastRows();$("dt").value=sel;renderFigs();renderDays();paintMap();renderArea();renderUpt();renderKj();renderLap();loadWx()}
-function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));["area","upt","kj","lap","f"].forEach(x=>$("p-"+x).hidden=x!==t)}
+function render(){cur=dayRows(sel);if(CW)setTimeout(paintWx,0);LAST=lastRows();$("dt").value=sel;renderFigs();renderDays();paintMap();renderArea();renderUpt();renderPat();renderKj();renderLap();loadWx()}
+function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));["area","upt","pat","kj","lap","f"].forEach(x=>$("p-"+x).hidden=x!==t)}
+
+
+/* ---------- tab Patroli dan ekspor Excel ---------- */
+const xnum=v=>{const n=parseFloat(String(v||"").replace(",","."));return isNaN(n)?null:n};
+const wkNm=i=>{const u=N.upts[N.ships[i].u];return N.pplp[u.p]?N.pplp[u.p].nm:""};
+function patIds(){return actIdx().filter(i=>{const x=cur.get(i);return x&&(stOf(x.st)==="pat"||x.rt||x.j1||x.nm||x.ku)}).sort((a,b)=>wkNm(a).localeCompare(wkNm(b),"id")||(N.ships[a].tu||"").localeCompare(N.ships[b].tu||"","id")||N.ships[a].n.localeCompare(N.ships[b].n,"id",{numeric:true}))}
+function renderPat(){const ids=patIds(),q=($("qp")&&$("qp").value||"").trim().toLowerCase();
+ $("nPat").textContent=ids.length;
+ const all=ids.map(i=>[i,cur.get(i)]),nm=all.reduce((a,[,x])=>a+(xnum(x.nm)||0),0),ku=all.reduce((a,[,x])=>a+(xnum(x.ku)||0),0),tm=all.filter(([,x])=>x.tm).length;
+ const list=all.filter(([i,x])=>!q||[N.ships[i].n,N.ships[i].tu,wkNm(i),x.rt,nakOf(i).nm].join(" ").toLowerCase().includes(q));
+ const keep=$("qp")?$("qp").value:"";
+ $("p-pat").innerHTML=`<h2>Patroli ${esc(fmtD(sel))}</h2><p class="hint">KN yang berstatus patroli atau mengisi data kegiatan (rute, jam, jarak, kapal diperiksa) pada tanggal ini, mengikuti laporan terakhir tiap KN.</p>
+ <div class="wab"><button type="button" class="btn" data-wapat="1">Salin laporan patroli ke WA</button> <button type="button" class="btn sec2" data-xl="day">Ekspor Excel hari ini</button> <button type="button" class="btn sec2" data-xl="all">Ekspor Excel seluruh periode</button></div>
+ <div class="fbar"><input type="search" id="qp" placeholder="Cari KN, UPT, wilayah kerja, perairan, atau Nakhoda" aria-label="Cari patroli" value="${esc(keep)}"></div>
+ <p class="hint"><b>${ids.length}</b> KN · <b>${nf(nm)}</b> NM · <b>${nf(ku,0)}</b> kapal dipantau/diperiksa · <b>${tm}</b> laporan dengan temuan</p>`+
+ (list.length?list.map(([i,x])=>{const s=N.ships[i],nk=nakOf(i);
+  return `<button type="button" class="it" data-ship="${i}"><div class="r1"><span class="nm">${esc(s.n.replace(/^KN\.?\s*/,"KN "))}</span>${stHtml(stOf(x.st))}</div>
+  <div class="a">${esc(s.tu||"")} · ${esc(wkNm(i))}</div>
+  <div class="a">${x.rt?esc(x.rt)+" · ":""}${x.j1?esc(x.j1)+"–"+esc(x.j2||"…")+" "+tzI(i)+" · ":""}${x.nm?esc(x.nm)+" NM · ":""}${x.ku?esc(x.ku)+" kapal · ":""}${nk.nm?"Nakhoda "+esc(nk.nm):""}</div>
+  ${x.tm?`<div class="a"><b style="color:var(--kj)">Temuan:</b> ${esc(x.tm)}</div>`:""}</button>`}).join(""):`<p class="empty">${ids.length?"Tidak ada yang cocok dengan pencarian ini.":"Belum ada KN yang melaporkan kegiatan patroli pada tanggal ini."}</p>`);
+ const el=$("qp");el.addEventListener("input",()=>{const p=el.selectionStart;renderPat();const n=$("qp");n.focus();n.setSelectionRange(p,p)})}
+
+/* penulis .xlsx tanpa pustaka: ZIP tanpa kompresi + XML lembar kerja */
+const XL={tbl:null,
+ crc(b){if(!XL.tbl){XL.tbl=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;XL.tbl[n]=c>>>0}}let c=-1;for(let i=0;i<b.length;i++)c=XL.tbl[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0},
+ zip(files){const te=new TextEncoder(),parts=[],cd=[];let off=0;
+  const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];
+  for(const [name,txt] of files){const nb=te.encode(name),d=te.encode(txt),c=XL.crc(d);
+   const h=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0)]);
+   parts.push(h,nb,d);
+   cd.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+   off+=h.length+nb.length+d.length}
+  const cs=cd.reduce((a,b)=>a+b.length,0);
+  return new Blob([...parts,...cd,new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cs),...u32(off),...u16(0)])],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})},
+ col(n){let s="";n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26|0}return s},
+ x:v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,""),
+ /* sh: {name,title:[baris],head:[kolom],w:[lebar],rows:[[sel]],foot:[sel]} ; sel string atau angka */
+ sheet(sh){const nc=sh.head.length;let r=1,out="";const cell=(c,rr,v,st)=>v==null||v===""?`<c r="${XL.col(c)}${rr}" s="${st}"/>`:typeof v==="number"?`<c r="${XL.col(c)}${rr}" s="${st}"><v>${v}</v></c>`:`<c r="${XL.col(c)}${rr}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${XL.x(v)}</t></is></c>`;
+  const merges=[];
+  sh.title.forEach((t,k)=>{out+=`<row r="${r}"${k===0?' ht="24" customHeight="1"':""}>${cell(0,r,t,k===0?1:5)}</row>`;merges.push(`A${r}:${XL.col(nc-1)}${r}`);r++});
+  r++;const hr=r;out+=`<row r="${r}" ht="32" customHeight="1">${sh.head.map((h,c)=>cell(c,r,h,2)).join("")}</row>`;r++;
+  for(const row of sh.rows){out+=`<row r="${r}">${row.map((v,c)=>cell(c,r,v,typeof v==="number"?4:3)).join("")}</row>`;r++}
+  if(sh.foot){out+=`<row r="${r}">${sh.foot.map((v,c)=>cell(c,r,v,typeof v==="number"?6:7)).join("")}</row>`;r++}
+  const last=Math.max(hr,r-1-(sh.foot?1:0));
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="${hr}" topLeftCell="A${hr+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${sh.w.map((w,c)=>`<col min="${c+1}" max="${c+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${out}</sheetData><autoFilter ref="A${hr}:${XL.col(nc-1)}${last}"/><mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join("")}</mergeCells><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`},
+ book(sheets){const nm=sheets.map(s=>s.name.replace(/[\[\]:*?\/\\]/g,"-").slice(0,31));
+  const f=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,k)=>`<Override PartName="/xl/worksheets/sheet${k+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+   ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+   ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${nm.map((n,k)=>`<sheet name="${XL.x(n)}" sheetId="${k+1}" r:id="rId${k+1}"/>`).join("")}</sheets></workbook>`],
+   ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,k)=>`<Relationship Id="rId${k+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${k+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+   ["xl/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="5"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="14"/><color rgb="FF0B1F3A"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><i/><sz val="10"/><color rgb="FF555555"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B1F3A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EDF5"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF9AA5B8"/></left><right style="thin"><color rgb="FF9AA5B8"/></right><top style="thin"><color rgb="FF9AA5B8"/></top><bottom style="thin"><color rgb="FF9AA5B8"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="top"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf><xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+   ...sheets.map((s,k)=>[`xl/worksheets/sheet${k+1}.xml`,XL.sheet(s)])];
+  return XL.zip(f)}};
+function saveBlob(b,name){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+const wkt=r=>r&&r.at?new Date(r.at).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).replace(",",""):"";
+function exportXl(mode){const hk=hariKe(sel),dibuat=`${new Date(Date.now()+7*3600e3).toISOString().slice(0,16).replace("T"," ")} WIB`;
+ const ttl=(a,b)=>[a,b,`Dibuat ${dibuat} · Sumber: laporan harian KN (form Tally), AIS, BMKG Maritim · Dokumen internal, memuat nomor HP Nakhoda`];
+ let sheets,fn;
+ if(mode==="day"){
+  const ids=patIds(),P=ids.map((i,k)=>{const s=N.ships[i],x=cur.get(i),nk=nakOf(i),p=posOf(i);
+   return [k+1,wkNm(i),s.tu||"",s.n.replace(/^KN\.?\s*/,"KN "),s.k==="RB"?"Rigid Boat":"Kelas "+s.k,x.st||"",nk.nm,nk.hp,x.rt||"",x.j1||"",x.j2||"",tzI(i),xnum(x.nm),xnum(x.ku),(x.pos||"")+(p&&p.k==="ais"?` (AIS ${hm(p.at)} WIB)`:""),x.cu||"",x.tm||"",x.kj?(x.jk||"Ya"):"",wkt(x)]});
+  const S=actIdx().sort((a,b)=>wkNm(a).localeCompare(wkNm(b),"id")||(N.ships[a].tu||"").localeCompare(N.ships[b].tu||"","id")||N.ships[a].n.localeCompare(N.ships[b].n,"id",{numeric:true})).map((i,k)=>{const s=N.ships[i],x=cur.get(i),nk=nakOf(i);
+   return [k+1,wkNm(i),s.tu||"",s.n.replace(/^KN\.?\s*/,"KN "),s.k==="RB"?"Rigid Boat":"Kelas "+s.k,x?(x.st||"Sudah lapor"):"Belum lapor",x?x.kt||"":"",x?xnum(x.aw):null,x?xnum(x.bbm):null,x?x.kd||"":"",nk.nm,nk.hp,x?wkt(x):""]});
+  const sum=P.reduce((a,r)=>[a[0]+(r[12]||0),a[1]+(r[13]||0)],[0,0]);
+  sheets=[{name:"Patroli "+sel,title:ttl("LAPORAN HARIAN KAPAL NEGARA PATROLI · POSKO NATARU 2026/2027",`${fmtD(sel)}${hk?` · Hari ke-${hk} Posko`:""} · ${P.length} KN berpatroli`),
+    head:["No","Wilayah Kerja PPLP","UPT","Nama KN","Kelas","Status","Nakhoda","No. HP Nakhoda","Perairan / Rute Patroli","Jam Mulai","Jam Selesai","Zona","Jarak Tempuh (NM)","Kapal Dipantau / Diperiksa","Posisi","Cuaca di Lapangan","Temuan / Pelanggaran","Kejadian Menonjol","Waktu Kirim (WIB)"],
+    w:[5,26,28,24,11,22,24,16,30,9,9,7,11,12,30,24,36,22,17],rows:P,foot:["","","","","","","","","JUMLAH","","","",sum[0],sum[1],"","","","",""]},
+   {name:"Status seluruh KN",title:ttl("STATUS PELAPORAN SELURUH KAPAL NEGARA",`${fmtD(sel)}${hk?` · Hari ke-${hk} Posko`:""} · ${S.filter(r=>r[5]!=="Belum lapor").length} dari ${S.length} KN sudah melapor`),
+    head:["No","Wilayah Kerja PPLP","UPT","Nama KN","Kelas","Status","Kondisi Teknis","Jumlah Awak","BBM (liter)","Kendala","Nakhoda","No. HP Nakhoda","Waktu Kirim (WIB)"],
+    w:[5,26,28,24,11,30,22,9,10,40,24,16,17],rows:S}];
+  fn=`Laporan-Harian-KN-Patroli-${sel}.xlsx`}
+ else{
+  const R=[...rows.values()].sort((a,b)=>a.d.localeCompare(b.d)||a.at.localeCompare(b.at)),H=R.map((x,k)=>{const i=shipFor(x),s=i!=null?N.ships[i]:null;
+   return [k+1,fmtD(x.d),i!=null?wkNm(i):"",i!=null?N.upts[s.u].n:x.u||"",x.kp||"",s?(s.k==="RB"?"Rigid Boat":"Kelas "+s.k):"",x.st||"",x.kt||"",x.nk||"",x.hp||"",x.rt||"",x.j1||"",x.j2||"",i!=null?tzI(i):"",xnum(x.nm),xnum(x.ku),x.pos||"",x.cu||"",x.tm||"",x.kj?(x.jk||"Ya"):"",x.kj?x.lk||"":"",x.kj?x.kr||"":"",x.kj?x.mcc||"":"",x.kd||"",xnum(x.aw),xnum(x.bbm),wkt(x)]});
+  sheets=[{name:"Seluruh laporan",title:ttl("REKAP LAPORAN HARIAN KAPAL NEGARA PATROLI · POSKO NATARU 2026/2027",`Seluruh periode sampai ${fmtD(wib())} · ${H.length} laporan`),
+   head:["No","Tanggal","Wilayah Kerja PPLP","UPT","Nama KN","Kelas","Status","Kondisi Teknis","Nakhoda","No. HP Nakhoda","Perairan / Rute Patroli","Jam Mulai","Jam Selesai","Zona","Jarak Tempuh (NM)","Kapal Dipantau / Diperiksa","Posisi","Cuaca di Lapangan","Temuan / Pelanggaran","Kejadian Menonjol","Lokasi Kejadian","Kronologi dan Tindakan","Lapor MCC","Kendala","Jumlah Awak","BBM (liter)","Waktu Kirim (WIB)"],
+   w:[5,13,26,28,24,11,22,20,22,16,28,9,9,7,11,12,28,22,34,20,26,40,12,34,9,10,17],rows:H}];
+  fn=`Rekap-Laporan-KN-Nataru-sd-${wib()}.xlsx`}
+ try{saveBlob(XL.book(sheets),fn);$("srcNote").textContent="Berkas "+fn+" diunduh."}catch(e){console.error(e);$("srcNote").textContent="Ekspor gagal: "+e.message}}
 
 /* ---------- laporan WhatsApp per rute ---------- */
 const KLS=["I","II","III","IV","V","RB"];let WACLS=new Set(KLS),waNo=null;
@@ -1326,12 +1408,12 @@ async function boot(){
  fetch(N.bmkg.base+"meta/pelabuhan.json").then(r=>r.json()).then(g=>{(g.features||[]).forEach(f=>{const c=f.geometry&&f.geometry.coordinates;if(c)addGz(f.properties.name,[c[1],c[0]])});if(mode==="live")render()}).catch(()=>{});
  await loadData();setInterval(loadData,60000);setInterval(()=>{if(sel===wib())loadWx()},15*60000);
 }
-document.addEventListener("click",e=>{const t=e.target.closest("[data-ship],[data-upt],[data-d],[data-t],[data-p],[data-s],[data-route],[data-f],[data-wa],[data-waall],[data-wakn],[data-wahim],[data-waajak],[data-wasta],[data-wakew],[data-wapat],[data-wakj],[data-wap],[data-jump],[data-unfocus],[data-wak]");if(!t)return;
+document.addEventListener("click",e=>{const t=e.target.closest("[data-ship],[data-upt],[data-d],[data-t],[data-p],[data-s],[data-route],[data-f],[data-wa],[data-waall],[data-wakn],[data-wahim],[data-waajak],[data-wasta],[data-wakew],[data-wapat],[data-xl],[data-wakj],[data-wap],[data-jump],[data-unfocus],[data-wak]");if(!t)return;
  if(t.dataset.wak){toggleWaK(t.dataset.wak);return}
  if(t.dataset.wap){toggleWaP(t.dataset.wap);return}
  if(t.dataset.ship!=null)flyShip(+t.dataset.ship);else if(t.dataset.upt!=null)flyUpt(+t.dataset.upt);else if(t.dataset.d){sel=t.dataset.d;render()}
  else if(t.dataset.f)setFocus(t.dataset.f);else if(t.dataset.unfocus)setFocus(null);
- else if(t.dataset.wa)openWa(+t.dataset.wa);else if(t.dataset.waall)openWa("all");else if(t.dataset.wakn)openWa("kn");else if(t.dataset.wahim)openWa("him");else if(t.dataset.waajak)openWa("ajak");else if(t.dataset.wasta)openWa("sta");else if(t.dataset.wakew)openWa("kew");else if(t.dataset.wapat)openWa("pat");else if(t.dataset.wakj)openWa(t.dataset.wakj);
+ else if(t.dataset.wa)openWa(+t.dataset.wa);else if(t.dataset.waall)openWa("all");else if(t.dataset.wakn)openWa("kn");else if(t.dataset.wahim)openWa("him");else if(t.dataset.waajak)openWa("ajak");else if(t.dataset.wasta)openWa("sta");else if(t.dataset.wakew)openWa("kew");else if(t.dataset.wapat)openWa("pat");else if(t.dataset.xl)exportXl(t.dataset.xl);else if(t.dataset.wakj)openWa(t.dataset.wakj);
  else if(t.dataset.jump){const r=N.routes.find(x=>x.no===+t.dataset.jump);map.flyToBounds(L.latLng(r.c).toBounds(r.rkm*2200),{duration:.6});openRoute(r.no)}
  else if(t.dataset.t)setTab(t.dataset.t);else if(t.dataset.p){pf=t.dataset.p;document.querySelectorAll("#pf .chp").forEach(b=>b.setAttribute("aria-pressed",b===t));renderUpt()}
  else if(t.dataset.s){sf=t.dataset.s;document.querySelectorAll("#sf .chp").forEach(b=>b.setAttribute("aria-pressed",b===t));renderUpt()}
