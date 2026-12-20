@@ -699,6 +699,7 @@ details.kset{border:1px solid var(--line);border-radius:8px;padding:6px 10px;mar
 .itb{display:block;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0}
 button.pl{border:0;cursor:pointer}
 .totabs{display:none}
+.xbar{padding:8px 16px 0}.xbar .btn{width:100%;min-height:36px;padding:5px 12px;font-size:13px}
 .btn:disabled{opacity:.45;cursor:not-allowed}.btn:focus-visible,a.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;text-decoration:none;min-height:40px;padding:8px 14px}
 .wab{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
@@ -759,6 +760,7 @@ aside{min-width:0}
  .wab{grid-template-columns:repeat(2,minmax(0,1fr))}.wab .btn{padding:8px 8px;font-size:13.5px}
  .fbar input[type=search],.kf input,.kf select{min-height:44px}
  .remr .btn.rem{min-height:44px}
+ .xbar .btn{min-height:44px}
  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:static;overflow:visible;border-bottom:0}
  .tabs button{flex:none;min-height:48px;padding:8px 4px;border-bottom:1px solid var(--line);border-top:0;font-size:15px}.tabs button[aria-selected=true]{border-bottom:3px solid var(--area);background:var(--chip)}.tabs #tabF:not([hidden]){grid-column:1/-1}
  .totabs{display:block;position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:1500;min-height:48px;padding:0 18px;border-radius:99px;border:0;background:var(--navy);color:#fff;font:600 14px var(--body);box-shadow:0 4px 14px rgba(0,0,0,.35)}.totabs[hidden]{display:none}
@@ -843,6 +845,7 @@ aside{min-width:0}
    <button role="tab" aria-selected="false" data-t="kn">Kelola KN</button>
    <button role="tab" aria-selected="false" data-t="f" id="tabF" hidden>Fokus</button>
   </div>
+  <div class="xbar"><button type="button" class="btn sec2" data-xl="all" title="Unduh seluruh data dashboard (daftar KN, laporan, kejadian, rekap) sebagai Excel">⤓ Ekspor Excel keseluruhan data</button></div>
   <div class="pane" id="p-area"></div>
   <div class="pane" id="p-upt" hidden>
    <div class="fbar">
@@ -1214,7 +1217,7 @@ function renderKn(){const el=$("p-kn");if(!el)return;const q=($("qk")&&$("qk").v
  const chip=(k,t,n)=>`<button type="button" class="chp" data-kf="${k}" aria-pressed="${KNF===k}">${t}${n==null?"":" ("+n+")"}</button>`;
  const tok=(()=>{try{return sessionStorage.getItem("nataru-gh")?1:0}catch(e){return 0}})();
  let h=`<h2>Kelola Kapal Negara</h2><p class="hint">Tambah KN, ubah nama, kelas, UPT, status, Nakhoda, dan data teknis. Isiannya dicek silang dengan KPLP Maritime Directory (database kapal patroli per 1 Agustus 2026). Perubahan tersimpan di peramban ini lebih dulu; klik <b>Simpan permanen</b> agar berlaku untuk semua pengguna.</p>
- <div class="wab"><button type="button" class="btn" data-knew="1">+ Tambah KN</button> <button type="button" class="btn sec2" data-xl="all">Ekspor Excel keseluruhan data</button></div>
+ <div class="wab"><button type="button" class="btn" data-knew="1">+ Tambah KN</button></div>
  <div class="hint"><b>${N.ships.length}</b> KN di dashboard · ${DIR?`<b>${DIR.length}</b> di Directory · <b>${dif.length}</b> berselisih · <b>${DIRO.length}</b> hanya di Directory`:"memuat Directory…"}</div>
  <div class="hint" style="${pend?"color:var(--kj);font-weight:600":""}">${pend?`${pend} perubahan belum disimpan permanen. `:""}</div><div class="wab"><button type="button" class="btn" data-ksave="1" ${pend?"":"disabled"}>Simpan permanen</button> <button type="button" class="btn sec2" data-kdl="1" ${pend?"":"disabled"}>Unduh perubahan</button> <button type="button" class="btn sec2" data-kdrop="1" ${pend?"":"disabled"}>Buang perubahan lokal</button></div>
  <details class="kset"><summary>Token penyimpanan permanen ${tok?"(sudah diisi untuk sesi ini)":""}</summary><p class="hint">Penyimpanan permanen menulis berkas terenkripsi ke repositori lewat GitHub. Isi token GitHub fine-grained untuk repositori ${REPO} dengan izin <i>Contents: Read and write</i> (opsional <i>Actions: Read and write</i> agar situs segera diperbarui). Token hanya disimpan di sesi peramban ini dan tidak pernah dikirim ke tempat lain.</p><input type="password" id="ghT" placeholder="Token GitHub" autocomplete="off" style="width:100%;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)"> <button type="button" class="chp" data-ktok="1" style="margin-top:6px">Pakai token ini</button></details>
@@ -1293,7 +1296,7 @@ function renderPat(){const ids=patIds(),q=($("qp")&&$("qp").value||"").trim().to
  const list=all.filter(([i,x])=>!q||[N.ships[i].n,N.ships[i].tu,wkNm(i),x.rt,nakOf(i).nm].join(" ").toLowerCase().includes(q));
  const keep=$("qp")?$("qp").value:"";
  $("p-pat").innerHTML=`<h2>Patroli ${esc(fmtD(sel))}</h2><p class="hint">KN yang berstatus patroli atau mengisi data kegiatan (rute, jam, jarak, kapal diperiksa) pada tanggal ini, mengikuti laporan terakhir tiap KN.</p>
- <div class="wab"><button type="button" class="btn" data-wapat="1">Salin laporan patroli ke WA</button> <button type="button" class="btn sec2" data-xl="day">Ekspor Excel hari ini</button> <button type="button" class="btn sec2" data-xl="ppt">Ekspor PPT 5 halaman</button> <button type="button" class="btn sec2" data-xl="all">Ekspor Excel keseluruhan data</button></div>
+ <div class="wab"><button type="button" class="btn" data-wapat="1">Salin laporan patroli ke WA</button> <button type="button" class="btn sec2" data-xl="day">Ekspor Excel hari ini</button> <button type="button" class="btn sec2" data-xl="ppt">Ekspor PPT 5 halaman</button></div>
  <div class="fbar"><input type="search" id="qp" placeholder="Cari KN, UPT, wilayah kerja, perairan, atau Nakhoda" aria-label="Cari patroli" value="${esc(keep)}"></div>
  <p class="hint"><b>${ids.length}</b> KN · <b>${nf(nm)}</b> NM · <b>${nf(ku,0)}</b> kapal dipantau/diperiksa · <b>${tm}</b> laporan dengan temuan</p>`+
  (list.length?list.map(([i,x])=>{const s=N.ships[i],nk=nakOf(i);
