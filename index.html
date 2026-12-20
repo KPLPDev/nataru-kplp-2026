@@ -1261,7 +1261,7 @@ function renderPat(){const ids=patIds(),q=($("qp")&&$("qp").value||"").trim().to
  const list=all.filter(([i,x])=>!q||[N.ships[i].n,N.ships[i].tu,wkNm(i),x.rt,nakOf(i).nm].join(" ").toLowerCase().includes(q));
  const keep=$("qp")?$("qp").value:"";
  $("p-pat").innerHTML=`<h2>Patroli ${esc(fmtD(sel))}</h2><p class="hint">KN yang berstatus patroli atau mengisi data kegiatan (rute, jam, jarak, kapal diperiksa) pada tanggal ini, mengikuti laporan terakhir tiap KN.</p>
- <div class="wab"><button type="button" class="btn" data-wapat="1">Salin laporan patroli ke WA</button> <button type="button" class="btn sec2" data-xl="day">Ekspor Excel hari ini</button> <button type="button" class="btn sec2" data-xl="ppt">Ekspor PPT 3 halaman</button> <button type="button" class="btn sec2" data-xl="all">Ekspor Excel keseluruhan data</button></div>
+ <div class="wab"><button type="button" class="btn" data-wapat="1">Salin laporan patroli ke WA</button> <button type="button" class="btn sec2" data-xl="day">Ekspor Excel hari ini</button> <button type="button" class="btn sec2" data-xl="ppt">Ekspor PPT 5 halaman</button> <button type="button" class="btn sec2" data-xl="all">Ekspor Excel keseluruhan data</button></div>
  <div class="fbar"><input type="search" id="qp" placeholder="Cari KN, UPT, wilayah kerja, perairan, atau Nakhoda" aria-label="Cari patroli" value="${esc(keep)}"></div>
  <p class="hint"><b>${ids.length}</b> KN · <b>${nf(nm)}</b> NM · <b>${nf(ku,0)}</b> kapal dipantau/diperiksa · <b>${tm}</b> laporan dengan temuan</p>`+
  (list.length?list.map(([i,x])=>{const s=N.ships[i],nk=nakOf(i);
@@ -1348,7 +1348,7 @@ function exportXl(mode){if(mode==="ppt")return exportPpt();const hk=hariKe(sel),
  try{saveBlob(XL.book(sheets),fn);$("srcNote").textContent="Berkas "+fn+" diunduh."}catch(e){console.error(e);$("srcNote").textContent="Ekspor gagal: "+e.message}}
 
 
-/* ---------- ekspor PPT 3 halaman (gaya ppt-djpl) ---------- */
+/* ---------- ekspor PPT 5 halaman (gaya ppt-djpl) ---------- */
 const loadJs=src=>new Promise((res,rej)=>{if(window.PptxGenJS)return res();const e=document.createElement("script");e.src=src;e.onload=res;e.onerror=()=>rej(new Error("pustaka PPT gagal dimuat"));document.head.appendChild(e)});
 const asData=n=>fetch("ppt/"+n).then(r=>{if(!r.ok)throw new Error("aset "+n);return r.blob()}).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(String(f.result).replace(/^data:/,""));f.readAsDataURL(b)}));
 function pptData(){const act=actIdx(),pc=i=>stOf(cur.get(i).st);
@@ -1356,11 +1356,12 @@ function pptData(){const act=actIdx(),pc=i=>stOf(cur.get(i).st);
  const tot=sum(act),pp=Object.keys(N.pplp).map(k=>({nm:N.pplp[k].nm,...sum(act.filter(i=>N.upts[N.ships[i].u].p===k))}));
  const rt=N.routes.map(r=>({no:r.no,nm:r.nm,...sum(act.filter(i=>N.ships[i].r===r.no))}));
  const upt=N.upts.map(u=>{const a=u.s.filter(i=>!N.ships[i].nonaktif);return{n:u.n,bel:a.filter(i=>!cur.has(i)).length,n0:a.length}}).filter(x=>x.bel>0).sort((a,b)=>b.bel-a.bel||a.n.localeCompare(b.n,"id")).slice(0,3);
- const pid=patIds(),pr=pid.map(i=>({kn:N.ships[i].n.replace(/^KN\.?\s*/,"KN "),upt:N.upts[N.ships[i].u].n,rt:cur.get(i).rt||"–",nm:xnum(cur.get(i).nm)||0,ku:xnum(cur.get(i).ku)||0,tm:cur.get(i).tm?1:0}));
+ const pid=patIds(),pr=pid.map(i=>({kn:N.ships[i].n.replace(/^KN\.?\s*/,"KN "),upt:N.upts[N.ships[i].u].n,rt:cur.get(i).rt||"–",nm:xnum(cur.get(i).nm)||0,ku:xnum(cur.get(i).ku)||0,tm:cur.get(i).tm?1:0,tmt:cur.get(i).tm||""}));
  const kj=[...cur.entries()].filter(([i,r])=>typeof i==="number"&&r.kj).map(([i,r])=>({jk:r.jk||"Kejadian",kn:N.ships[i].n.replace(/^KN\.?\s*/,"KN "),lk:r.lk||"–",mcc:r.mcc||"–"}));
  let kw=null;if(CW&&CW.areas){const d=Object.values(CW.areas).some(a=>a.d&&a.d[sel])?sel:wib();const hi=Object.values(CW.areas).filter(a=>a.d&&a.d[d]&&a.d[d][1]>=2.5).sort((a,b)=>b.d[d][1]-a.d[d][1]);
-  kw={d,n:hi.length,vh:hi.filter(a=>a.d[d][1]>=4).length,top:hi.slice(0,3).map(a=>({nm:a.nm,h:a.d[d][1]})),wind:Object.values(CW.areas).filter(a=>a.d&&a.d[d]&&a.d[d][2]>=25).length}}
- return{tot,pp,rt,upt,pr,kj,kw,nm:pr.reduce((a,x)=>a+x.nm,0),ku:pr.reduce((a,x)=>a+x.ku,0),tm:pr.reduce((a,x)=>a+x.tm,0)}}
+  kw={d,n:hi.length,vh:hi.filter(a=>a.d[d][1]>=4).length,top:hi.slice(0,3).map(a=>({nm:a.nm,h:a.d[d][1]})),top6:hi.slice(0,6).map(a=>({nm:a.nm,h:a.d[d][1]})),wind:Object.values(CW.areas).filter(a=>a.d&&a.d[d]&&a.d[d][2]>=25).length}}
+ const tds=[...new Set([...rows.values()].map(r=>r.d))].sort().filter(d=>d>=N.periode.posko[0]||true).slice(-14),tr=tds.map(d=>({l:fmtD(d).replace(/ 20\d\d$/,""),v:[...dayRows(d).keys()].filter(k=>typeof k==="number"&&!N.ships[k].nonaktif).length}));
+ return{tot,pp,rt,upt,pr,kj,kw,tr,nm:pr.reduce((a,x)=>a+x.nm,0),ku:pr.reduce((a,x)=>a+x.ku,0),tm:pr.reduce((a,x)=>a+x.tm,0)}}
 async function exportPpt(){const msg=t=>{const e=$("srcNote");if(e)e.textContent=t};
  try{msg("Menyusun PPT…");await loadJs("vendor/pptxgen.bundle.js");
   const names=["bg_cover.jpg","bg_header.jpg","emblem_cg_stripe.png","footer_stripe.png","logo_kemenhub.png","logo_kplp_badge.png","kelas1.png","kelas2.png","kelas3.png","kelas4.png","kelas5.png"],A={};
@@ -1398,36 +1399,55 @@ async function exportPpt(){const msg=t=>{const e=$("srcNote");if(e)e.textContent
    tiles.forEach(([v,l],k)=>{const cx=9.15+(k%2)*1.95,cy=2.0+Math.floor(k/2)*1.2;sl.addShape(pptx.ShapeType.roundRect,{x:cx,y:cy,w:1.8,h:1.05,fill:{color:NAVY,transparency:25},line:{color:"FFFFFF",width:.5,transparency:55},rectRadius:.06});
     sl.addText([{text:String(v),options:{fontSize:26,bold:true,color:"FFFFFF",breakLine:true}},{text:l,options:{fontSize:11,color:"DCE5F0"}}],{x:cx,y:cy,w:1.8,h:1.05,fontFace:F,align:"center",valign:"middle",margin:0.04})});
    sl.addImage({data:A["footer_stripe.png"],x:0,y:7.38,w:13.333,h:.12})}
-  /* ---- Hal. 2: status per wilayah kerja dan rute ---- */
-  {const sl=frame("Status Pelaporan KN","Per wilayah kerja PPLP dan 6 rute prioritas",2);
-   sl.addText("Per wilayah kerja PPLP",{x:.75,y:1.5,w:6.9,h:.3,fontFace:F,fontSize:14,bold:true,color:BLUE,margin:0});
-   const pr=[[th("Wilayah kerja"),th("KN"),th("Lapor"),th("Patroli"),th("Siaga"),th("Perbaikan"),th("Belum"),th("%")]];
-   D.pp.forEach(r=>pr.push([td(r.nm.replace("PPLP Kelas ","PPLP ")),td(r.n,{align:"right"}),td(r.lap,{align:"right"}),td(r.pat,{align:"right"}),td(r.sia,{align:"right"}),td(r.rus,{align:"right"}),td(r.bel,{align:"right"}),td(nfp(r.pct),{align:"right",bold:true})]));
-   const T=D.tot;pr.push(["Seluruh KN",T.n,T.lap,T.pat,T.sia,T.rus,T.bel,nfp(T.pct)].map((v,k)=>td(v,{bold:true,fill:{color:"E8EDF5"},align:k?"right":"left"})));
-   tbl(sl,pr,{x:.75,y:1.85,w:6.9,colW:[1.85,.55,.7,.8,.7,1.0,.7,.6],rowH:.4});
-   sl.addText("Rute prioritas",{x:7.95,y:1.5,w:4.6,h:.3,fontFace:F,fontSize:14,bold:true,color:BLUE,margin:0});
-   const rr=[[th("Rute"),th("KN"),th("Lapor"),th("Pat."),th("Belum")]];
-   D.rt.forEach(r=>rr.push([td("R"+r.no+" "+r.nm.replace(/\s*\(.*\)/,"")),td(r.n,{align:"right"}),td(r.lap,{align:"right"}),td(r.pat,{align:"right"}),td(r.bel,{align:"right",bold:r.bel>0,color:r.bel>0?RED:INK})]));
-   tbl(sl,rr,{x:7.95,y:1.85,w:4.6,colW:[2.05,.5,.65,.6,.8],rowH:.4});
-   sl.addText("UPT dengan KN belum lapor terbanyak",{x:.75,y:5.0,w:6,h:.3,fontFace:F,fontSize:14,bold:true,color:BLUE,margin:0});
-   sl.addText(D.upt.length?D.upt.map(u=>({text:`${u.n}: ${u.bel} dari ${u.n0} KN`,options:{bullet:{code:"25CF"},breakLine:true}})):[{text:"Semua UPT sudah melapor.",options:{}}],{x:.75,y:5.3,w:11.8,h:.65,fontFace:F,fontSize:13,color:INK,valign:"top",margin:0});
-   const best=D.pp.slice().sort((a,b)=>b.pct-a.pct)[0],low=D.pp.slice().sort((a,b)=>a.pct-b.pct)[0];
-   kes(sl,`${T.lap} dari ${T.n} KN (${nfp(T.pct)}%) melapor; tertinggi ${best.nm.replace("PPLP Kelas ","PPLP ")} (${nfp(best.pct)}%), terendah ${low.nm.replace("PPLP Kelas ","PPLP ")} (${nfp(low.pct)}%).`,6.15)}
-  /* ---- Hal. 3: patroli, kejadian, kewaspadaan ---- */
-  {const sl=frame("Patroli dan Kewaspadaan","Kegiatan patroli, kejadian menonjol, dan prakiraan perairan",3);
+  const CB={fontFace:F,catAxisLabelFontFace:F,valAxisLabelFontFace:F,catAxisLabelFontSize:11,valAxisLabelFontSize:10,catAxisLabelColor:INK,valAxisLabelColor:MUT,legendFontFace:F,legendFontSize:11,legendColor:INK,dataLabelFontFace:F,dataLabelFontSize:10,dataLabelColor:INK,dataLabelFormatCode:"#,##0;;;",valGridLine:{color:"E2E8F0",size:.5},catGridLine:{style:"none"}};
+  const CP="1F3F99",CS="1F9D55",CR="C8102E",CBL="8A97A8";
+  const hd=(sl,t,x,y,w)=>sl.addText(t,{x,y,w,h:.3,fontFace:F,fontSize:14,bold:true,color:BLUE,margin:0});
+  const T=D.tot,short=n=>n.replace(/^(KSOP|UPP) Kelas [IV]+ /,"$1 ").replace("PPLP Kelas ","PPLP ");
+  /* ---- Hal. 2: ringkasan pelaporan dan tren ---- */
+  {const sl=frame("Ringkasan Pelaporan","Komposisi status KN dan tren pelaporan harian",2);
+   hd(sl,"Status "+T.n+" KN aktif",.75,1.5,4.6);
+   sl.addChart(pptx.charts.DOUGHNUT,[{name:"Status",labels:["Patroli","Siaga di dermaga","Perbaikan / tidak siap","Belum lapor"],values:[T.pat,T.sia,T.rus,T.bel]}],{...CB,x:.6,y:1.85,w:4.8,h:4.1,holeSize:58,chartColors:[CP,CS,CR,CBL],showLegend:true,legendPos:"b",showPercent:false,showValue:true,dataLabelColor:"FFFFFF",dataLabelFontSize:11,dataBorder:{pt:1.5,color:"FFFFFF"}});
+   sl.addText([{text:String(T.lap),options:{fontSize:26,bold:true,color:NAVY,breakLine:true}},{text:"melapor",options:{fontSize:11,color:MUT}}],{x:2.1,y:2.95,w:1.8,h:.9,fontFace:F,align:"center",valign:"middle",margin:0});
+   hd(sl,"KN melapor per hari",5.7,1.5,6.8);
+   sl.addChart(pptx.charts.BAR,[{name:"KN melapor",labels:D.tr.map(t=>t.l),values:D.tr.map(t=>t.v)}],{...CB,x:5.6,y:1.85,w:7.0,h:4.1,barDir:"col",chartColors:[CP],showValue:true,showLegend:false,barGapWidthPct:45,valAxisMinVal:0,dataLabelPosition:"outEnd"});
+   const pk=D.tr.slice().sort((x,y)=>y.v-x.v)[0];
+   kes(sl,`${T.lap} dari ${T.n} KN (${nfp(T.pct)}%) melapor hari ini; ${T.pat} patroli, ${T.sia} siaga, ${T.rus} perbaikan${pk?`. Puncak pelaporan: ${pk.l} (${pk.v} KN)`:""}.`,6.15)}
+  /* ---- Hal. 3: per wilayah kerja dan rute ---- */
+  {const sl=frame("Wilayah Kerja dan Rute","Status KN per PPLP dan pelaporan 6 rute prioritas",3);
+   hd(sl,"Status KN per wilayah kerja PPLP",.75,1.5,6.3);
+   const pp=D.pp.slice().reverse();
+   sl.addChart(pptx.charts.BAR,[{name:"Patroli",labels:pp.map(r=>r.nm.replace("PPLP Kelas ","PPLP ")),values:pp.map(r=>r.pat)},{name:"Siaga",labels:pp.map(r=>r.nm),values:pp.map(r=>r.sia)},{name:"Perbaikan",labels:pp.map(r=>r.nm),values:pp.map(r=>r.rus)},{name:"Belum lapor",labels:pp.map(r=>r.nm),values:pp.map(r=>r.bel)}],{...CB,x:.6,y:1.85,w:6.5,h:4.1,barDir:"bar",barGrouping:"stacked",chartColors:[CP,CS,CR,CBL],showLegend:true,legendPos:"b",showValue:true,dataLabelColor:"FFFFFF",dataLabelFontSize:10,barGapWidthPct:40});
+   hd(sl,"Rute prioritas: lapor dan belum lapor",7.4,1.5,5.2);
+   sl.addChart(pptx.charts.BAR,[{name:"Sudah lapor",labels:D.rt.map(r=>"R"+r.no),values:D.rt.map(r=>r.lap)},{name:"Belum lapor",labels:D.rt.map(r=>"R"+r.no),values:D.rt.map(r=>r.bel)}],{...CB,x:7.3,y:1.85,w:5.3,h:3.35,barDir:"col",barGrouping:"clustered",chartColors:[CS,CBL],showLegend:true,legendPos:"b",showValue:true,barGapWidthPct:50,valAxisMinVal:0,dataLabelPosition:"outEnd"});
+   sl.addText(D.rt.map(r=>({text:`R${r.no} ${r.nm.replace(/\s*\(.*\)/,"")}`,options:{breakLine:true}})),{x:7.45,y:5.12,w:5.1,h:.72,fontFace:F,fontSize:9,color:MUT,valign:"top",margin:0,columns:2});
+   const best=D.pp.slice().sort((x,y)=>y.pct-x.pct)[0],low=D.pp.slice().sort((x,y)=>x.pct-y.pct)[0];
+   kes(sl,`Pelaporan tertinggi ${best.nm.replace("PPLP Kelas ","PPLP ")} (${nfp(best.pct)}%), terendah ${low.nm.replace("PPLP Kelas ","PPLP ")} (${nfp(low.pct)}%); ${D.rt.reduce((a,r)=>a+r.bel,0)} KN di rute prioritas belum melapor.`,6.15)}
+  /* ---- Hal. 4: kegiatan patroli ---- */
+  {const sl=frame("Kegiatan Patroli","Jarak tempuh, kapal dipantau, dan temuan di lapangan",4);
+   const top=D.pr.slice().sort((x,y)=>y.nm-x.nm).slice(0,8).reverse();
+   hd(sl,"Jarak tempuh patroli per KN (NM)",.75,1.5,6.3);
+   if(top.length)sl.addChart(pptx.charts.BAR,[{name:"Jarak (NM)",labels:top.map(r=>r.kn),values:top.map(r=>r.nm)}],{...CB,x:.6,y:1.85,w:6.5,h:4.1,barDir:"bar",chartColors:[CP],showValue:true,showLegend:false,barGapWidthPct:40,valAxisMinVal:0,dataLabelPosition:"outEnd"});
+   else sl.addText("Belum ada KN yang melaporkan kegiatan patroli.",{x:.75,y:2.2,w:6,h:.5,fontFace:F,fontSize:14,color:MUT,margin:0});
    const tl=[[D.pr.length,"KN berpatroli"],[nfp(D.nm),"Jarak tempuh (NM)"],[D.ku,"Kapal dipantau"],[D.tm,"Laporan dengan temuan"]];
-   tl.forEach(([v,l],k)=>{const cx=.75+k*1.62;sl.addShape(pptx.ShapeType.roundRect,{x:cx,y:1.5,w:1.5,h:.95,fill:{color:"F6F8FB"},line:{color:LINE,width:.75},rectRadius:.06});
-    sl.addText([{text:String(v),options:{fontSize:22,bold:true,color:NAVY,breakLine:true}},{text:l,options:{fontSize:10.5,color:MUT}}],{x:cx,y:1.5,w:1.5,h:.95,fontFace:F,align:"center",valign:"middle",margin:.03})});
-   const rows=[[th("KN"),th("UPT"),th("Perairan / rute"),th("NM")]],top=D.pr.slice().sort((a,b)=>b.nm-a.nm).slice(0,6);
-   top.forEach(r=>rows.push([td(r.kn,{bold:true}),td(r.upt.replace(/^(KSOP|UPP) Kelas [IV]+ /,"$1 ")),td(r.rt.length>38?r.rt.slice(0,36)+"…":r.rt),td(nfp(r.nm),{align:"right"})]));
-   if(!top.length)rows.push([td("Belum ada KN yang melaporkan kegiatan patroli"),td(""),td(""),td("")]);
-   tbl(sl,rows,{x:.75,y:2.65,w:6.45,colW:[1.2,2.1,2.5,.65],rowH:.38});
-   if(D.pr.length>6)sl.addText(`dan ${D.pr.length-6} KN lain`,{x:.75,y:5.45,w:6,h:.25,fontFace:F,fontSize:11,italic:true,color:MUT,margin:0});
-   sl.addText("Kejadian menonjol",{x:7.5,y:1.5,w:5,h:.3,fontFace:F,fontSize:14,bold:true,color:BLUE,margin:0});
-   sl.addText(D.kj.length?D.kj.slice(0,3).map(k=>({text:`${k.jk}: ${k.kn}, ${k.lk.length>48?k.lk.slice(0,46)+"…":k.lk}. Lapor MCC: ${k.mcc}.`,options:{bullet:{code:"25CF"},breakLine:true}})):[{text:"Nihil: tidak ada kejadian menonjol dilaporkan.",options:{}}],{x:7.5,y:1.85,w:5.05,h:1.3,fontFace:F,fontSize:12.5,color:INK,valign:"top",margin:0,paraSpaceAfter:4});
-   sl.addText("Kewaspadaan perairan (BMKG)",{x:7.5,y:3.3,w:5,h:.3,fontFace:F,fontSize:14,bold:true,color:BLUE,margin:0});
-   const w=D.kw;sl.addText(w?[{text:`${w.n} perairan bergelombang tinggi (≥ 2,5 m)`,options:{bullet:{code:"25CF"},breakLine:true}},{text:w.vh?`${w.vh} perairan ≥ 4 m (sangat tinggi)`:"Belum ada perairan ≥ 4 m",options:{bullet:{code:"25CF"},breakLine:true}},...w.top.map(t=>({text:`${t.nm}: ${nfp(t.h)} m`,options:{bullet:{code:"25CF"},breakLine:true}})),{text:`${w.wind} perairan angin ≥ 25 kt · prakiraan ${fmtD(w.d)}`,options:{bullet:{code:"25CF"}}}]:[{text:"Data prakiraan BMKG belum termuat.",options:{}}],{x:7.5,y:3.65,w:5.05,h:1.85,fontFace:F,fontSize:12.5,color:INK,valign:"top",margin:0,paraSpaceAfter:3});
-   kes(sl,`${D.pr.length} KN berpatroli menempuh ${nfp(D.nm)} NM dan memantau ${D.ku} kapal; ${D.kj.length?D.kj.length+" kejadian menonjol perlu ditindaklanjuti":"tidak ada kejadian menonjol"}${w&&w.n?`; ${w.n} perairan perlu diwaspadai`:""}.`,6.15)}
+   tl.forEach(([v,l],k)=>{const cx=7.45+(k%2)*2.6,cy=1.5+Math.floor(k/2)*1.1;sl.addShape(pptx.ShapeType.roundRect,{x:cx,y:cy,w:2.45,h:.95,fill:{color:"F6F8FB"},line:{color:LINE,width:.75},rectRadius:.06});
+    sl.addText([{text:String(v),options:{fontSize:24,bold:true,color:NAVY,breakLine:true}},{text:l,options:{fontSize:11,color:MUT}}],{x:cx,y:cy,w:2.45,h:.95,fontFace:F,align:"center",valign:"middle",margin:.03})});
+   hd(sl,"Temuan dan pelanggaran",7.45,3.8,5.1);
+   const tm=D.pr.filter(r=>r.tmt);
+   sl.addText(tm.length?tm.slice(0,3).map(r=>({text:`${r.kn}: ${r.tmt.length>80?r.tmt.slice(0,78)+"…":r.tmt}`,options:{bullet:{code:"25CF"},breakLine:true}})):[{text:"Nihil: tidak ada temuan atau pelanggaran dilaporkan.",options:{}}],{x:7.45,y:4.15,w:5.1,h:1.8,fontFace:F,fontSize:12.5,color:INK,valign:"top",margin:0,paraSpaceAfter:4});
+   kes(sl,`${D.pr.length} KN berpatroli menempuh ${nfp(D.nm)} NM dan memantau ${D.ku} kapal${D.tm?`; ${D.tm} laporan memuat temuan`:"; tidak ada temuan dilaporkan"}.`,6.15)}
+  /* ---- Hal. 5: kejadian, UPT, kewaspadaan ---- */
+  {const sl=frame("Kejadian dan Kewaspadaan","Kejadian menonjol, tindak lanjut pelaporan, dan prakiraan perairan",5);
+   hd(sl,"Kejadian menonjol",.75,1.5,5.8);
+   sl.addText(D.kj.length?D.kj.slice(0,3).map(k=>({text:`${k.jk}: ${k.kn}, ${k.lk.length>46?k.lk.slice(0,44)+"…":k.lk}. Lapor MCC: ${k.mcc}.`,options:{bullet:{code:"25CF"},breakLine:true}})):[{text:"Nihil: tidak ada kejadian menonjol dilaporkan.",options:{}}],{x:.75,y:1.82,w:5.8,h:1.05,fontFace:F,fontSize:12.5,color:INK,valign:"top",margin:0,paraSpaceAfter:3});
+   hd(sl,"UPT dengan KN belum lapor terbanyak",.75,3.0,5.8);
+   if(D.upt.length)sl.addChart(pptx.charts.BAR,[{name:"Belum lapor",labels:D.upt.slice().reverse().map(u=>short(u.n)),values:D.upt.slice().reverse().map(u=>u.bel)}],{...CB,x:.6,y:3.3,w:6.0,h:2.7,barDir:"bar",chartColors:[CBL],showValue:true,showLegend:false,barGapWidthPct:40,valAxisMinVal:0,dataLabelPosition:"outEnd"});
+   else sl.addText("Semua UPT sudah melapor.",{x:.75,y:3.4,w:5,h:.4,fontFace:F,fontSize:13,color:MUT,margin:0});
+   const w=D.kw;hd(sl,"Gelombang tertinggi (BMKG"+(w?", "+fmtD(w.d):"")+")",7.1,1.5,5.5);
+   if(w&&w.top6.length){sl.addChart(pptx.charts.BAR,[{name:"Tinggi gelombang (m)",labels:w.top6.slice().reverse().map(t=>t.nm.length>30?t.nm.slice(0,28)+"…":t.nm),values:w.top6.slice().reverse().map(t=>t.h)}],{...CB,x:6.95,y:1.85,w:5.65,h:3.0,barDir:"bar",chartColors:[CR],dataLabelFormatCode:"0.0",showValue:true,showLegend:false,barGapWidthPct:40,valAxisMinVal:0,dataLabelPosition:"outEnd",catAxisLabelFontSize:10});
+    [[w.n,"≥ 2,5 m"],[w.vh,"≥ 4 m"],[w.wind,"angin ≥ 25 kt"]].forEach(([v,l],k)=>{const cx=7.1+k*1.85;sl.addShape(pptx.ShapeType.roundRect,{x:cx,y:5.0,w:1.7,h:.95,fill:{color:"F6F8FB"},line:{color:LINE,width:.75},rectRadius:.06});
+     sl.addText([{text:String(v),options:{fontSize:22,bold:true,color:v&&k<2?RED:NAVY,breakLine:true}},{text:"perairan "+l,options:{fontSize:10.5,color:MUT}}],{x:cx,y:5.0,w:1.7,h:.95,fontFace:F,align:"center",valign:"middle",margin:.03})})}
+   else sl.addText("Data prakiraan BMKG belum termuat.",{x:7.1,y:2.0,w:5,h:.4,fontFace:F,fontSize:13,color:MUT,margin:0});
+   kes(sl,`${D.kj.length?D.kj.length+" kejadian menonjol dilaporkan":"Tidak ada kejadian menonjol"}; ${T.bel} KN belum melapor perlu diingatkan${w&&w.n?`; ${w.n} perairan bergelombang tinggi perlu diwaspadai`:""}.`,6.15)}
   const fn=`Laporan-Harian-KN-Nataru-${sel}.pptx`;await pptx.writeFile({fileName:fn});msg("Berkas "+fn+" diunduh.")}
  catch(e){console.error(e);msg("Ekspor PPT gagal: "+(e&&e.message||e))}}
 
