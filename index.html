@@ -1261,7 +1261,7 @@ function renderPat(){const ids=patIds(),q=($("qp")&&$("qp").value||"").trim().to
  const list=all.filter(([i,x])=>!q||[N.ships[i].n,N.ships[i].tu,wkNm(i),x.rt,nakOf(i).nm].join(" ").toLowerCase().includes(q));
  const keep=$("qp")?$("qp").value:"";
  $("p-pat").innerHTML=`<h2>Patroli ${esc(fmtD(sel))}</h2><p class="hint">KN yang berstatus patroli atau mengisi data kegiatan (rute, jam, jarak, kapal diperiksa) pada tanggal ini, mengikuti laporan terakhir tiap KN.</p>
- <div class="wab"><button type="button" class="btn" data-wapat="1">Salin laporan patroli ke WA</button> <button type="button" class="btn sec2" data-xl="day">Ekspor Excel hari ini</button> <button type="button" class="btn sec2" data-xl="all">Ekspor Excel keseluruhan data</button></div>
+ <div class="wab"><button type="button" class="btn" data-wapat="1">Salin laporan patroli ke WA</button> <button type="button" class="btn sec2" data-xl="day">Ekspor Excel hari ini</button> <button type="button" class="btn sec2" data-xl="ppt">Ekspor PPT 3 halaman</button> <button type="button" class="btn sec2" data-xl="all">Ekspor Excel keseluruhan data</button></div>
  <div class="fbar"><input type="search" id="qp" placeholder="Cari KN, UPT, wilayah kerja, perairan, atau Nakhoda" aria-label="Cari patroli" value="${esc(keep)}"></div>
  <p class="hint"><b>${ids.length}</b> KN · <b>${nf(nm)}</b> NM · <b>${nf(ku,0)}</b> kapal dipantau/diperiksa · <b>${tm}</b> laporan dengan temuan</p>`+
  (list.length?list.map(([i,x])=>{const s=N.ships[i],nk=nakOf(i);
@@ -1304,7 +1304,7 @@ const XL={tbl:null,
   return XL.zip(f)}};
 function saveBlob(b,name){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 const wkt=r=>r&&r.at?new Date(r.at).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).replace(",",""):"";
-function exportXl(mode){const hk=hariKe(sel),dibuat=`${new Date(Date.now()+7*3600e3).toISOString().slice(0,16).replace("T"," ")} WIB`;
+function exportXl(mode){if(mode==="ppt")return exportPpt();const hk=hariKe(sel),dibuat=`${new Date(Date.now()+7*3600e3).toISOString().slice(0,16).replace("T"," ")} WIB`;
  const ttl=(a,b)=>[a,b,`Dibuat ${dibuat} · Sumber: laporan harian KN (form Tally), AIS, BMKG Maritim · Dokumen internal, memuat nomor HP Nakhoda`];
  let sheets,fn;
  if(mode==="day"){
@@ -1346,6 +1346,90 @@ function exportXl(mode){const hk=hariKe(sel),dibuat=`${new Date(Date.now()+7*360
    {name:"Rekap per UPT",title:tt("REKAP PER UPT",`Tanggal ${fmtD(sel)} · ${PU.length} UPT ber-KN`),head:["No","Wilayah Kerja PPLP","UPT","Provinsi","KN Aktif","KN Lapor","Belum Lapor"],w:[5,26,30,18,10,10,10],rows:PU}];
   fn=`Data-Lengkap-KN-Nataru-${wib()}.xlsx`}
  try{saveBlob(XL.book(sheets),fn);$("srcNote").textContent="Berkas "+fn+" diunduh."}catch(e){console.error(e);$("srcNote").textContent="Ekspor gagal: "+e.message}}
+
+
+/* ---------- ekspor PPT 3 halaman (gaya ppt-djpl) ---------- */
+const loadJs=src=>new Promise((res,rej)=>{if(window.PptxGenJS)return res();const e=document.createElement("script");e.src=src;e.onload=res;e.onerror=()=>rej(new Error("pustaka PPT gagal dimuat"));document.head.appendChild(e)});
+const asData=n=>fetch("ppt/"+n).then(r=>{if(!r.ok)throw new Error("aset "+n);return r.blob()}).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(String(f.result).replace(/^data:/,""));f.readAsDataURL(b)}));
+function pptData(){const act=actIdx(),pc=i=>stOf(cur.get(i).st);
+ const sum=ids=>{const l=ids.filter(i=>cur.has(i)),c={pat:0,sia:0,rus:0};l.forEach(i=>c[pc(i)]++);return{n:ids.length,lap:l.length,pat:c.pat,sia:c.sia,rus:c.rus,bel:ids.length-l.length,pct:ids.length?Math.round(l.length/ids.length*1000)/10:0}};
+ const tot=sum(act),pp=Object.keys(N.pplp).map(k=>({nm:N.pplp[k].nm,...sum(act.filter(i=>N.upts[N.ships[i].u].p===k))}));
+ const rt=N.routes.map(r=>({no:r.no,nm:r.nm,...sum(act.filter(i=>N.ships[i].r===r.no))}));
+ const upt=N.upts.map(u=>{const a=u.s.filter(i=>!N.ships[i].nonaktif);return{n:u.n,bel:a.filter(i=>!cur.has(i)).length,n0:a.length}}).filter(x=>x.bel>0).sort((a,b)=>b.bel-a.bel||a.n.localeCompare(b.n,"id")).slice(0,3);
+ const pid=patIds(),pr=pid.map(i=>({kn:N.ships[i].n.replace(/^KN\.?\s*/,"KN "),upt:N.upts[N.ships[i].u].n,rt:cur.get(i).rt||"–",nm:xnum(cur.get(i).nm)||0,ku:xnum(cur.get(i).ku)||0,tm:cur.get(i).tm?1:0}));
+ const kj=[...cur.entries()].filter(([i,r])=>typeof i==="number"&&r.kj).map(([i,r])=>({jk:r.jk||"Kejadian",kn:N.ships[i].n.replace(/^KN\.?\s*/,"KN "),lk:r.lk||"–",mcc:r.mcc||"–"}));
+ let kw=null;if(CW&&CW.areas){const d=Object.values(CW.areas).some(a=>a.d&&a.d[sel])?sel:wib();const hi=Object.values(CW.areas).filter(a=>a.d&&a.d[d]&&a.d[d][1]>=2.5).sort((a,b)=>b.d[d][1]-a.d[d][1]);
+  kw={d,n:hi.length,vh:hi.filter(a=>a.d[d][1]>=4).length,top:hi.slice(0,3).map(a=>({nm:a.nm,h:a.d[d][1]})),wind:Object.values(CW.areas).filter(a=>a.d&&a.d[d]&&a.d[d][2]>=25).length}}
+ return{tot,pp,rt,upt,pr,kj,kw,nm:pr.reduce((a,x)=>a+x.nm,0),ku:pr.reduce((a,x)=>a+x.ku,0),tm:pr.reduce((a,x)=>a+x.tm,0)}}
+async function exportPpt(){const msg=t=>{const e=$("srcNote");if(e)e.textContent=t};
+ try{msg("Menyusun PPT…");await loadJs("vendor/pptxgen.bundle.js");
+  const names=["bg_cover.jpg","bg_header.jpg","emblem_cg_stripe.png","footer_stripe.png","logo_kemenhub.png","logo_kplp_badge.png","kelas1.png","kelas2.png","kelas3.png","kelas4.png","kelas5.png"],A={};
+  (await Promise.all(names.map(asData))).forEach((d,k)=>A[names[k]]=d);
+  const D=pptData(),hk=hariKe(sel),tgl=fmtDL(sel),pptx=new PptxGenJS();pptx.layout="LAYOUT_WIDE";pptx.title="Laporan Harian KN Nataru "+sel;pptx.author="Dit. KPLP";
+  const NAVY="0B1F3A",RED="C8102E",BLUE="1F3F99",AMB="F2B33D",INK="1E293B",MUT="5B6B80",BG="EEF2F6",LINE="DAE1EA",F="Segoe UI";
+  const ORG=["KEMENTERIAN PERHUBUNGAN","DIREKTORAT JENDERAL PERHUBUNGAN LAUT","DIREKTORAT KESATUAN PENGAWASAN LAUT DAN PELAYARAN"];
+  const lock=(sl,x,y,h,w,sz)=>sl.addText(ORG.map((t,k)=>({text:t,options:{fontSize:sz[k],bold:k===0,color:"FFFFFF",breakLine:k<2}})),{x,y,w,h,fontFace:F,valign:"middle",margin:0,paraSpaceAfter:0});
+  const frame=(title,sub,num)=>{const sl=pptx.addSlide();sl.background={color:BG};
+   sl.addImage({data:A["bg_header.jpg"],x:0,y:0,w:13.333,h:1.5});
+   sl.addText(title,{x:.5,y:.2,w:7.7,h:.5,fontFace:F,fontSize:22,bold:true,color:"FFFFFF",margin:0,valign:"middle"});
+   if(sub)sl.addText(sub,{x:.5,y:.66,w:7.7,h:.35,fontFace:F,fontSize:14,bold:true,color:AMB,margin:0,valign:"middle"});
+   sl.addImage({data:A["emblem_cg_stripe.png"],x:8.35,y:.24,w:.62*1100/671,h:.62});lock(sl,8.35+.62*1100/671+.12,.24,.62,3.6,[10.5,8,8]);
+   sl.addShape(pptx.ShapeType.roundRect,{x:.35,y:1.3,w:12.63,h:5.6,fill:{color:"FFFFFF"},line:{color:LINE,width:.75},rectRadius:.08});
+   sl.addImage({data:A["footer_stripe.png"],x:0,y:7.38,w:13.333,h:.12});
+   const ik=[["kelas5.png",108,43,.36],["kelas4.png",120,53,.40],["kelas3.png",138,45,.46],["kelas2.png",156,49,.52],["kelas1.png",174,60,.58]];let x=11.86;
+   for(const [n,iw,ih,w] of ik.slice().reverse()){let h=w*ih/iw,ww=w;if(h>.36){h=.36;ww=.36*iw/ih}x-=ww;sl.addImage({data:A[n],x,y:7.33-h,w:ww,h});x-=.07}
+   sl.addText("Direktorat Kesatuan Pengawasan Laut dan Pelayaran  ·  Ditjen Perhubungan Laut",{x:.5,y:7.05,w:6.5,h:.25,fontFace:F,fontSize:9,color:MUT,margin:0});
+   sl.addText("Hal. "+num,{x:11.95,y:7.0,w:1.0,h:.3,fontFace:F,fontSize:10,bold:true,color:"FFFFFF",align:"center",valign:"middle",fill:{color:NAVY},margin:0,shape:pptx.ShapeType.roundRect,rectRadius:.15});
+   return sl};
+  const th=t=>({text:t,options:{bold:true,color:"FFFFFF",fill:{color:NAVY},align:"center",valign:"middle",fontSize:12}});
+  const td=(t,o={})=>({text:String(t),options:{fontSize:12,color:INK,valign:"middle",...o}});
+  const tbl=(sl,rows,o)=>sl.addTable(rows,{fontFace:F,border:{type:"solid",pt:.5,color:LINE},margin:[0,.06,0,.06],...o});
+  const kes=(sl,t,y)=>{sl.addShape(pptx.ShapeType.roundRect,{x:.75,y,w:11.83,h:.62,fill:{color:NAVY},line:{color:NAVY},rectRadius:.06});sl.addShape(pptx.ShapeType.rect,{x:.75,y:y+.08,w:.07,h:.46,fill:{color:RED},line:{color:RED}});
+   sl.addText(t,{x:1.0,y,w:11.4,h:.62,fontFace:F,fontSize:14,bold:true,color:"FFFFFF",valign:"middle",margin:0})};
+  const nfp=v=>nf(v,1);
+  /* ---- Hal. 1: sampul + angka kunci ---- */
+  {const sl=pptx.addSlide();sl.addImage({data:A["bg_cover.jpg"],x:0,y:0,w:13.333,h:7.5});
+   const lh=.95,ws=[lh*257/296,lh*141/176,lh*1100/671],ns=["logo_kemenhub.png","logo_kplp_badge.png","emblem_cg_stripe.png"];let x=.6;
+   ns.forEach((n,k)=>{sl.addImage({data:A[n],x,y:.45,w:ws[k],h:lh});x+=ws[k]+.22});lock(sl,x-.02,.45,lh,8,[18,14,14]);
+   sl.addText([{text:"Waspam Nataru 2026/2027"+(hk?` · Hari ke-${hk} Posko`:""),options:{fontSize:22,bold:true,color:AMB,breakLine:true}},{text:"Laporan Harian Kapal Negara Patroli",options:{fontSize:32,bold:true,color:"FFFFFF"}}],{x:.6,y:2.2,w:8.2,h:3.3,fontFace:F,valign:"bottom",margin:0,paraSpaceAfter:6});
+   sl.addShape(pptx.ShapeType.rect,{x:.6,y:5.65,w:.9,h:.06,fill:{color:RED},line:{color:RED}});
+   sl.addText([{text:tgl,options:{bold:true,breakLine:true}},{text:"Posko Terpadu 18 Desember 2026 sampai 6 Januari 2027",options:{breakLine:true}},{text:"Data per "+hm(Date.now())+" WIB · form Tally, AIS, BMKG Maritim"}],{x:.6,y:5.85,w:8,h:1,fontFace:F,fontSize:14,color:"E6ECF3",valign:"top",margin:0,paraSpaceAfter:2});
+   const T=D.tot,tiles=[[`${T.lap}/${T.n}`,"KN melapor ("+nfp(T.pct)+"%)"],[T.pat,"Patroli"],[T.sia,"Siaga di dermaga"],[T.rus,"Perbaikan / tidak siap"],[T.bel,"Belum lapor"],[D.kj.length,"Kejadian menonjol"]];
+   tiles.forEach(([v,l],k)=>{const cx=9.15+(k%2)*1.95,cy=2.0+Math.floor(k/2)*1.2;sl.addShape(pptx.ShapeType.roundRect,{x:cx,y:cy,w:1.8,h:1.05,fill:{color:NAVY,transparency:25},line:{color:"FFFFFF",width:.5,transparency:55},rectRadius:.06});
+    sl.addText([{text:String(v),options:{fontSize:26,bold:true,color:"FFFFFF",breakLine:true}},{text:l,options:{fontSize:11,color:"DCE5F0"}}],{x:cx,y:cy,w:1.8,h:1.05,fontFace:F,align:"center",valign:"middle",margin:0.04})});
+   sl.addImage({data:A["footer_stripe.png"],x:0,y:7.38,w:13.333,h:.12})}
+  /* ---- Hal. 2: status per wilayah kerja dan rute ---- */
+  {const sl=frame("Status Pelaporan KN","Per wilayah kerja PPLP dan 6 rute prioritas",2);
+   sl.addText("Per wilayah kerja PPLP",{x:.75,y:1.5,w:6.9,h:.3,fontFace:F,fontSize:14,bold:true,color:BLUE,margin:0});
+   const pr=[[th("Wilayah kerja"),th("KN"),th("Lapor"),th("Patroli"),th("Siaga"),th("Perbaikan"),th("Belum"),th("%")]];
+   D.pp.forEach(r=>pr.push([td(r.nm.replace("PPLP Kelas ","PPLP ")),td(r.n,{align:"right"}),td(r.lap,{align:"right"}),td(r.pat,{align:"right"}),td(r.sia,{align:"right"}),td(r.rus,{align:"right"}),td(r.bel,{align:"right"}),td(nfp(r.pct),{align:"right",bold:true})]));
+   const T=D.tot;pr.push(["Seluruh KN",T.n,T.lap,T.pat,T.sia,T.rus,T.bel,nfp(T.pct)].map((v,k)=>td(v,{bold:true,fill:{color:"E8EDF5"},align:k?"right":"left"})));
+   tbl(sl,pr,{x:.75,y:1.85,w:6.9,colW:[1.85,.55,.7,.8,.7,1.0,.7,.6],rowH:.4});
+   sl.addText("Rute prioritas",{x:7.95,y:1.5,w:4.6,h:.3,fontFace:F,fontSize:14,bold:true,color:BLUE,margin:0});
+   const rr=[[th("Rute"),th("KN"),th("Lapor"),th("Pat."),th("Belum")]];
+   D.rt.forEach(r=>rr.push([td("R"+r.no+" "+r.nm.replace(/\s*\(.*\)/,"")),td(r.n,{align:"right"}),td(r.lap,{align:"right"}),td(r.pat,{align:"right"}),td(r.bel,{align:"right",bold:r.bel>0,color:r.bel>0?RED:INK})]));
+   tbl(sl,rr,{x:7.95,y:1.85,w:4.6,colW:[2.05,.5,.65,.6,.8],rowH:.4});
+   sl.addText("UPT dengan KN belum lapor terbanyak",{x:.75,y:5.0,w:6,h:.3,fontFace:F,fontSize:14,bold:true,color:BLUE,margin:0});
+   sl.addText(D.upt.length?D.upt.map(u=>({text:`${u.n}: ${u.bel} dari ${u.n0} KN`,options:{bullet:{code:"25CF"},breakLine:true}})):[{text:"Semua UPT sudah melapor.",options:{}}],{x:.75,y:5.3,w:11.8,h:.65,fontFace:F,fontSize:13,color:INK,valign:"top",margin:0});
+   const best=D.pp.slice().sort((a,b)=>b.pct-a.pct)[0],low=D.pp.slice().sort((a,b)=>a.pct-b.pct)[0];
+   kes(sl,`${T.lap} dari ${T.n} KN (${nfp(T.pct)}%) melapor; tertinggi ${best.nm.replace("PPLP Kelas ","PPLP ")} (${nfp(best.pct)}%), terendah ${low.nm.replace("PPLP Kelas ","PPLP ")} (${nfp(low.pct)}%).`,6.15)}
+  /* ---- Hal. 3: patroli, kejadian, kewaspadaan ---- */
+  {const sl=frame("Patroli dan Kewaspadaan","Kegiatan patroli, kejadian menonjol, dan prakiraan perairan",3);
+   const tl=[[D.pr.length,"KN berpatroli"],[nfp(D.nm),"Jarak tempuh (NM)"],[D.ku,"Kapal dipantau"],[D.tm,"Laporan dengan temuan"]];
+   tl.forEach(([v,l],k)=>{const cx=.75+k*1.62;sl.addShape(pptx.ShapeType.roundRect,{x:cx,y:1.5,w:1.5,h:.95,fill:{color:"F6F8FB"},line:{color:LINE,width:.75},rectRadius:.06});
+    sl.addText([{text:String(v),options:{fontSize:22,bold:true,color:NAVY,breakLine:true}},{text:l,options:{fontSize:10.5,color:MUT}}],{x:cx,y:1.5,w:1.5,h:.95,fontFace:F,align:"center",valign:"middle",margin:.03})});
+   const rows=[[th("KN"),th("UPT"),th("Perairan / rute"),th("NM")]],top=D.pr.slice().sort((a,b)=>b.nm-a.nm).slice(0,6);
+   top.forEach(r=>rows.push([td(r.kn,{bold:true}),td(r.upt.replace(/^(KSOP|UPP) Kelas [IV]+ /,"$1 ")),td(r.rt.length>38?r.rt.slice(0,36)+"…":r.rt),td(nfp(r.nm),{align:"right"})]));
+   if(!top.length)rows.push([td("Belum ada KN yang melaporkan kegiatan patroli"),td(""),td(""),td("")]);
+   tbl(sl,rows,{x:.75,y:2.65,w:6.45,colW:[1.2,2.1,2.5,.65],rowH:.38});
+   if(D.pr.length>6)sl.addText(`dan ${D.pr.length-6} KN lain`,{x:.75,y:5.45,w:6,h:.25,fontFace:F,fontSize:11,italic:true,color:MUT,margin:0});
+   sl.addText("Kejadian menonjol",{x:7.5,y:1.5,w:5,h:.3,fontFace:F,fontSize:14,bold:true,color:BLUE,margin:0});
+   sl.addText(D.kj.length?D.kj.slice(0,3).map(k=>({text:`${k.jk}: ${k.kn}, ${k.lk.length>48?k.lk.slice(0,46)+"…":k.lk}. Lapor MCC: ${k.mcc}.`,options:{bullet:{code:"25CF"},breakLine:true}})):[{text:"Nihil: tidak ada kejadian menonjol dilaporkan.",options:{}}],{x:7.5,y:1.85,w:5.05,h:1.3,fontFace:F,fontSize:12.5,color:INK,valign:"top",margin:0,paraSpaceAfter:4});
+   sl.addText("Kewaspadaan perairan (BMKG)",{x:7.5,y:3.3,w:5,h:.3,fontFace:F,fontSize:14,bold:true,color:BLUE,margin:0});
+   const w=D.kw;sl.addText(w?[{text:`${w.n} perairan bergelombang tinggi (≥ 2,5 m)`,options:{bullet:{code:"25CF"},breakLine:true}},{text:w.vh?`${w.vh} perairan ≥ 4 m (sangat tinggi)`:"Belum ada perairan ≥ 4 m",options:{bullet:{code:"25CF"},breakLine:true}},...w.top.map(t=>({text:`${t.nm}: ${nfp(t.h)} m`,options:{bullet:{code:"25CF"},breakLine:true}})),{text:`${w.wind} perairan angin ≥ 25 kt · prakiraan ${fmtD(w.d)}`,options:{bullet:{code:"25CF"}}}]:[{text:"Data prakiraan BMKG belum termuat.",options:{}}],{x:7.5,y:3.65,w:5.05,h:1.85,fontFace:F,fontSize:12.5,color:INK,valign:"top",margin:0,paraSpaceAfter:3});
+   kes(sl,`${D.pr.length} KN berpatroli menempuh ${nfp(D.nm)} NM dan memantau ${D.ku} kapal; ${D.kj.length?D.kj.length+" kejadian menonjol perlu ditindaklanjuti":"tidak ada kejadian menonjol"}${w&&w.n?`; ${w.n} perairan perlu diwaspadai`:""}.`,6.15)}
+  const fn=`Laporan-Harian-KN-Nataru-${sel}.pptx`;await pptx.writeFile({fileName:fn});msg("Berkas "+fn+" diunduh.")}
+ catch(e){console.error(e);msg("Ekspor PPT gagal: "+(e&&e.message||e))}}
 
 /* ---------- laporan WhatsApp per rute ---------- */
 const KLS=["I","II","III","IV","V","RB"];let WACLS=new Set(KLS),waNo=null;
