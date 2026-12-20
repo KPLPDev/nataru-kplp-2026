@@ -1197,7 +1197,7 @@ function waAjakan(){const prev=addD(sel,-1),pr=dayRows(prev),hk=hariKe(sel),adaR
   for(const k of Object.keys(N.pplp)){const g=all.filter(i=>N.upts[N.ships[i].u].p===k);if(g.length)L2.push(`• Wilayah kerja ${N.pplp[k].nm}: ${g.filter(i=>pr.has(i)).length}/${g.length}`)}
   L2.push("","Laporan hari ini kami mohon disampaikan *tepat pukul 12.00 waktu setempat*, sehingga data seluruh KN dapat terhimpun pada waktu yang sama.")}
  else L2.push("","Posko dimulai hari ini. Laporan harian kami mohon disampaikan *tepat pukul 12.00 waktu setempat*, sehingga data seluruh KN dapat terhimpun pada waktu yang sama.");
- L2.push("","Laporan diisi melalui form berikut (satu form per kapal per hari, oleh Nakhoda atau petugas UPT):",N.form.url,"Isian meliputi UPT dan KN, posisi atau lokasi siaga, status kapal, jumlah awak, BBM, serta foto kegiatan bila ada.","",
+ L2.push("","Laporan diisi melalui form berikut (satu form per kapal per hari, oleh Nakhoda atau petugas UPT):",N.form.url,"Isian meliputi UPT dan KN, posisi atau lokasi siaga, status kapal, jumlah awak, serta foto kegiatan bila ada.","",
   "Kapal yang sedang berpatroli maupun siaga di dermaga sama-sama kami mohon laporannya. Apabila laporan hari ini sudah disampaikan, mohon abaikan pesan ini.",
   "","Apabila terdapat kejadian menonjol, mohon segera disampaikan ke MCC Ditjen Hubla (+6285216221177) dengan tembusan Direktur KPLP, tanpa menunggu laporan harian.","","Atas perhatian dan kerja samanya, kami ucapkan terima kasih.","_Tim Patroli_","_Dit. Kesatuan Pengawasan Laut dan Pelayaran, Ditjen Perhubungan Laut_");
  return L2.join("\n")}
