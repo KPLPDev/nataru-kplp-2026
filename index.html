@@ -1252,6 +1252,7 @@ function waPatroli(){if(!WAPP)WAPP=new Set(Object.keys(N.pplp));const hk=hariKe(
   g.forEach((i,j)=>{const s=N.ships[i],x=cur.get(i),p=posOf(i);
    L2.push(`${j+1}. *${s.n.replace(/^KN\.?\s*/,"KN ")}* (${s.tu||"–"})`);
    L2.push(`   Status: ${STC[stOf(x.st)][0]}`);
+   {const nk=nakOf(i);if(nk.nm||nk.hp)L2.push(`   Nakhoda: ${nk.nm||"–"}${nk.hp?` (${nk.hp})`:""}`)}
    if(x.rt)L2.push(`   Perairan/rute: ${x.rt}`);
    if(x.j1)L2.push(`   Waktu: ${x.j1}–${x.j2||"…"} ${tzI(i)}`);
    if(x.nm)L2.push(`   Jarak tempuh: ${x.nm} NM`);
