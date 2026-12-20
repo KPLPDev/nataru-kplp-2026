@@ -698,6 +698,7 @@ details.kset{border:1px solid var(--line);border-radius:8px;padding:6px 10px;mar
 .remr{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line)}.remr .it{border-bottom:0;flex:1}.rem{flex:none;text-decoration:none;padding:4px 10px;min-height:30px;display:inline-flex;align-items:center}
 .itb{display:block;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0}
 button.pl{border:0;cursor:pointer}
+.totabs{display:none}
 .btn:disabled{opacity:.45;cursor:not-allowed}.btn:focus-visible,a.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;text-decoration:none;min-height:40px;padding:8px 14px}
 .wab{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
@@ -758,6 +759,9 @@ aside{min-width:0}
  .wab{grid-template-columns:repeat(2,minmax(0,1fr))}.wab .btn{padding:8px 8px;font-size:13.5px}
  .fbar input[type=search],.kf input,.kf select{min-height:44px}
  .remr .btn.rem{min-height:44px}
+ .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:static;overflow:visible;border-bottom:0}
+ .tabs button{flex:none;min-height:48px;padding:8px 4px;border-bottom:1px solid var(--line);border-top:0;font-size:15px}.tabs button[aria-selected=true]{border-bottom:3px solid var(--area);background:var(--chip)}.tabs #tabF:not([hidden]){grid-column:1/-1}
+ .totabs{display:block;position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:1500;min-height:48px;padding:0 18px;border-radius:99px;border:0;background:var(--navy);color:#fff;font:600 14px var(--body);box-shadow:0 4px 14px rgba(0,0,0,.35)}.totabs[hidden]{display:none}
  .pills{gap:8px;margin-top:8px}.pl{padding:0 11px;min-height:36px;font-size:12.5px}
  .chp{padding:8px 14px}
  .strip{grid-template-columns:minmax(0,1fr)}
@@ -878,6 +882,7 @@ aside{min-width:0}
 <div class="help" id="wa" role="dialog" aria-modal="true" aria-labelledby="waT" hidden><div><button type="button" class="x" id="waX">Tutup</button><h2 id="waT">Laporan WA</h2><p class="hint">Pilih kelas KN yang dimasukkan, lalu periksa dan sunting bila perlu (mengganti kelas menyusun ulang teks). Format tebal (*…*) tampil otomatis di WhatsApp.</p>
 <div class="chps" id="waK" style="margin-bottom:8px;align-items:center"></div><label for="waTx" style="position:absolute;left:-9999px">Teks laporan</label><textarea id="waTx" spellcheck="false"></textarea>
 <div class="wa-b"><button type="button" class="btn" id="waCopy">Salin teks</button><a class="btn sec2" id="waSend" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><span id="waMsg" role="status" class="a"></span></div></div></div>
+<button type="button" class="totabs" id="toTabs" hidden>↑ Tab</button>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("nataru-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <script src="vendor/leaflet.js"></script>
 <script>
@@ -1147,6 +1152,10 @@ function phase(){const t=wib(),[a,b]=N.periode.posko;let s;
  else if(t<=b)s=`Hari ke-${hariKe(t)} Posko Terpadu (18 Desember 2026 sampai 6 Januari 2027)`;
  else s="Posko Terpadu selesai 6 Januari 2027 · rekap sampai 8 Januari 2027";$("phase").textContent=s}
 function render(){cur=dayRows(sel);if(CW)setTimeout(paintWx,0);LAST=lastRows();$("dt").value=sel;renderFigs();renderDays();paintMap();renderArea();renderUpt();renderPat();renderKj();renderLap();if(tab==="kn")renderKn();loadWx()}
+{const tb=document.querySelector(".tabs"),fb=document.getElementById("toTabs"),mq=matchMedia("(max-width:860px)");
+ if(tb&&fb&&"IntersectionObserver"in window){let vis=true;const upd=()=>{fb.hidden=!(mq.matches&&!vis&&document.querySelector("aside").getBoundingClientRect().top<0)};
+  new IntersectionObserver(e=>{vis=e[0].isIntersecting;upd()}).observe(tb);addEventListener("scroll",upd,{passive:true});
+  fb.addEventListener("click",()=>{document.querySelector("aside").scrollIntoView({block:"start",behavior:"smooth"})})}}
 function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>{b.setAttribute("aria-selected",b.dataset.t===t);if(b.dataset.t===t){const bar=b.parentElement;bar.scrollTo({left:b.offsetLeft-(bar.clientWidth-b.offsetWidth)/2,behavior:"smooth"})}});["area","upt","pat","kj","lap","kn","f"].forEach(x=>$("p-"+x).hidden=x!==t);if(t==="kn")openKnTab();if(matchMedia("(max-width:860px)").matches){const a=document.querySelector("aside");if(a&&a.getBoundingClientRect().top<-4)a.scrollIntoView({block:"start"})}}
 
 
