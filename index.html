@@ -630,7 +630,7 @@ h1{margin:0;font:700 clamp(22px,2.6vw,32px)/1.05 var(--display);letter-spacing:-
 .day.today .dl{color:var(--fg);text-decoration:underline}
 .day:hover{background:var(--chip)}
 .day:focus-visible,.tabs button:focus-visible,.it:focus-visible,input:focus-visible,select:focus-visible,.ctl button:focus-visible,.chp:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(410px,32vw,480px)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(430px,32vw,480px)}
 #map{min-height:0;background:var(--sea)}
 aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow-y:auto}
 .tabs{position:sticky;top:0;z-index:5;display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -709,8 +709,8 @@ button.pl{border:0;cursor:pointer}
 .fbar input[type=search]{text-overflow:ellipsis}
 aside{min-width:0}
 .tabs{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:1 0 auto;white-space:nowrap;padding:12px 14px 9px;min-height:44px}
-.tabs .n{vertical-align:1px}
+.tabs button{flex:1 0 auto;white-space:nowrap;padding:12px 9px 9px;min-height:44px;font-size:14.5px}
+.tabs .n{vertical-align:1px;margin-left:3px;padding:1px 5px}
 .lyrs summary{font:600 13px var(--display);cursor:pointer;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
 .lyrs[open] summary{margin-bottom:3px}
 .lg .wv{display:inline-flex;gap:2px;align-items:center}.lg .wv i{width:14px;height:9px;border-radius:2px;background:var(--c)}
@@ -745,7 +745,7 @@ aside{min-width:0}
 .leaflet-container a.leaflet-popup-close-button{color:#fff}
 .leaflet-control-zoom a{background:var(--panel)!important;color:var(--fg)!important}
 .foot{flex:none;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));font-size:12px;color:var(--muted);background:var(--panel);border-top:1px solid var(--line)}
-@media (max-width:1100px){.figs{grid-template-columns:repeat(4,minmax(0,1fr))}.fig:nth-child(4){border-right:0}.fig:nth-child(n+5){border-top:1px solid var(--line)}}
+@media (max-width:1100px){.figs{grid-template-columns:repeat(4,minmax(0,1fr))}.fig:nth-child(4){border-right:1px solid var(--line)}.fig:nth-child(n+5){border-top:1px solid var(--line)}}
 @media (max-width:860px){
  html,body{height:auto}body{display:block}
  header{grid-template-columns:minmax(0,1fr)}.ctl{justify-content:flex-start}
@@ -767,6 +767,7 @@ aside{min-width:0}
  .strip{grid-template-columns:minmax(0,1fr)}
  .day .dl{font-size:10px}
  .lyrs{top:auto;bottom:10px;right:10px;max-width:210px}
+ .leaflet-bottom.leaflet-left{bottom:52px}
  .mapbar{left:10px;top:auto;bottom:10px;max-width:calc(100% - 240px)}.mapbar .jump{display:none}
  .fban{bottom:auto;top:10px}
 }
@@ -1050,6 +1051,7 @@ function buildMap(base,wil){
  L1.upt=L.layerGroup().addTo(map);L1.kn=L.layerGroup().addTo(map);L1.sek=L.layerGroup();L1.all=L.layerGroup();L1.kj=L.layerGroup().addTo(map);L1.f=L.layerGroup();
  N.upts.forEach((u,ui)=>{const m=L.circleMarker([u.la,u.lo],{radius:u.s.length?Math.min(4+u.s.length*1.2,11):3.5,weight:2,fillOpacity:.9});m.bindPopup(()=>uptPop(ui),PO);m.addTo(L1.upt);uptMk[ui]=m});
  N.ships.forEach((s,i)=>mkShip(i));
+ if(matchMedia("(max-width:1200px)").matches)$("lyrs").open=false;
  $("lyrs").addEventListener("change",e=>{const l=e.target.dataset.l;if(!l)return;if(FOC&&["kn","sek","all"].includes(l)){focPrev[l]=e.target.checked;return}
   e.target.checked?L1[l].addTo(map):L1[l].remove();if(l==="wx"&&e.target.checked)loadWxGeo()});
  $("mapFs").onclick=()=>{const w=document.querySelector(".mapw"),on=!w.classList.contains("fs");w.classList.toggle("fs",on);$("mapFs").setAttribute("aria-pressed",on);$("mapFs").textContent=on?"Keluar layar penuh":"Layar penuh";setTimeout(()=>map.invalidateSize(),50)};
