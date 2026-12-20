@@ -841,7 +841,7 @@ button.pl{border:0;cursor:pointer}
 <h3>Peta</h3><ul><li>Geser dengan seret, perbesar dengan roda tetikus, cubit, atau klik ganda. <b>Layar penuh</b> memperbesar peta; <b>Seluruh Indonesia</b> mengembalikan tampilan; tombol <b>R1–R6</b> melompat ke rute.</li><li>Bawaan hanya KN rute prioritas R1–R6. Nyalakan <b>KN patroli sektor</b> atau <b>KN lainnya</b> di kotak Lapisan peta untuk kapal lain.</li><li>Posisi ikon KN: AIS sekitar pukul 12.00 WIB bila ada, lalu koordinat atau nama tempat di laporan Tally, lalu rencana penempatan. Sumbernya tertulis di kartu KN.</li><li>Lapisan <b>Cuaca BMKG</b> mewarnai seluruh wilayah perairan Indonesia menurut gelombang tertinggi prakiraan BMKG pada tanggal terpilih (hijau tenang sampai merah tinggi; arahkan kursor untuk rincian). Untuk hari ini, perairan rute memakai prakiraan 12 jam ke depan. Label rute menampilkan gelombang tertinggi.</li></ul>
 <h3>Zona waktu</h3><ul><li>Waktu kirim laporan, waktu data disegarkan, dan prakiraan cuaca ditampilkan dalam <b>WIB</b>.</li><li>Jam patroli dan waktu kejadian adalah jam setempat yang diisi Nakhoda, ditandai WIB, WITA, atau WIT menurut provinsi UPT.</li><li>Posisi AIS diambil sekitar pukul 12.00 WIB (13.00 WITA, 14.00 WIT), satu waktu yang sama untuk semua KN.</li></ul>
 <h3>Kartu KN</h3><ul><li>Klik ikon KN: data Nataru hari itu (status, posisi, giat patroli, temuan, kendala, kejadian, foto, Nakhoda dan nomornya), lalu data kapal dari KPLP Maritime Directory (ukuran, AIS, senjata api).</li><li>Klik foto untuk membukanya ukuran penuh.</li></ul>
-<h3>Laporan WhatsApp</h3><ul><li>Tab <b>Area</b>: tombol <b>Laporan WA R1</b> dan seterusnya menyusun ringkasan rute (status KN, lokasi dan giat, kejadian, cuaca BMKG, saran). <b>Salin laporan WA semua rute</b> menggabungkan keenamnya.</li><li>Di jendela laporan, tombol <b>Kelas I–V</b> dan <b>RB</b> menyaring KN yang dimasukkan ke laporan (misalnya hanya kelas I–III).</li><li>Klik kotak <b>Belum lapor</b>: tiap KN punya tombol <b>Ingatkan</b> yang membuka WhatsApp dengan pesan pengingat siap kirim ke Nakhoda. Tombol yang sama ada di kartu KN yang belum lapor.</li><li>Teks bisa disunting dulu, lalu <b>Salin teks</b> dan tempel di grup, atau <b>Kirim lewat WhatsApp</b>.</li></ul>
+<h3>Laporan WhatsApp</h3><ul><li>Tombol <b>Salin laporan WA seluruh KN</b> (tab Area) menyusun laporan untuk semua KN di luar rute prioritas, dikelompokkan per PPLP, dengan pilihan kelas dan PPLP. Semua teks WA diawali sapaan Yth. Bapak Direktur KPLP, Kasubdit Waskipgakkum, dan Katim Patroli.</li><li>Tab <b>Area</b>: tombol <b>Laporan WA R1</b> dan seterusnya menyusun ringkasan rute (status KN, lokasi dan giat, kejadian, cuaca BMKG, saran). <b>Salin laporan WA semua rute</b> menggabungkan keenamnya.</li><li>Di jendela laporan, tombol <b>Kelas I–V</b> dan <b>RB</b> menyaring KN yang dimasukkan ke laporan (misalnya hanya kelas I–III).</li><li>Klik kotak <b>Belum lapor</b>: tiap KN punya tombol <b>Ingatkan</b> yang membuka WhatsApp dengan pesan pengingat siap kirim ke Nakhoda. Tombol yang sama ada di kartu KN yang belum lapor.</li><li>Teks bisa disunting dulu, lalu <b>Salin teks</b> dan tempel di grup, atau <b>Kirim lewat WhatsApp</b>.</li></ul>
 <h3>Tampilan dan data</h3><ul><li><b>Tema</b> berganti terang atau gelap; pilihan diingat di perangkat ini.</li><li><b>Unduh CSV</b> di bawah judul mengunduh seluruh laporan (tanpa nomor HP).</li></ul></div></div>
 <div class="help" id="wa" role="dialog" aria-modal="true" aria-labelledby="waT" hidden><div><button type="button" class="x" id="waX">Tutup</button><h2 id="waT">Laporan WA</h2><p class="hint">Pilih kelas KN yang dimasukkan, lalu periksa dan sunting bila perlu (mengganti kelas menyusun ulang teks). Format tebal (*…*) tampil otomatis di WhatsApp.</p>
 <div class="chps" id="waK" style="margin-bottom:8px;align-items:center"></div><label for="waTx" style="position:absolute;left:-9999px">Teks laporan</label><textarea id="waTx" spellcheck="false"></textarea>
@@ -1068,7 +1068,7 @@ function kLine(i){const s=N.ships[i],r=cur.get(i),st=stOf(r&&r.st);
  return `<button type="button" class="it kl" data-ship="${i}" style="padding:4px 2px"><div><b>${esc(s.n)}</b> <span class="a">Kelas ${esc(s.k)}</span><div class="a">${esc(r&&r.pos?r.pos:s.at)}${r&&r.rt?" · "+esc(r.rt):""}${r&&r.fu?" · 📷 "+r.fu.length:""}</div></div>${stHtml(st)}</button>`}
 const routeShips=no=>{const ids=N.ships.map((s,i)=>i).filter(i=>N.ships[i].r===no);return{main:ids.filter(i=>N.ships[i].m!=="dukung"),dk:ids.filter(i=>N.ships[i].m==="dukung")}};
 function renderArea(){let h=`<h2>Area pengawasan dan penempatan KN</h2><p class="hint">Sesuai Rencana Operasi Waspam Nataru 2026/2027. Status dari laporan harian ${esc(fmtD(sel))}; cuaca dari BMKG Maritim.</p>
- <div class="wab"><button type="button" class="btn" data-waall="1">Salin laporan WA semua rute</button></div>`;
+ <div class="wab"><button type="button" class="btn" data-waall="1">Salin laporan WA semua rute</button> <button type="button" class="btn" data-wakn="1">Salin laporan WA seluruh KN</button></div>`;
  for(const r of N.routes){const {main,dk}=routeShips(r.no),lap=[...main,...dk].filter(i=>cur.has(i)).length,w=WXR[r.no];
   const kj=[...main,...dk].filter(i=>cur.get(i)&&cur.get(i).kj).length;
   h+=`<div class="card" id="r${r.no}"><button type="button" class="hd" data-route="${r.no}"><span class="rb">R${r.no}</span><span><span class="t">${esc(r.nm)}</span><br><span class="m">PPLP ${esc(r.pplp)} · ${lap} dari ${main.length+dk.length} KN melapor${kj?` · <b style="color:var(--kj)">${kj} kejadian</b>`:""}</span></span></button><div class="bd">
@@ -1118,17 +1118,18 @@ function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.
 /* ---------- laporan WhatsApp per rute ---------- */
 const KLS=["I","II","III","IV","V","RB"];let WACLS=new Set(KLS),waNo=null;
 const clsTxt=()=>WACLS.size===KLS.length?"":` · KN kelas ${KLS.filter(k=>WACLS.has(k)).join(", ")}`;
+function waKN(i){const s=N.ships[i],x=cur.get(i),st=stOf(x&&x.st),p=posOf(i);let t=`${STE[st]} ${s.n.replace(/^KN\.?\s*/,"KN ")}${s.tu?` (${s.tu})`:""} – ${STC[st][0]}`;
+  if(x){const loc=x.pos||"";const g=[];if(st==="pat"&&(x.rt||x.j1))g.push(`patroli ${x.rt||""}${x.j1?` ${x.j1}–${x.j2} ${tzI(i)}`:""}${x.nm?`, ${x.nm} NM`:""}`.replace(/\s+/g," ").trim());
+   if(x.ku)g.push(`${x.ku} kapal dipantau/diperiksa`);if(x.tm)g.push(`temuan: ${x.tm}`);if(st==="rus"&&x.kd)g.push(`kendala: ${x.kd}`);
+   t+=`. Posisi: ${loc||"–"}${p.k==="ais"?` (AIS ${hm(p.at)} WIB)`:""}${g.length?". "+g.join("; "):""}`}
+  else if(p.k==="ais")t+=`. Posisi AIS ${hm(p.at)} WIB`;
+  return t}
 function waRoute(no,short){const r=N.routes.find(x=>x.no===no),{main,dk}=routeShips(no),ids=[...main,...dk].filter(i=>WACLS.has(N.ships[i].k)),w=WXR[no],pk=puncak();
  const L2=[];const lap=ids.filter(i=>cur.has(i));
  L2.push(`*R${r.no} ${r.nm}* (PPLP ${r.pplp})`);
  if(!ids.length)L2.push(`_Tidak ada KN kelas terpilih di rute ini._`);
  L2.push(`*Status KN (${lap.length}/${ids.length} melapor)*`);
- for(const i of ids){const s=N.ships[i],x=cur.get(i),st=stOf(x&&x.st),p=posOf(i);let t=`${STE[st]} ${s.n.replace(/^KN\.?\s*/,"KN ")}${s.tu?` (${s.tu})`:""} – ${STC[st][0]}`;
-  if(x){const loc=x.pos||"";const g=[];if(st==="pat"&&(x.rt||x.j1))g.push(`patroli ${x.rt||""}${x.j1?` ${x.j1}–${x.j2} ${tzI(i)}`:""}${x.nm?`, ${x.nm} NM`:""}`.replace(/\s+/g," ").trim());
-   if(x.ku)g.push(`${x.ku} kapal dipantau/diperiksa`);if(x.tm)g.push(`temuan: ${x.tm}`);if(st==="rus"&&x.kd)g.push(`kendala: ${x.kd}`);
-   t+=`. Posisi: ${loc||"–"}${p.k==="ais"?` (AIS ${hm(p.at)} WIB)`:""}${g.length?". "+g.join("; "):""}`}
-  else if(p.k==="ais")t+=`. Posisi AIS ${hm(p.at)} WIB`;
-  L2.push(t)}
+ for(const i of ids)L2.push(waKN(i));
  const kj=ids.filter(i=>cur.get(i)&&cur.get(i).kj).map(i=>cur.get(i));
  L2.push(`*Kejadian menonjol*`);
  if(kj.length)kj.forEach(x=>L2.push(`⚠️ ${x.jk||"Kejadian"}${x.wk?` pukul ${x.wk} ${tzI(shipFor(x))}`:""}${x.lk?` di ${x.lk}`:""}: ${x.kr||"–"} (MCC Hubla: ${x.mcc||"–"})`));else L2.push("Nihil.");
@@ -1148,10 +1149,29 @@ function waRoute(no,short){const r=N.routes.find(x=>x.no===no),{main,dk}=routeSh
  const nx=[0,1,2].map(n=>addD(sel,n)).filter(d=>pk.has(d));if(nx.length)sg.push(`${nx[0]===sel?"Hari ini puncak arus":"Puncak arus "+fmtD(nx[0])}: tingkatkan pengawasan kelaiklautan, muatan, dan jumlah penumpang di pelabuhan rute.`);
  L2.push(`*Saran tindak lanjut*`);if(sg.length)sg.forEach((x,j)=>L2.push(`${j+1}. ${x}`));else L2.push("Situasi aman terkendali; lanjutkan patroli dan siaga sesuai Renops.");
  return L2.join("\n")}
-function waHead(){const hk=hariKe(sel);return`*LAPORAN WASPAM NATARU 2026/2027 · KPLP*\n${fmtDL(sel)}${hk?` · Hari ke-${hk} Posko`:""} · dibuat ${hm(Date.now())} WIB${clsTxt()}`}
+let WAPP=null;
+function waSemua(){if(!WAPP)WAPP=new Set(Object.keys(N.pplp));const pk=Object.keys(N.pplp),on=pk.filter(k=>WAPP.has(k)),L2=[];
+ const ids=N.ships.map((x,i)=>i).filter(i=>!N.ships[i].nonaktif&&WACLS.has(N.ships[i].k)&&WAPP.has(N.upts[N.ships[i].u].p));
+ const lap=ids.filter(i=>cur.has(i));
+ L2.push(`*Seluruh KN Patroli${on.length<pk.length?" · "+on.map(k=>N.pplp[k].nm.replace(/PPLP Kelas I+ /,"PPLP ")).join(", "):""}*`,`*Status KN (${lap.length}/${ids.length} melapor)*`);
+ for(const k of on){const g=ids.filter(i=>N.upts[N.ships[i].u].p===k).sort((a,b)=>N.upts[N.ships[a].u].n.localeCompare(N.upts[N.ships[b].u].n,"id")||N.ships[a].n.localeCompare(N.ships[b].n,"id",{numeric:true}));if(!g.length)continue;
+  L2.push(`\n*${N.pplp[k].nm}* (${g.filter(i=>cur.has(i)).length}/${g.length} melapor)`);for(const i of g)L2.push(waKN(i))}
+ const kj=ids.filter(i=>cur.get(i)&&cur.get(i).kj).map(i=>cur.get(i));
+ L2.push(`\n*Kejadian menonjol*`);
+ if(kj.length)kj.forEach(x=>L2.push(`⚠️ ${x.jk||"Kejadian"}${x.wk?` pukul ${x.wk} ${tzI(shipFor(x))}`:""}${x.lk?` di ${x.lk}`:""}: ${x.kr||"–"} (MCC Hubla: ${x.mcc||"–"})`));else L2.push("Nihil.");
+ const sg=[],bel=ids.filter(i=>!cur.has(i)),rus=ids.filter(i=>cur.get(i)&&stOf(cur.get(i).st)==="rus"),nm=kj.filter(x=>!/^ya/i.test(x.mcc||""));
+ if(bel.length)sg.push(`${bel.length} KN belum lapor: minta Nakhoda atau petugas UPT segera mengisi form ${N.form.url}.`);
+ if(rus.length)sg.push(`${rus.map(i=>N.ships[i].pl+" – "+N.ships[i].tu).join("; ")} tidak siap: siapkan KN pengganti atau dukungan UPT terdekat.`);
+ if(nm.length)sg.push(`Pastikan ${nm.length} kejadian sudah dilaporkan ke MCC Hubla.`);
+ L2.push(`\n*Saran tindak lanjut*`);if(sg.length)sg.forEach((x,j)=>L2.push(`${j+1}. ${x}`));else L2.push("Situasi aman terkendali; lanjutkan patroli dan siaga sesuai Renops.");
+ return L2.join("\n")}
+const WAYTH="Yth. Bapak Direktur KPLP\nYth. Kasubdit Waskipgakkum\nYth. Katim Patroli";
+function waHead(){const hk=hariKe(sel);return`${WAYTH}\n\n*LAPORAN WASPAM NATARU 2026/2027 · KPLP*\n${fmtDL(sel)}${hk?` · Hari ke-${hk} Posko`:""} · dibuat ${hm(Date.now())} WIB${clsTxt()}`}
 const waFoot=`_Sumber: laporan harian KN (form Tally), BMKG Maritim, AIS. Dashboard: ${SITE}_`;
-function openWa(no){waNo=no;$("waK").innerHTML=`<span class="a">Kelas KN:</span>`+KLS.map(k=>`<button type="button" class="chp" data-wak="${k}" aria-pressed="${WACLS.has(k)}">${k==="RB"?"RB":"Kelas "+k}</button>`).join("")+`<button type="button" class="chp" data-wak="*">Semua</button>`;const t=no==="all"?[waHead(),...N.routes.map(r=>waRoute(r.no))].join("\n\n")+"\n\n"+waFoot:waHead()+"\n\n"+waRoute(no)+"\n\n"+waFoot;
- $("waT").textContent=no==="all"?"Laporan WA semua rute":`Laporan WA R${no} ${N.routes.find(x=>x.no===no).nm}`;$("waTx").value=t;$("waMsg").textContent="";$("wa").hidden=false;updWaLink();$("waCopy").focus()}
+function openWa(no){waNo=no;$("waK").innerHTML=`<span class="a">Kelas KN:</span>`+KLS.map(k=>`<button type="button" class="chp" data-wak="${k}" aria-pressed="${WACLS.has(k)}">${k==="RB"?"RB":"Kelas "+k}</button>`).join("")+`<button type="button" class="chp" data-wak="*">Semua</button>`;if(no==="kn"&&!WAPP)WAPP=new Set(Object.keys(N.pplp));if(no==="kn")$("waK").innerHTML+=`<br><span class="a">PPLP:</span>`+Object.entries(N.pplp).map(([k,p])=>`<button type="button" class="chp" data-wap="${k}" aria-pressed="${WAPP.has(k)}">${esc(p.nm.replace(/PPLP Kelas I+ /,""))}</button>`).join("")+`<button type="button" class="chp" data-wap="*">Semua</button>`;
+ const t=no==="kn"?waHead()+"\n\n"+waSemua()+"\n\n"+waFoot:no==="all"?[waHead(),...N.routes.map(r=>waRoute(r.no))].join("\n\n")+"\n\n"+waFoot:waHead()+"\n\n"+waRoute(no)+"\n\n"+waFoot;
+ $("waT").textContent=no==="kn"?"Laporan WA seluruh KN":no==="all"?"Laporan WA semua rute":`Laporan WA R${no} ${N.routes.find(x=>x.no===no).nm}`;$("waTx").value=t;$("waMsg").textContent="";$("wa").hidden=false;updWaLink();$("waCopy").focus()}
+function toggleWaP(k){if(!WAPP)WAPP=new Set(Object.keys(N.pplp));if(k==="*")WAPP=new Set(Object.keys(N.pplp));else{WAPP.has(k)?WAPP.delete(k):WAPP.add(k);if(!WAPP.size)WAPP.add(k)}openWa(waNo)}
 function toggleWaK(k){if(k==="*")WACLS=new Set(KLS);else{WACLS.has(k)?WACLS.delete(k):WACLS.add(k);if(!WACLS.size)WACLS.add(k)}openWa(waNo)}
 const updWaLink=()=>{$("waSend").href="https://wa.me/?text="+encodeURIComponent($("waTx").value)};
 async function copyWa(){const t=$("waTx").value;try{await navigator.clipboard.writeText(t)}catch(e){$("waTx").select();document.execCommand("copy")}$("waMsg").textContent="Tersalin. Tempel di grup WhatsApp."}
@@ -1200,11 +1220,12 @@ async function boot(){
  fetch(N.bmkg.base+"meta/pelabuhan.json").then(r=>r.json()).then(g=>{(g.features||[]).forEach(f=>{const c=f.geometry&&f.geometry.coordinates;if(c)addGz(f.properties.name,[c[1],c[0]])});if(mode==="live")render()}).catch(()=>{});
  await loadData();setInterval(loadData,60000);setInterval(()=>{if(sel===wib())loadWx()},15*60000);
 }
-document.addEventListener("click",e=>{const t=e.target.closest("[data-ship],[data-upt],[data-d],[data-t],[data-p],[data-s],[data-route],[data-f],[data-wa],[data-waall],[data-jump],[data-unfocus],[data-wak]");if(!t)return;
+document.addEventListener("click",e=>{const t=e.target.closest("[data-ship],[data-upt],[data-d],[data-t],[data-p],[data-s],[data-route],[data-f],[data-wa],[data-waall],[data-wakn],[data-wap],[data-jump],[data-unfocus],[data-wak]");if(!t)return;
  if(t.dataset.wak){toggleWaK(t.dataset.wak);return}
+ if(t.dataset.wap){toggleWaP(t.dataset.wap);return}
  if(t.dataset.ship!=null)flyShip(+t.dataset.ship);else if(t.dataset.upt!=null)flyUpt(+t.dataset.upt);else if(t.dataset.d){sel=t.dataset.d;render()}
  else if(t.dataset.f)setFocus(t.dataset.f);else if(t.dataset.unfocus)setFocus(null);
- else if(t.dataset.wa)openWa(+t.dataset.wa);else if(t.dataset.waall)openWa("all");
+ else if(t.dataset.wa)openWa(+t.dataset.wa);else if(t.dataset.waall)openWa("all");else if(t.dataset.wakn)openWa("kn");
  else if(t.dataset.jump){const r=N.routes.find(x=>x.no===+t.dataset.jump);map.flyToBounds(L.latLng(r.c).toBounds(r.rkm*2200),{duration:.6});openRoute(r.no)}
  else if(t.dataset.t)setTab(t.dataset.t);else if(t.dataset.p){pf=t.dataset.p;document.querySelectorAll("#pf .chp").forEach(b=>b.setAttribute("aria-pressed",b===t));renderUpt()}
  else if(t.dataset.s){sf=t.dataset.s;document.querySelectorAll("#sf .chp").forEach(b=>b.setAttribute("aria-pressed",b===t));renderUpt()}
