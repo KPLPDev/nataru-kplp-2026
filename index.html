@@ -1190,15 +1190,16 @@ function waHimbauan(){const prev=addD(sel,-1),pr=dayRows(prev),hk=hariKe(sel),ad
  return L2.join("\n")}
 function waAjakan(){const prev=addD(sel,-1),pr=dayRows(prev),hk=hariKe(sel),adaRekap=hariKe(prev)!=null;
  const all=N.ships.map((x,i)=>i).filter(i=>!N.ships[i].nonaktif),lap=all.filter(i=>pr.has(i));
- const L2=[`*[AJAKAN] LAPORAN HARIAN SELURUH KAPAL NEGARA PATROLI*`,`${fmtDL(sel)}${hk?` · Hari ke-${hk} Posko`:""}`,"",
+ const L2=[`*[AJAKAN] LAPORAN HARIAN KAPAL NEGARA PATROLI*`,`${fmtDL(sel)}${hk?` · Hari ke-${hk} Posko`:""}`,"",
   "Yth. Bapak/Ibu Nakhoda dan Petugas UPT Kapal Negara Patroli @all","",
-  "Selamat pagi dan salam tangguh. Laporan harian Bapak/Ibu adalah mata Dit. KPLP di lapangan: dari laporan inilah pimpinan mengetahui kesiapan armada, posisi siaga, dan dukungan yang dibutuhkan selama Posko Natal 2026 dan Tahun Baru 2027."];
- if(adaRekap){L2.push("",`*Mari kita lengkapi bersama.* Kemarin (${fmtDL(prev)}) *${lap.length} dari ${all.length} KN (${Math.round(lap.length/all.length*100)}%)* sudah melapor (KN dioperasikan PPLP maupun UPT, dihitung menurut wilayah kerja PPLP):`);
-  for(const k of Object.keys(N.pplp)){const g=all.filter(i=>N.upts[N.ships[i].u].p===k);if(g.length)L2.push(`• Wilayah kerja ${N.pplp[k].nm}: ${g.filter(i=>pr.has(i)).length}/${g.length}`)}
-  L2.push("","Target kita: *seluruh KN melapor setiap hari*, paling lambat *pukul 12.00 waktu setempat*.")}
- else L2.push("","*Posko dimulai hari ini.* Target kita: seluruh KN melapor setiap hari, paling lambat *pukul 12.00 waktu setempat*.");
- L2.push("","*Cara melapor* (satu form per kapal per hari, oleh Nakhoda atau petugas UPT):",N.form.url,"1. Pilih UPT dan KN","2. Isi posisi atau lokasi siaga yang jelas, status kapal, jumlah awak, dan BBM","3. Lampirkan foto kegiatan bila ada, lalu kirim","","KN yang sedang berpatroli maupun siaga di dermaga sama-sama kami tunggu laporannya. Bila sudah melapor hari ini, abaikan pesan ini.",
-  "","*Kejadian menonjol* segera dilaporkan ke MCC Ditjen Hubla pada nomor +6285216221177, tembusan Direktur KPLP, tanpa menunggu laporan harian.","","Terima kasih atas kesiapan dan dedikasi Bapak/Ibu sekalian. Mari kita jaga pelayaran Nataru bersama.","_Tim Patroli_","_Dit. Kesatuan Pengawasan Laut dan Pelayaran, Ditjen Perhubungan Laut_");
+  "Selamat pagi. Terima kasih atas dukungan Bapak/Ibu selama Posko Natal 2026 dan Tahun Baru 2027. Laporan harian KN kami perlukan sebagai bahan pemantauan kesiapan dan dukungan operasi."];
+ if(adaRekap){L2.push("",`Berdasarkan data kemarin (${fmtDL(prev)}), *${lap.length} dari ${all.length} KN (${Math.round(lap.length/all.length*100)}%)* telah menyampaikan laporan. Rinciannya menurut wilayah kerja PPLP, mencakup KN yang dioperasikan PPLP maupun UPT:`);
+  for(const k of Object.keys(N.pplp)){const g=all.filter(i=>N.upts[N.ships[i].u].p===k);if(g.length)L2.push(`• ${N.pplp[k].nm}: ${g.filter(i=>pr.has(i)).length}/${g.length}`)}
+  L2.push("","Kami mohon laporan hari ini dapat disampaikan *sebelum pukul 12.00 waktu setempat*, sehingga data seluruh KN dapat terhimpun.")}
+ else L2.push("","Posko dimulai hari ini. Kami mohon laporan harian dapat disampaikan *sebelum pukul 12.00 waktu setempat*, sehingga data seluruh KN dapat terhimpun.");
+ L2.push("","Laporan diisi melalui form berikut (satu form per kapal per hari, oleh Nakhoda atau petugas UPT):",N.form.url,"Isian meliputi UPT dan KN, posisi atau lokasi siaga, status kapal, jumlah awak, BBM, serta foto kegiatan bila ada.","",
+  "Kapal yang sedang berpatroli maupun siaga di dermaga sama-sama kami mohon laporannya. Apabila laporan hari ini sudah disampaikan, mohon abaikan pesan ini.",
+  "","Apabila terdapat kejadian menonjol, mohon segera disampaikan ke MCC Ditjen Hubla (+6285216221177) dengan tembusan Direktur KPLP, tanpa menunggu laporan harian.","","Atas perhatian dan kerja samanya, kami ucapkan terima kasih.","_Tim Patroli_","_Dit. Kesatuan Pengawasan Laut dan Pelayaran, Ditjen Perhubungan Laut_");
  return L2.join("\n")}
 function waStatus(){if(!WAPP)WAPP=new Set(Object.keys(N.pplp));const hk=hariKe(sel),on=Object.keys(N.pplp).filter(k=>WAPP.has(k));
  const ids=N.ships.map((x,i)=>i).filter(i=>!N.ships[i].nonaktif&&WACLS.has(N.ships[i].k)&&WAPP.has(N.upts[N.ships[i].u].p));
