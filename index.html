@@ -699,6 +699,7 @@ details.kset{border:1px solid var(--line);border-radius:8px;padding:6px 10px;mar
 .itb{display:block;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0}
 button.pl{border:0;cursor:pointer}
 .totabs{display:none}
+.pdfr{margin:-2px 0 6px;padding:0 0 6px;border-bottom:1px solid var(--line)}.pdfr .chp{font-size:12.5px}
 .xbar{padding:8px 16px 0}.xbar .btn{width:100%;min-height:36px;padding:5px 12px;font-size:13px}
 .btn:disabled{opacity:.45;cursor:not-allowed}.btn:focus-visible,a.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;text-decoration:none;min-height:40px;padding:8px 14px}
@@ -1304,7 +1305,7 @@ function renderPat(){const ids=patIds(),q=($("qp")&&$("qp").value||"").trim().to
  const pfc=(k,t,n)=>`<button type="button" class="chp" data-pf="${k}" aria-pressed="${patF===k}">${t} (${n})</button>`;
  const keep=$("qp")?$("qp").value:"";
  $("p-pat").innerHTML=`<h2>Patroli ${esc(fmtD(sel))}</h2><p class="hint">KN yang berstatus patroli atau mengisi data kegiatan (rute, jam, jarak, kapal diperiksa) pada tanggal ini, mengikuti laporan terakhir tiap KN.</p>
- <div class="wab"><button type="button" class="btn" data-wapat="1">Salin laporan patroli ke WA</button> <button type="button" class="btn sec2" data-xl="day">Ekspor Excel hari ini</button> <button type="button" class="btn sec2" data-xl="ppt">Ekspor PPT 5 halaman</button></div>
+ <div class="wab"><button type="button" class="btn" data-wapat="1">Salin laporan patroli ke WA</button> <button type="button" class="btn sec2" data-xl="day">Ekspor Excel hari ini</button> <button type="button" class="btn sec2" data-xl="ppt">Ekspor PPT 5 halaman</button> <button type="button" class="btn sec2" data-pdfall="1"${list.length?"":" disabled"}>PDF semua laporan (${list.length})</button></div>
  <div class="fbar"><input type="search" id="qp" placeholder="Cari KN, UPT, wilayah kerja, perairan, atau Nakhoda" aria-label="Cari patroli" value="${esc(keep)}"></div>
  <div class="chps" style="margin-bottom:8px">${pfc("all","Semua",all.length)}${pfc("tm","Dengan temuan",cT)}${pfc("kj","Kejadian menonjol",cK)}${pfc("no","Tanpa temuan dan kejadian",cN)}</div>
  <p class="hint"><b>${ids.length}</b> KN · <b>${nf(nm)}</b> NM · <b>${nf(ku,0)}</b> kapal dipantau/diperiksa · <b>${tm}</b> laporan dengan temuan${list.length!==all.length?` · menampilkan <b>${list.length}</b> KN`:""}</p>`+
@@ -1312,7 +1313,7 @@ function renderPat(){const ids=patIds(),q=($("qp")&&$("qp").value||"").trim().to
   return `<button type="button" class="it" data-ship="${i}"><div class="r1"><span class="nm">${esc(s.n.replace(/^KN\.?\s*/,"KN "))}</span>${stHtml(stOf(x.st))}</div>
   <div class="a">${esc(s.tu||"")} · ${esc(wkNm(i))}</div>
   <div class="a">${x.rt?esc(x.rt)+" · ":""}${x.j1?esc(x.j1)+"–"+esc(x.j2||"…")+" "+tzI(i)+" · ":""}${x.nm?esc(x.nm)+" NM · ":""}${x.ku?esc(x.ku)+" kapal · ":""}${nk.nm?"Nakhoda "+esc(nk.nm):""}</div>
-  ${kjRows(sel).filter(k=>shipFor(k)===i).map(k=>`<div class="a"><b style="color:var(--kj)">Kejadian menonjol:</b> ${esc(k.jk||"dilaporkan")}${k.lk?" · "+esc(k.lk):""}</div>`).join("")}${x.tm?`<div class="a"><b style="color:var(--kj)">Temuan:</b> ${esc(x.tm)}</div>`:""}</button>`}).join(""):`<p class="empty">${ids.length?"Tidak ada yang cocok dengan filter atau pencarian ini.":"Belum ada KN yang melaporkan kegiatan patroli pada tanggal ini."}</p>`);
+  ${kjRows(sel).filter(k=>shipFor(k)===i).map(k=>`<div class="a"><b style="color:var(--kj)">Kejadian menonjol:</b> ${esc(k.jk||"dilaporkan")}${k.lk?" · "+esc(k.lk):""}</div>`).join("")}${x.tm?`<div class="a"><b style="color:var(--kj)">Temuan:</b> ${esc(x.tm)}</div>`:""}</button><div class="pdfr"><button type="button" class="chp" data-pdf="${i}">Unduh PDF laporan ini</button></div>`}).join(""):`<p class="empty">${ids.length?"Tidak ada yang cocok dengan filter atau pencarian ini.":"Belum ada KN yang melaporkan kegiatan patroli pada tanggal ini."}</p>`);
  $("p-pat").querySelectorAll("[data-pf]").forEach(b=>b.addEventListener("click",()=>{patF=b.dataset.pf;renderPat()}));
  const el=$("qp");el.addEventListener("input",()=>{const p=el.selectionStart;renderPat();const n=$("qp");n.focus();n.setSelectionRange(p,p)})}
 
@@ -1496,6 +1497,52 @@ async function exportPpt(){const msg=t=>{const e=$("srcNote");if(e)e.textContent
   const fn=`Laporan-Harian-KN-Nataru-${sel}.pptx`;await pptx.writeFile({fileName:fn});msg("Berkas "+fn+" diunduh.")}
  catch(e){console.error(e);msg("Ekspor PPT gagal: "+(e&&e.message||e))}}
 
+/* ---------- PDF per laporan patroli (jsPDF, dibuat di peramban) ---------- */
+const loadPdf=()=>window.jspdf?Promise.resolve():new Promise((res,rej)=>{const e=document.createElement("script");e.src="vendor/jspdf.umd.min.js";e.onload=res;e.onerror=()=>rej(new Error("pustaka PDF gagal dimuat"));document.head.appendChild(e)});
+async function exportPdf(ids,one){const msg=t=>{const e=$("srcNote");if(e)e.textContent=t};
+ if(!ids.length){msg("Tidak ada laporan patroli untuk dijadikan PDF.");return}
+ try{msg("Menyusun PDF…");await loadPdf();
+  const A={};for(const [k,f] of [["bg","pdf_bg.jpg"],["em","pdf_emblem.png"]])A[k]="data:"+await asData(f);
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"});
+  const T=v=>String(v==null?"":v).replace(/[^\x09\x0A\x0D\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2022\u2026]/g,"").replace(/[ \t]+\n/g,"\n").trim();
+  const W=210,H=297,M=14,LW=46,VW=W-2*M-LW-4,NAVY=[11,31,58],RED=[200,16,46],BLUE=[31,63,153],INK=[30,41,59],MUT=[91,107,128],LN=[218,225,234],BG=[238,242,246];
+  const hk=hariKe(sel);
+  const hdr=()=>{doc.addImage(A.bg,"JPEG",0,0,W,23.6);doc.setFillColor(...RED);doc.rect(0,23.6,W,1.1,"F");
+   doc.addImage(A.em,"PNG",M,4.4,24.6,15);
+   doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(11.5);doc.text("KEMENTERIAN PERHUBUNGAN",M+28,9.6);
+   doc.setFont("helvetica","normal");doc.setFontSize(7.6);doc.text("DIREKTORAT JENDERAL PERHUBUNGAN LAUT",M+28,13.6);doc.text("DIREKTORAT KESATUAN PENGAWASAN LAUT DAN PELAYARAN",M+28,17.2)};
+  const sec=(y,t)=>{doc.setFillColor(...RED);doc.rect(M,y-3.4,1.2,4.6,"F");doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...BLUE);doc.text(t,M+3.2,y);return y+3.4};
+  const kv=(y,rows,page)=>{doc.setFontSize(9.6);for(const [l,v0] of rows){const v=T(v0)||"–";doc.setFont("helvetica","normal");const ls=doc.splitTextToSize(v,VW),h=Math.max(6.6,ls.length*4.5+2.4);
+    if(y+h>H-22){doc.addPage();hdr();y=34}
+    doc.setFillColor(...BG);doc.rect(M,y,LW,h,"F");doc.setDrawColor(...LN);doc.setLineWidth(.2);doc.rect(M,y,W-2*M,h);doc.line(M+LW,y,M+LW,y+h);
+    doc.setFont("helvetica","bold");doc.setTextColor(...MUT);doc.setFontSize(8.8);doc.text(l,M+2.2,y+4.6);
+    doc.setFont("helvetica","normal");doc.setTextColor(...INK);doc.setFontSize(9.6);doc.text(ls,M+LW+2.2,y+4.6);y+=h}
+   return y+7.5};
+  ids.forEach((i,n)=>{if(n)doc.addPage();hdr();
+   const s=N.ships[i],x=cur.get(i),nk=nakOf(i),p=posOf(i),st=stOf(x.st),kjs=kjRows(sel).filter(k=>shipFor(k)===i);
+   let y=33;doc.setTextColor(...NAVY);doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("LAPORAN PATROLI KAPAL NEGARA",M,y);
+   doc.setFont("helvetica","normal");doc.setFontSize(9.4);doc.setTextColor(...MUT);doc.text(T(`Posko Terpadu Nataru 2026/2027 · ${fmtDL(sel)}${hk?` · Hari ke-${hk} Posko`:""}`),M,y+5.6);
+   y+=11;doc.setFillColor(...BG);doc.roundedRect(M,y,W-2*M,15,2,2,"F");
+   doc.setTextColor(...NAVY);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text(T(s.n.replace(/^KN\.?\s*/,"KN ")),M+4,y+6.4);
+   doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(...MUT);doc.text(T(`${s.k==="RB"?"Rigid Boat":"Kelas "+s.k} · ${s.tu||""}`),M+4,y+11.4);
+   const pc={pat:BLUE,sia:[31,157,85],rus:RED,bel:[138,151,168]}[st],lb=STC[st][0];doc.setFont("helvetica","bold");doc.setFontSize(9.4);const tw=doc.getTextWidth(lb)+8;
+   doc.setFillColor(...pc);doc.roundedRect(W-M-4-tw,y+4,tw,7,3.5,3.5,"F");doc.setTextColor(255,255,255);doc.text(lb,W-M-4-tw/2,y+8.8,{align:"center"});
+   y+=21;y=sec(y,"Identitas dan pelapor");
+   const at=Date.parse(x.at)||tsOf(x.at);
+   y=kv(y,[["Kapal Negara",s.n],["UPT / wilayah kerja",`${s.tu||"–"} · ${wkNm(i)}`],["Nakhoda",`${nk.nm||"–"}${nk.hp?` (${nk.hp})`:""}`],["Dilaporkan",`${fmtDL(x.d)}${isNaN(at)?"":` · diterima ${hm(at)} WIB`}`]]);
+   y=sec(y,"Kegiatan patroli");
+   y=kv(y,[["Perairan / rute",x.rt],["Waktu patroli",x.j1?`${x.j1} – ${x.j2||"…"} ${tzI(i)}`:""],["Jarak tempuh",x.nm?`${x.nm} NM`:""],["Kapal dipantau/diperiksa",x.ku?`${x.ku} kapal`:""],["Posisi",`${x.pos||""}${p&&p.k==="ais"?` (AIS ${hm(p.at)} WIB)`:""}`],["Cuaca di lapangan",x.cu]]);
+   y=sec(y,"Temuan dan kejadian");
+   y=kv(y,[["Temuan / pelanggaran",x.tm||"Nihil"],...(kjs.length?kjs.flatMap((k,j)=>[[kjs.length>1?`Kejadian menonjol ${j+1}`:"Kejadian menonjol",`${k.jk||"Kejadian"}${k.wk?` · pukul ${k.wk} ${tzI(i)}`:""}${k.lk?` · ${k.lk}`:""}`],["Kronologi / tindakan",k.kr],["Dilaporkan ke MCC Hubla",k.mcc]]):[["Kejadian menonjol","Nihil"]])]);
+   y=sec(y,"Kondisi kapal");
+   y=kv(y,[["Kondisi teknis",x.kt],["Jumlah awak",x.aw?`${x.aw} orang`:""],["Kendala",x.kd||"Nihil"]].concat(x.fu&&x.fu.length?[["Dokumentasi",`${x.fu.length} foto terlampir di kartu KN dashboard`]]:[]))});
+  const N2=doc.getNumberOfPages();for(let k=1;k<=N2;k++){doc.setPage(k);
+   doc.setFillColor(...BLUE);doc.rect(0,H-3,W*.5,3,"F");doc.setFillColor(...RED);doc.rect(W*.5,H-3,W*.5,3,"F");
+   doc.setFont("helvetica","normal");doc.setFontSize(7.4);doc.setTextColor(...MUT);
+   doc.text(T(`Dibuat otomatis dari laporan Nakhoda/petugas UPT (form Tally) · dicetak ${dhm(Date.now())} WIB · ${SITE}`),M,H-7);doc.text(`Hal. ${k}/${N2}`,W-M,H-7,{align:"right"})}
+  const nm1=one!=null?N.ships[one].n.replace(/[^A-Za-z0-9.]+/g,"-").replace(/^-+|-+$/g,""):"";
+  doc.save(one!=null?`Laporan-Patroli-${nm1}-${sel}.pdf`:`Laporan-Patroli-KN-${sel}.pdf`);msg(`PDF ${ids.length} laporan patroli diunduh.`)
+ }catch(e){msg("Gagal membuat PDF: "+e.message)}}
 /* ---------- laporan WhatsApp per rute ---------- */
 const KLS=["I","II","III","IV","V","RB"];let WACLS=new Set(KLS),waNo=null;
 const clsTxt=()=>WACLS.size===KLS.length?"":` · KN kelas ${KLS.filter(k=>WACLS.has(k)).join(", ")}`;
@@ -1727,12 +1774,12 @@ async function boot(){
  fetch(N.bmkg.base+"meta/pelabuhan.json").then(r=>r.json()).then(g=>{(g.features||[]).forEach(f=>{const c=f.geometry&&f.geometry.coordinates;if(c)addGz(f.properties.name,[c[1],c[0]])});if(mode==="live")render()}).catch(()=>{});
  await loadData();setInterval(loadData,60000);setInterval(()=>{if(sel===wib())loadWx()},15*60000);
 }
-document.addEventListener("click",e=>{const t=e.target.closest("[data-ship],[data-upt],[data-d],[data-t],[data-p],[data-s],[data-route],[data-f],[data-wa],[data-waall],[data-wakn],[data-wahim],[data-waajak],[data-wasta],[data-wakew],[data-wapat],[data-wapf],[data-warus],[data-xl],[data-wakj],[data-wap],[data-jump],[data-unfocus],[data-wak]");if(!t)return;
+document.addEventListener("click",e=>{const t=e.target.closest("[data-ship],[data-upt],[data-d],[data-t],[data-p],[data-s],[data-route],[data-f],[data-wa],[data-waall],[data-wakn],[data-wahim],[data-waajak],[data-wasta],[data-wakew],[data-wapat],[data-pdf],[data-pdfall],[data-wapf],[data-warus],[data-xl],[data-wakj],[data-wap],[data-jump],[data-unfocus],[data-wak]");if(!t)return;
  if(t.dataset.wak){toggleWaK(t.dataset.wak);return}
  if(t.dataset.wap){toggleWaP(t.dataset.wap);return}
  if(t.dataset.ship!=null)flyShip(+t.dataset.ship);else if(t.dataset.upt!=null)flyUpt(+t.dataset.upt);else if(t.dataset.d){sel=t.dataset.d;render()}
  else if(t.dataset.f)setFocus(t.dataset.f);else if(t.dataset.unfocus)setFocus(null);
- else if(t.dataset.wa)openWa(+t.dataset.wa);else if(t.dataset.waall)openWa("all");else if(t.dataset.wakn)openWa("kn");else if(t.dataset.wahim)openWa("him");else if(t.dataset.waajak)openWa("ajak");else if(t.dataset.wasta)openWa("sta");else if(t.dataset.wakew)openWa("kew");else if(t.dataset.wapf){patF=t.dataset.wapf;openWa("pat");if(typeof renderPat==="function")renderPat()}else if(t.dataset.warus)openWa("rus");else if(t.dataset.wapat)openWa("pat");else if(t.dataset.xl)exportXl(t.dataset.xl);else if(t.dataset.wakj)openWa(t.dataset.wakj);
+ else if(t.dataset.wa)openWa(+t.dataset.wa);else if(t.dataset.waall)openWa("all");else if(t.dataset.wakn)openWa("kn");else if(t.dataset.wahim)openWa("him");else if(t.dataset.waajak)openWa("ajak");else if(t.dataset.wasta)openWa("sta");else if(t.dataset.wakew)openWa("kew");else if(t.dataset.pdf!=null&&t.dataset.pdf!==""){exportPdf([+t.dataset.pdf],+t.dataset.pdf)}else if(t.dataset.pdfall){const q=($("qp")&&$("qp").value||"").trim().toLowerCase();exportPdf(patIds().filter(i=>{const x=cur.get(i);return patOk(x,i)&&(!q||[N.ships[i].n,N.ships[i].tu,wkNm(i),x.rt,nakOf(i).nm].join(" ").toLowerCase().includes(q))}))}else if(t.dataset.wapf){patF=t.dataset.wapf;openWa("pat");if(typeof renderPat==="function")renderPat()}else if(t.dataset.warus)openWa("rus");else if(t.dataset.wapat)openWa("pat");else if(t.dataset.xl)exportXl(t.dataset.xl);else if(t.dataset.wakj)openWa(t.dataset.wakj);
  else if(t.dataset.jump){const r=N.routes.find(x=>x.no===+t.dataset.jump);map.flyToBounds(L.latLng(r.c).toBounds(r.rkm*2200),{duration:.6});openRoute(r.no)}
  else if(t.dataset.t)setTab(t.dataset.t);else if(t.dataset.p){pf=t.dataset.p;document.querySelectorAll("#pf .chp").forEach(b=>b.setAttribute("aria-pressed",b===t));renderUpt()}
  else if(t.dataset.s){sf=t.dataset.s;document.querySelectorAll("#sf .chp").forEach(b=>b.setAttribute("aria-pressed",b===t));renderUpt()}
