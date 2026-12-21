@@ -916,6 +916,9 @@ const lyrOn=k=>{const c=document.querySelector(`[data-l="${k}"]`);return c&&c.ch
 let SK=new Map();
 function shipFor(r){return SK.get(r.u+"|"+r.kp)}
 function dayRows(d){const by=new Map();for(const r of rows.values()){if(r.d!==d)continue;const i=shipFor(r);const k=i??("x"+r.kp);const o=by.get(k);if(!o||o.at<r.at)by.set(k,r)}return by}
+/* kejadian menonjol hari d = SEMUA laporan berkejadian pada tanggal itu (bukan hanya laporan terakhir tiap KN) */
+const kjRows=d=>[...rows.values()].filter(r=>r.kj&&r.d===d).sort((a,b)=>a.at.localeCompare(b.at));
+const kjIdsOf=d=>{const o=new Set();kjRows(d).forEach(r=>{const i=shipFor(r);if(i!=null)o.add(i)});return o};
 function lastRows(){const by=new Map();for(const r of rows.values()){const i=shipFor(r);if(i==null)continue;const o=by.get(i);if(!o||o.at<r.at)by.set(i,r)}return by}
 const actIdx=()=>N.ships.map((s,i)=>i).filter(i=>!N.ships[i].nonaktif);
 const layerOf=s=>s.r?"kn":s.m==="sektor"?"sek":"all";
@@ -1016,7 +1019,7 @@ function shipPop(i){const s=N.ships[i],u=N.upts[s.u],r=cur.get(i),st=stOf(r&&r.s
  h+=`<tr><th>Nakhoda</th><td>${esc(nk.nm||"belum ada data")}${nk.hp?`<br><a href="tel:${esc(telHref(nk.hp))}">${esc(nk.hp)}</a> · <a href="https://wa.me/${esc(waNum(nk.hp))}" target="_blank" rel="noopener">WhatsApp</a>`:""}<br><span class="a">sumber: ${esc(nk.src)}</span></td></tr>`;
  if(r)h+=`<tr><th>Dilapor</th><td>${esc(r.pl)} · ${esc(dhm(r.at))} WIB</td></tr>`;
  h+=`</table>`;
- if(r&&r.kj)h+=`<div class="sec" style="color:var(--kj)">Kejadian menonjol</div><div><b>${esc(r.jk)}</b>${r.wk?" · pukul "+esc(r.wk)+" "+tzI(i):""}${r.lk?" · "+esc(r.lk):""}</div><div>${esc(r.kr)}</div><div class="a">MCC Hubla: ${esc(r.mcc||"–")}</div>`;
+ for(const k of kjRows(sel).filter(x=>shipFor(x)===i))h+=`<div class="sec" style="color:var(--kj)">Kejadian menonjol</div><div><b>${esc(k.jk)}</b>${k.wk?" · pukul "+esc(k.wk)+" "+tzI(i):""}${k.lk?" · "+esc(k.lk):""}</div><div>${esc(k.kr)}</div><div class="a">MCC Hubla: ${esc(k.mcc||"–")}</div>`;
  const fu=(r&&r.fu)||[];if(fu.length)h+=`<div class="sec">Foto dokumentasi (${fu.length})</div><div class="ph">${fu.slice(0,9).map(f=>/image/.test(f.t||"image")?`<a href="${esc(f.u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(f.u)}" alt="${esc(f.n)}" loading="lazy" referrerpolicy="no-referrer"></a>`:`<a href="${esc(f.u)}" target="_blank" rel="noopener noreferrer" class="fl">${esc(f.n)}</a>`).join("")}</div>`;
  else if(!r){const lr=LAST.get(i),ru=remUrl(i);h+=`<div class="a" style="margin-top:6px">${lr?`Laporan terakhir: ${esc(fmtD(lr.d))} (${esc(lr.st||"–")}).`:"Belum pernah melapor."}${ru?` <a class="btn" style="display:inline-block;margin-top:4px;text-decoration:none" href="${esc(ru)}" target="_blank" rel="noopener">Ingatkan Nakhoda via WA</a>`:""}</div>`}
  h+=`<div class="sec">Data kapal · KPLP Maritime Directory</div><table>`;
@@ -1030,7 +1033,7 @@ function uptPop(ui){const u=N.upts[ui];let h=`<div class="pp-h"><b>${esc(u.n)}</
  if(!u.s.length)return h+`<p class="hint">UPT ini tidak memiliki KN aktif.</p></div>`;
  h+=`<div class="grp">Penempatan dan status ${esc(fmtD(sel))}</div>`;
  for(const i of u.s){const s=N.ships[i],r=cur.get(i),st=stOf(r&&r.st);
-  h+=`<button type="button" class="it kl" data-ship="${i}"><div><b>${esc(s.n)}</b> <span class="a">Kelas ${esc(s.k)}</span><div class="a">${esc(s.at)}${s.r?" · R"+s.r:""}</div>${r&&r.kj?`<div style="color:var(--kj);font-size:12px">Kejadian: ${esc(r.jk)}</div>`:""}</div>${stHtml(st)}</button>`}
+  h+=`<button type="button" class="it kl" data-ship="${i}"><div><b>${esc(s.n)}</b> <span class="a">Kelas ${esc(s.k)}</span><div class="a">${esc(s.at)}${s.r?" · R"+s.r:""}</div>${kjRows(sel).filter(x=>shipFor(x)===i).map(x=>`<div style="color:var(--kj);font-size:12px">Kejadian: ${esc(x.jk)}</div>`).join("")}</div>${stHtml(st)}</button>`}
  return h+"</div>"}
 const VIEW=[[-10.5,95],[5.5,141]];
 function mkShip(i){const s=N.ships[i],lg=layerOf(s);let m;if(shipMk[i])shipMk[i].remove();
@@ -1069,7 +1072,7 @@ function paintMap(){if(!map)return;const cs=getComputedStyle(document.documentEl
   if(!lap){m.setStyle({color:cv("--bel"),fillColor:cv("--panel"),fillOpacity:1,weight:2});return}
   m.setStyle({color:"#fff",fillColor:lap>=act?cv("--sia"):"#d9a21a",fillOpacity:.95,weight:1.5})});
  L1.kj.clearLayers();
- for(const [i,r] of cur){if(!r.kj||typeof i!=="number")continue;const g=geo(r.lk,[posOf(i).ll],N.ships[i].u);
+ for(const r of kjRows(sel)){const i=shipFor(r);if(i==null)continue;const g=geo(r.lk,[posOf(i).ll],N.ships[i].u);
   L.marker(g?g.ll:posOf(i).ll,{zIndexOffset:900,icon:L.divIcon({className:"",html:'<div class="kjm"></div>',iconSize:[16,16],iconAnchor:[8,22]})}).bindPopup(()=>shipPop(i),PO).addTo(L1.kj)}
  if(FOC)paintFocus()}
 function openRoute(no){setTab("area");const el=document.getElementById("r"+no);if(el)el.scrollIntoView({block:"start",behavior:"smooth"})}
@@ -1084,7 +1087,7 @@ let focMk={};
 function focusList(f){const act=actIdx();
  if(f==="upt")return N.upts.map((u,ui)=>ui).filter(ui=>{const u=N.upts[ui];return u.s.some(i=>!N.ships[i].nonaktif)&&u.s.every(i=>N.ships[i].nonaktif||cur.has(i))});
  if(f==="lap")return[...cur.keys()].filter(k=>typeof k==="number");if(f==="tot")return act;if(f==="bel")return act.filter(i=>!cur.has(i));
- if(f==="kj")return[...cur].filter(([i,r])=>typeof i==="number"&&r.kj).map(([i])=>i);return act.filter(i=>cur.has(i)&&stOf(cur.get(i).st)===f)}
+ if(f==="kj")return[...kjIdsOf(sel)];return act.filter(i=>cur.has(i)&&stOf(cur.get(i).st)===f)}
 function setFocus(f){if(FOC===f)f=null;
  if(f&&!FOC){focPrev={};for(const l of["kn","sek","all","upt"]){focPrev[l]=lyrOn(l);L1[l].remove()}L1.f.addTo(map)}
  if(!f&&FOC){L1.f.remove();for(const l of["kn","sek","all","upt"])if(focPrev[l]){L1[l].addTo(map)};for(const l in focPrev){const c=document.querySelector(`[data-l="${l}"]`);if(c)c.checked=focPrev[l]}}
@@ -1114,8 +1117,9 @@ const routeShips=no=>{const ids=N.ships.map((s,i)=>i).filter(i=>N.ships[i].r===n
 function renderArea(){let h=`<h2>Area pengawasan dan penempatan KN</h2><p class="hint">Sesuai Rencana Operasi Waspam Nataru 2026/2027. Status dari laporan harian ${esc(fmtD(sel))}; cuaca dari BMKG Maritim.</p>
  <div class="wag">Laporan harian</div><div class="wab"><button type="button" class="btn" data-waall="1">Laporan WA semua rute</button> <button type="button" class="btn" data-wakn="1">Laporan WA seluruh KN</button> <button type="button" class="btn" data-wapat="1">Laporan patroli</button> <button type="button" class="btn" data-wasta="1">Status pelaporan</button> <button type="button" class="btn" data-warus="1">KN perbaikan / tidak siap</button></div>
  <div class="wag">Himbauan dan kewaspadaan</div><div class="wab"><button type="button" class="btn sec2" data-wahim="1">Himbauan pagi 6 rute prioritas</button> <button type="button" class="btn sec2" data-waajak="1">Himbauan pagi semua KN</button> <button type="button" class="btn sec2" data-wakew="1">Kewaspadaan perairan</button></div>`;
+ const KJI=kjIdsOf(sel);
  for(const r of N.routes){const {main,dk}=routeShips(r.no),lap=[...main,...dk].filter(i=>cur.has(i)).length,w=WXR[r.no];
-  const kj=[...main,...dk].filter(i=>cur.get(i)&&cur.get(i).kj).length;
+  const kj=[...main,...dk].filter(i=>KJI.has(i)).length;
   h+=`<div class="card" id="r${r.no}"><button type="button" class="hd" data-route="${r.no}"><span class="rb">R${r.no}</span><span><span class="t">${esc(r.nm)}</span><br><span class="m">PPLP ${esc(r.pplp)} · ${lap} dari ${main.length+dk.length} KN melapor${kj?` · <b style="color:var(--kj)">${kj} kejadian</b>`:""}</span></span></button><div class="bd">
   <div class="wab"><button type="button" class="btn" data-wa="${r.no}">Laporan WA R${r.no}</button></div>
   ${r.ket.map(k=>`<div class="a">${esc(k)}</div>`).join("")}<div class="a">Posisi siaga: ${esc(r.siaga)}. ${esc(r.cat)}</div>
@@ -1134,14 +1138,14 @@ function renderUpt(){const list=N.upts.map((u,ui)=>ui).filter(ui=>uptMatch(N.upt
   return `<div class="it"><button type="button" class="itb" data-upt="${ui}"><div class="r1"><span class="nm">${esc(u.n)}</span><span class="ct">${u.s.length?`${lap}/${u.s.length} lapor`:"tanpa KN"}</span></div>
   <div class="a">${u.pplp?"Pangkalan PLP":esc(N.pplp[u.p]?N.pplp[u.p].nm:"")}${u.pv?" · "+esc(u.pv):""}</div></button>
   <div class="pills">${u.s.map(i=>{const s=N.ships[i],st=stOf(cur.get(i)&&cur.get(i).st);return `<button type="button" data-ship="${i}" class="pl ${st==="bel"?"bel":""} ${s.r||s.m==="sektor"?"nat":""}" style="--c:${STC[st][1]}" title="${esc(s.n)} · ${esc(s.at)}">${esc(s.pl)}</button>`}).join("")}</div></div>`}).join(""):`<p class="empty">Tidak ada UPT yang cocok dengan pencarian ini.</p>`}
-function renderKj(){const all=[...rows.values()].filter(r=>r.kj).sort((a,b)=>b.at.localeCompare(a.at));$("nKj").textContent=all.filter(r=>r.d===sel).length;$("nKj").classList.toggle("hot",all.some(r=>r.d===sel));
- $("p-kj").innerHTML=`<h2>Kejadian menonjol</h2><p class="hint">Seluruh kejadian yang dilaporkan lewat form, terbaru di atas. Kejadian hari terpilih ditandai belah ketupat oranye di peta.</p><div class="wab"><button type="button" class="btn" data-wakj="kjd">Salin kejadian hari ini ke WA</button></div>`+
- (all.length?all.map(r=>{const i=shipFor(r);return `<div class="kj"><div class="h">${esc(r.jk||"Kejadian")}</div><div class="w">${esc(fmtD(r.d))}${r.wk?" · pukul "+esc(r.wk)+" "+tzI(i):""} · ${esc(r.kp)} · ${esc(r.u)}</div><div>${esc(r.lk)}</div><div>${esc(r.kr)}</div>${r.fu?`<div class="w">📷 ${r.fu.length} foto di kartu KN</div>`:""}<div class="w">Dilaporkan ke MCC Hubla: ${esc(r.mcc||"–")}${i!=null?` · <button type="button" class="chp" data-ship="${i}" style="padding:1px 8px">Lihat di peta</button>`:""} · <button type="button" class="chp" data-wakj="kj:${esc(r.id)}" style="padding:1px 8px">Salin ke WA</button></div></div>`}).join(""):`<p class="empty">Belum ada kejadian menonjol yang dilaporkan.</p>`)}
+function renderKj(){const all=[...rows.values()].filter(r=>r.kj).sort((a,b)=>(b.d===sel)-(a.d===sel)||b.d.localeCompare(a.d)||b.at.localeCompare(a.at));const nS=kjRows(sel).length;$("nKj").textContent=nS;$("nKj").classList.toggle("hot",nS>0);
+ $("p-kj").innerHTML=`<h2>Kejadian menonjol</h2><p class="hint">Setiap kejadian yang dilaporkan lewat form dihitung satu, walau KN itu mengirim laporan lagi pada hari yang sama. Angka di kotak "Kejadian menonjol" di atas = jumlah kejadian pada tanggal terpilih (<b>${nS}</b> pada ${esc(fmtD(sel))}); di bawah ini juga tampil kejadian tanggal lain (total <b>${all.length}</b>).</p><div class="wab"><button type="button" class="btn" data-wakj="kjd">Salin kejadian hari ini ke WA</button></div>`+
+ (all.length?all.map((r,k)=>{const i=shipFor(r);const hd=(k===0||all[k-1].d!==r.d)?`<div class="wag" style="margin-top:${k?14:4}px">${esc(fmtD(r.d))}${r.d===sel?" · tanggal terpilih":""} (${all.filter(x=>x.d===r.d).length} kejadian)</div>`:"";return hd+`<div class="kj"><div class="h">${esc(r.jk||"Kejadian")}</div><div class="w">${esc(fmtD(r.d))}${r.wk?" · pukul "+esc(r.wk)+" "+tzI(i):""} · ${esc(r.kp)} · ${esc(r.u)}</div><div>${esc(r.lk)}</div><div>${esc(r.kr)}</div>${r.fu?`<div class="w">📷 ${r.fu.length} foto di kartu KN</div>`:""}<div class="w">Dilaporkan ke MCC Hubla: ${esc(r.mcc||"–")}${i!=null?` · <button type="button" class="chp" data-ship="${i}" style="padding:1px 8px">Lihat di peta</button>`:""} · <button type="button" class="chp" data-wakj="kj:${esc(r.id)}" style="padding:1px 8px">Salin ke WA</button></div></div>`}).join(""):`<p class="empty">Belum ada kejadian menonjol yang dilaporkan.</p>`)}
 function renderLap(){const d=[...cur.values()].sort((a,b)=>b.at.localeCompare(a.at));$("nLap").textContent=d.length;
  $("p-lap").innerHTML=`<h2>Laporan ${esc(fmtD(sel))}</h2><p class="hint">Laporan terakhir tiap KN pada tanggal ini. Isi form: <a href="${N.form.url}" target="_blank" rel="noopener">${N.form.url.replace("https://","")}</a></p>`+
  (d.length?d.map(r=>{const i=shipFor(r),st=stOf(r.st);return `<button type="button" class="it" ${i!=null?`data-ship="${i}"`:""}><div class="r1"><span class="nm">${esc(r.kp.replace(/ · Kelas.*/,""))}</span>${stHtml(st)}</div><div class="a">${esc(r.u)} · ${esc(r.kt)}${r.rt?" · "+esc(r.rt):""}${r.fu?" · 📷 "+r.fu.length:""}${r.kj?' · <b style="color:var(--kj)">kejadian</b>':""}</div></button>`}).join(""):`<p class="empty">Belum ada laporan untuk tanggal ini. Laporan masuk otomatis begitu Nakhoda atau petugas UPT mengisi form.</p>`)}
 function renderFigs(){const tot=actIdx().length;let c={pat:0,sia:0,rus:0};let kj=0;
- for(const [i,r] of cur){if(typeof i!=="number")continue;c[stOf(r.st)]++;if(r.kj)kj++}
+ for(const [i,r] of cur){if(typeof i!=="number")continue;c[stOf(r.st)]++}kj=kjRows(sel).length;
  const lap=[...cur.keys()].filter(k=>typeof k==="number").length;
  $("fLap").textContent=lap;$("fTot").textContent=tot;$("fPat").textContent=c.pat;$("fSia").textContent=c.sia;$("fRus").textContent=c.rus;$("fBel").textContent=Math.max(0,tot-lap);$("fKj").textContent=kj;
  const wk=N.upts.filter(u=>u.s.some(i=>!N.ships[i].nonaktif));$("fUpt").textContent=wk.filter(u=>u.s.every(i=>N.ships[i].nonaktif||cur.has(i))).length+"/"+wk.length}
@@ -1291,13 +1295,12 @@ $("kn").addEventListener("click",e=>{if(e.target.id==="kn"){KN.close();return}co
 const xnum=v=>{const n=parseFloat(String(v||"").replace(",","."));return isNaN(n)?null:n};
 const wkNm=i=>{const u=N.upts[N.ships[i].u];return N.pplp[u.p]?N.pplp[u.p].nm:""};
 function patIds(){return actIdx().filter(i=>{const x=cur.get(i);return x&&(stOf(x.st)==="pat"||x.rt||x.j1||x.nm||x.ku)}).sort((a,b)=>wkNm(a).localeCompare(wkNm(b),"id")||(N.ships[a].tu||"").localeCompare(N.ships[b].tu||"","id")||N.ships[a].n.localeCompare(N.ships[b].n,"id",{numeric:true}))}
-let patF="all";const PFN={all:"Semua",tm:"Dengan temuan",kj:"Kejadian menonjol",no:"Tanpa temuan dan kejadian"};const patOk=x=>patF==="tm"?!!x.tm:patF==="kj"?!!x.kj:patF==="no"?!x.tm&&!x.kj:true;
+let patF="all";const PFN={all:"Semua",tm:"Dengan temuan",kj:"Kejadian menonjol",no:"Tanpa temuan dan kejadian"};const patOk=(x,i)=>{const k=kjIdsOf(sel).has(i);return patF==="tm"?!!x.tm:patF==="kj"?k:patF==="no"?!x.tm&&!k:true};
 function renderPat(){const ids=patIds(),q=($("qp")&&$("qp").value||"").trim().toLowerCase();
  $("nPat").textContent=ids.length;
  const all=ids.map(i=>[i,cur.get(i)]),nm=all.reduce((a,[,x])=>a+(xnum(x.nm)||0),0),ku=all.reduce((a,[,x])=>a+(xnum(x.ku)||0),0),tm=all.filter(([,x])=>x.tm).length;
- const cT=all.filter(([,x])=>x.tm).length,cK=all.filter(([,x])=>x.kj).length,cN=all.filter(([,x])=>!x.tm&&!x.kj).length;
- const pfOk=x=>patF==="tm"?!!x.tm:patF==="kj"?!!x.kj:patF==="no"?!x.tm&&!x.kj:true;
- const list=all.filter(([i,x])=>pfOk(x)&&(!q||[N.ships[i].n,N.ships[i].tu,wkNm(i),x.rt,nakOf(i).nm].join(" ").toLowerCase().includes(q)));
+ const cT=all.filter(([,x])=>x.tm).length,cK=all.filter(([i])=>kjIdsOf(sel).has(i)).length,cN=all.filter(([i,x])=>!x.tm&&!kjIdsOf(sel).has(i)).length;
+ const list=all.filter(([i,x])=>patOk(x,i)&&(!q||[N.ships[i].n,N.ships[i].tu,wkNm(i),x.rt,nakOf(i).nm].join(" ").toLowerCase().includes(q)));
  const pfc=(k,t,n)=>`<button type="button" class="chp" data-pf="${k}" aria-pressed="${patF===k}">${t} (${n})</button>`;
  const keep=$("qp")?$("qp").value:"";
  $("p-pat").innerHTML=`<h2>Patroli ${esc(fmtD(sel))}</h2><p class="hint">KN yang berstatus patroli atau mengisi data kegiatan (rute, jam, jarak, kapal diperiksa) pada tanggal ini, mengikuti laporan terakhir tiap KN.</p>
@@ -1309,7 +1312,7 @@ function renderPat(){const ids=patIds(),q=($("qp")&&$("qp").value||"").trim().to
   return `<button type="button" class="it" data-ship="${i}"><div class="r1"><span class="nm">${esc(s.n.replace(/^KN\.?\s*/,"KN "))}</span>${stHtml(stOf(x.st))}</div>
   <div class="a">${esc(s.tu||"")} · ${esc(wkNm(i))}</div>
   <div class="a">${x.rt?esc(x.rt)+" · ":""}${x.j1?esc(x.j1)+"–"+esc(x.j2||"…")+" "+tzI(i)+" · ":""}${x.nm?esc(x.nm)+" NM · ":""}${x.ku?esc(x.ku)+" kapal · ":""}${nk.nm?"Nakhoda "+esc(nk.nm):""}</div>
-  ${x.kj?`<div class="a"><b style="color:var(--kj)">Kejadian menonjol:</b> ${esc(x.jk||"dilaporkan")}${x.lk?" · "+esc(x.lk):""}</div>`:""}${x.tm?`<div class="a"><b style="color:var(--kj)">Temuan:</b> ${esc(x.tm)}</div>`:""}</button>`}).join(""):`<p class="empty">${ids.length?"Tidak ada yang cocok dengan filter atau pencarian ini.":"Belum ada KN yang melaporkan kegiatan patroli pada tanggal ini."}</p>`);
+  ${kjRows(sel).filter(k=>shipFor(k)===i).map(k=>`<div class="a"><b style="color:var(--kj)">Kejadian menonjol:</b> ${esc(k.jk||"dilaporkan")}${k.lk?" · "+esc(k.lk):""}</div>`).join("")}${x.tm?`<div class="a"><b style="color:var(--kj)">Temuan:</b> ${esc(x.tm)}</div>`:""}</button>`}).join(""):`<p class="empty">${ids.length?"Tidak ada yang cocok dengan filter atau pencarian ini.":"Belum ada KN yang melaporkan kegiatan patroli pada tanggal ini."}</p>`);
  $("p-pat").querySelectorAll("[data-pf]").forEach(b=>b.addEventListener("click",()=>{patF=b.dataset.pf;renderPat()}));
  const el=$("qp");el.addEventListener("input",()=>{const p=el.selectionStart;renderPat();const n=$("qp");n.focus();n.setSelectionRange(p,p)})}
 
@@ -1373,7 +1376,7 @@ function exportXl(mode){if(mode==="ppt")return exportPpt();const hk=hariKe(sel),
    return [k+1,wkNm(i),N.upts[s.u].n,N.upts[s.u].pv||"",s.n,kl(s.k),s.stx||(s.nonaktif?"Non aktif":"Aktif"),nk.nm,nk.hp,d.y||"",d.loa||"",d.b||"",d.t||"",d.gt||"",d.mmsi||"",pen(s),s.at||"",sn?sn.n:null,sn?sn.hmg.length:null,nRep.get(i)||0,lr?fmtD(lr.d):"Belum pernah",lr?lr.st||"":"",DIR&&j!=null?DIR[j].st:(DIR?"Tidak ada di Directory":""),df?df.map(f=>KLB[f]).join(", "):"",knMark(i)==="baru"?"Baru":knMark(i)==="edit"?"Diedit":""]});
   const KJ=R.filter(x=>x.kj).map((x,k)=>{const i=shipFor(x);return [k+1,fmtD(x.d),x.wk||"",i!=null?tzI(i):"",i!=null?wkNm(i):"",x.u||"",x.kp||"",x.jk||"",x.lk||"",x.kr||"",x.mcc||"",x.nk||"",x.hp||"",x.fu?x.fu.length:0,wkt(x)]});
   const dates=[...new Set(R.map(x=>x.d))].sort(),tot=actIdx().length;
-  const RH=dates.map((d,k)=>{const by=dayRows(d);let c={pat:0,sia:0,rus:0},nm=0,ku=0,tm=0,kj=0,lap=0;for(const [i,x] of by){if(typeof i!=="number")continue;lap++;c[stOf(x.st)]++;nm+=xnum(x.nm)||0;ku+=xnum(x.ku)||0;if(x.tm)tm++;if(x.kj)kj++}
+  const RH=dates.map((d,k)=>{const by=dayRows(d);let c={pat:0,sia:0,rus:0},nm=0,ku=0,tm=0,kj=0,lap=0;for(const [i,x] of by){if(typeof i!=="number")continue;lap++;c[stOf(x.st)]++;nm+=xnum(x.nm)||0;ku+=xnum(x.ku)||0;if(x.tm)tm++}kj=kjRows(d).length;
    return [k+1,fmtD(d),hariKe(d)||"",lap,c.pat,c.sia,c.rus,Math.max(0,tot-lap),Math.round(lap/tot*1000)/10,Math.round(nm*10)/10,ku,tm,kj]});
   const PU=N.upts.filter(u=>u.s.length).map((u,k)=>{const a=u.s.filter(i=>!N.ships[i].nonaktif),l=a.filter(i=>cur.has(i)).length;return [k+1,N.pplp[u.p]?N.pplp[u.p].nm:"",u.n,u.pv||"",a.length,l,a.length-l]});
   const tt=(a,b)=>ttl(a,b);
@@ -1399,7 +1402,7 @@ function pptData(){const act=actIdx(),pc=i=>stOf(cur.get(i).st);
  const rt=N.routes.map(r=>({no:r.no,nm:r.nm,...sum(act.filter(i=>N.ships[i].r===r.no))}));
  const upt=N.upts.map(u=>{const a=u.s.filter(i=>!N.ships[i].nonaktif);return{n:u.n,bel:a.filter(i=>!cur.has(i)).length,n0:a.length}}).filter(x=>x.bel>0).sort((a,b)=>b.bel-a.bel||a.n.localeCompare(b.n,"id")).slice(0,3);
  const pid=patIds(),pr=pid.map(i=>({kn:N.ships[i].n.replace(/^KN\.?\s*/,"KN "),upt:N.upts[N.ships[i].u].n,rt:cur.get(i).rt||"–",nm:xnum(cur.get(i).nm)||0,ku:xnum(cur.get(i).ku)||0,tm:cur.get(i).tm?1:0,tmt:cur.get(i).tm||""}));
- const kj=[...cur.entries()].filter(([i,r])=>typeof i==="number"&&r.kj).map(([i,r])=>({jk:r.jk||"Kejadian",kn:N.ships[i].n.replace(/^KN\.?\s*/,"KN "),lk:r.lk||"–",mcc:r.mcc||"–"}));
+ const kj=kjRows(sel).map(r=>{const i=shipFor(r);return{jk:r.jk||"Kejadian",kn:i!=null?N.ships[i].n.replace(/^KN\.?\s*/,"KN "):r.kp,lk:r.lk||"–",mcc:r.mcc||"–"}});
  let kw=null;if(CW&&CW.areas){const d=Object.values(CW.areas).some(a=>a.d&&a.d[sel])?sel:wib();const hi=Object.values(CW.areas).filter(a=>a.d&&a.d[d]&&a.d[d][1]>=2.5).sort((a,b)=>b.d[d][1]-a.d[d][1]);
   kw={d,n:hi.length,vh:hi.filter(a=>a.d[d][1]>=4).length,top:hi.slice(0,3).map(a=>({nm:a.nm,h:a.d[d][1]})),top6:hi.slice(0,6).map(a=>({nm:a.nm,h:a.d[d][1]})),wind:Object.values(CW.areas).filter(a=>a.d&&a.d[d]&&a.d[d][2]>=25).length}}
  const tds=[...new Set([...rows.values()].map(r=>r.d))].sort().filter(d=>d>=N.periode.posko[0]||true).slice(-14),tr=tds.map(d=>({l:fmtD(d).replace(/ 20\d\d$/,""),v:[...dayRows(d).keys()].filter(k=>typeof k==="number"&&!N.ships[k].nonaktif).length}));
@@ -1508,7 +1511,7 @@ function waRoute(no,short){const r=N.routes.find(x=>x.no===no),{main,dk}=routeSh
  if(!ids.length)L2.push(`_Tidak ada KN kelas terpilih di rute ini._`);
  L2.push(`*Status KN (${lap.length}/${ids.length} melapor)*`);
  for(const i of ids)L2.push(waKN(i));
- const kj=ids.filter(i=>cur.get(i)&&cur.get(i).kj).map(i=>cur.get(i));
+ const kj=kjRows(sel).filter(x=>{const i=shipFor(x);return i!=null&&ids.includes(i)});
  L2.push(`*Kejadian menonjol*`);
  if(kj.length)kj.forEach(x=>L2.push(`⚠️ ${x.jk||"Kejadian"}${x.wk?` pukul ${x.wk} ${tzI(shipFor(x))}`:""}${x.lk?` di ${x.lk}`:""}: ${x.kr||"–"} (MCC Hubla: ${x.mcc||"–"})`));else L2.push("Nihil.");
  L2.push(`*Cuaca BMKG* (${w?w.lbl:"–"}${w&&w.issued?`, prakiraan terbit ${dhm(tsOf(w.issued))} WIB`:""})`);
@@ -1540,7 +1543,7 @@ function waSemua(){if(!WAPP)WAPP=new Set(Object.keys(N.pplp));const pk=Object.ke
  L2.push(`*Seluruh KN Patroli${on.length<pk.length?" · wilayah kerja "+on.map(k=>N.pplp[k].nm.replace(/PPLP Kelas I+ /,"PPLP ")).join(", "):""}*`,`*Status KN (${lap.length}/${ids.length} melapor)*`);
  for(const k of on){const g=ids.filter(i=>N.upts[N.ships[i].u].p===k).sort((a,b)=>N.upts[N.ships[a].u].n.localeCompare(N.upts[N.ships[b].u].n,"id")||N.ships[a].n.localeCompare(N.ships[b].n,"id",{numeric:true}));if(!g.length)continue;
   L2.push("",...waWilker(k,g,waKN))}
- const kj=ids.filter(i=>cur.get(i)&&cur.get(i).kj).map(i=>cur.get(i));
+ const kj=kjRows(sel).filter(x=>{const i=shipFor(x);return i!=null&&ids.includes(i)});
  L2.push(`\n*Kejadian menonjol*`);
  if(kj.length)kj.forEach(x=>L2.push(`⚠️ ${x.jk||"Kejadian"}${x.wk?` pukul ${x.wk} ${tzI(shipFor(x))}`:""}${x.lk?` di ${x.lk}`:""}: ${x.kr||"–"} (MCC Hubla: ${x.mcc||"–"})`));else L2.push("Nihil.");
  const sg=[],bel=ids.filter(i=>!cur.has(i)),rus=ids.filter(i=>cur.get(i)&&stOf(cur.get(i).st)==="rus"),nm=kj.filter(x=>!/^ya/i.test(x.mcc||""));
@@ -1619,7 +1622,7 @@ function waKejadian(no){const L2=[WAYTH,"",`*LAPORAN KEJADIAN MENONJOL · POSKO 
  else{const r=rows.get(no.slice(3));if(!r)return"Kejadian tidak ditemukan.";L2.push(`Dibuat ${hm(Date.now())} WIB`,"",waKjBlok(r,""))}
  L2.push("",waFoot);return L2.join("\n")}
 function waPatroli(){if(!WAPP)WAPP=new Set(Object.keys(N.pplp));const hk=hariKe(sel),on=Object.keys(N.pplp).filter(k=>WAPP.has(k));
- const ids=N.ships.map((x,i)=>i).filter(i=>{const x=cur.get(i);return x&&!N.ships[i].nonaktif&&WACLS.has(N.ships[i].k)&&WAPP.has(N.upts[N.ships[i].u].p)&&(stOf(x.st)==="pat"||x.rt||x.j1||x.nm||x.ku)&&patOk(x)});
+ const ids=N.ships.map((x,i)=>i).filter(i=>{const x=cur.get(i);return x&&!N.ships[i].nonaktif&&WACLS.has(N.ships[i].k)&&WAPP.has(N.upts[N.ships[i].u].p)&&(stOf(x.st)==="pat"||x.rt||x.j1||x.nm||x.ku)&&patOk(x,i)});
  const num=v=>{const n=parseFloat(String(v||"").replace(",","."));return isNaN(n)?0:n};
  const nm=ids.reduce((a,i)=>a+num(cur.get(i).nm),0),ku=ids.reduce((a,i)=>a+num(cur.get(i).ku),0),tm=ids.filter(i=>cur.get(i).tm).length;
  const L2=[WAYTH,"",`*LAPORAN KEGIATAN PATROLI KN · POSKO NATARU 2026/2027*`,`${fmtDL(sel)}${hk?` · Hari ke-${hk} Posko`:""} · dibuat ${hm(Date.now())} WIB${clsTxt()}${patF!=="all"?` · Filter: ${PFN[patF]}`:""}`,""];
@@ -1638,7 +1641,7 @@ function waPatroli(){if(!WAPP)WAPP=new Set(Object.keys(N.pplp));const hk=hariKe(
    if(x.pos)L2.push(`   Posisi: ${x.pos}${p.k==="ais"?` (AIS ${hm(p.at)} WIB)`:""}`);
    if(x.cu)L2.push(`   Cuaca di lapangan: ${x.cu}`);
    if(x.tm)L2.push(`   Temuan/pelanggaran: ${x.tm}`);
-   if(x.kj)L2.push(`   Kejadian menonjol: ${x.jk||"dilaporkan"}${x.lk?` di ${x.lk}`:""}`)})}
+   kjRows(sel).filter(k=>shipFor(k)===i).forEach(k=>L2.push(`   Kejadian menonjol: ${k.jk||"dilaporkan"}${k.lk?` di ${k.lk}`:""}`))})}
  L2.push("",waFoot);return L2.join("\n")}
 function waRusak(){if(!WAPP)WAPP=new Set(Object.keys(N.pplp));const hk=hariKe(sel),on=Object.keys(N.pplp).filter(k=>WAPP.has(k));
  const ids=N.ships.map((x,i)=>i).filter(i=>{const x=cur.get(i);return x&&!N.ships[i].nonaktif&&stOf(x.st)==="rus"&&WACLS.has(N.ships[i].k)&&WAPP.has(N.upts[N.ships[i].u].p)});
