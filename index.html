@@ -1097,6 +1097,7 @@ function paintFocus(){const f=FOC,ls=focusList(f);L1.f.clearLayers();focMk={};
  else ls.forEach(i=>{const s=N.ships[i],st=stOf(cur.get(i)&&cur.get(i).st);const m=L.marker(posOf(i).ll,{icon:icon(s,st,true),riseOnHover:true}).bindPopup(()=>shipPop(i),PO).addTo(L1.f);focMk[i]=m});
  $("fban").hidden=false;$("fbanT").textContent=`Fokus: ${FNAME[f]} · ${ls.length} ${f==="upt"?"UPT":"KN"} · ${fmtD(sel)}`;
  let h=`<h2>${esc(FNAME[f])} · ${ls.length} ${f==="upt"?"UPT":"KN"}</h2><p class="hint">Peta hanya menampilkan item ini. Klik kotak angka yang sama atau <button type="button" class="chp" data-unfocus="1" style="padding:1px 8px">Hapus fokus</button> untuk kembali.</p>`;
+ {const wb={pat:["wapat","Salin laporan patroli ke WA"],rus:["warus","Salin KN perbaikan / tidak siap ke WA"],bel:["wasta","Salin status pelaporan ke WA"]}[f];if(wb)h+=`<div class="wab"><button type="button" class="btn" data-${wb[0]}="1">${wb[1]}</button></div>`}
  if(!ls.length)h+=`<p class="empty">Tidak ada item untuk ${esc(fmtD(sel))}.</p>`;
  else if(f==="upt")h+=ls.map(ui=>`<button type="button" class="it" data-upt="${ui}"><div class="r1"><span class="nm">${esc(N.upts[ui].n)}</span><span class="ct">${N.upts[ui].s.length} KN</span></div></button>`).join("");
  else{const g={};ls.forEach(i=>{const k=N.ships[i].r?"R"+N.ships[i].r+" "+N.routes.find(x=>x.no===N.ships[i].r).nm:N.ships[i].m==="sektor"?"Patroli sektor":"KN lainnya (UPT)";(g[k]=g[k]||[]).push(i)});
