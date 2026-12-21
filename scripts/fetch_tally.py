@@ -120,6 +120,9 @@ def summary(rows):
     nat = json.load(open(os.path.join(ROOT, "nataru.json"), encoding="utf-8"))
     ships = [s for s in nat["ships"] if not s.get("nonaktif")]
     key = {s["tu"] + "|" + s["tl"]: s for s in nat["ships"] if s.get("tu")}
+    for s in nat["ships"]:
+        for al in s.get("al", []):
+            key.setdefault(s["tu"] + "|" + al, s)
     byday = {}
     for r in rows:
         s = key.get(r["u"] + "|" + r["kp"])

@@ -1690,7 +1690,7 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("kn").h
 $("themeBtn").onclick=()=>{const d=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("nataru-theme",d)}catch(e){}location.reload()};
 async function boot(){
  const [n,ic,base,wil]=await Promise.all(["nataru.json","icons.json","base.json","wilayah.json"].map(f=>fetch(f).then(r=>r.json())));
- N=n;ICONS=ic;N.ships.forEach((s,i)=>{if(s.tu)SK.set(s.tu+"|"+s.tl,i)});snapKn();
+ N=n;ICONS=ic;N.ships.forEach((s,i)=>{if(s.tu){SK.set(s.tu+"|"+s.tl,i);(s.al||[]).forEach(a=>SK.set(s.tu+"|"+a,i))}});snapKn();
  N.upts.forEach((u,ui)=>addGz(u.n,[u.la,u.lo],ui));
  const pp=[["all","Semua PPLP"],...Object.entries(N.pplp).map(([k,p])=>[k,p.nm.replace(/PPLP Kelas I+ /,"")])];
  $("pf").innerHTML=pp.map(([k,t])=>`<button type="button" class="chp" data-p="${k}" aria-pressed="${k==="all"}">${esc(t)}</button>`).join("");
