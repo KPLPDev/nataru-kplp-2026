@@ -1290,20 +1290,26 @@ $("kn").addEventListener("click",e=>{if(e.target.id==="kn"){KN.close();return}co
 const xnum=v=>{const n=parseFloat(String(v||"").replace(",","."));return isNaN(n)?null:n};
 const wkNm=i=>{const u=N.upts[N.ships[i].u];return N.pplp[u.p]?N.pplp[u.p].nm:""};
 function patIds(){return actIdx().filter(i=>{const x=cur.get(i);return x&&(stOf(x.st)==="pat"||x.rt||x.j1||x.nm||x.ku)}).sort((a,b)=>wkNm(a).localeCompare(wkNm(b),"id")||(N.ships[a].tu||"").localeCompare(N.ships[b].tu||"","id")||N.ships[a].n.localeCompare(N.ships[b].n,"id",{numeric:true}))}
+let patF="all";
 function renderPat(){const ids=patIds(),q=($("qp")&&$("qp").value||"").trim().toLowerCase();
  $("nPat").textContent=ids.length;
  const all=ids.map(i=>[i,cur.get(i)]),nm=all.reduce((a,[,x])=>a+(xnum(x.nm)||0),0),ku=all.reduce((a,[,x])=>a+(xnum(x.ku)||0),0),tm=all.filter(([,x])=>x.tm).length;
- const list=all.filter(([i,x])=>!q||[N.ships[i].n,N.ships[i].tu,wkNm(i),x.rt,nakOf(i).nm].join(" ").toLowerCase().includes(q));
+ const cT=all.filter(([,x])=>x.tm).length,cK=all.filter(([,x])=>x.kj).length,cN=all.filter(([,x])=>!x.tm&&!x.kj).length;
+ const pfOk=x=>patF==="tm"?!!x.tm:patF==="kj"?!!x.kj:patF==="no"?!x.tm&&!x.kj:true;
+ const list=all.filter(([i,x])=>pfOk(x)&&(!q||[N.ships[i].n,N.ships[i].tu,wkNm(i),x.rt,nakOf(i).nm].join(" ").toLowerCase().includes(q)));
+ const pfc=(k,t,n)=>`<button type="button" class="chp" data-pf="${k}" aria-pressed="${patF===k}">${t} (${n})</button>`;
  const keep=$("qp")?$("qp").value:"";
  $("p-pat").innerHTML=`<h2>Patroli ${esc(fmtD(sel))}</h2><p class="hint">KN yang berstatus patroli atau mengisi data kegiatan (rute, jam, jarak, kapal diperiksa) pada tanggal ini, mengikuti laporan terakhir tiap KN.</p>
  <div class="wab"><button type="button" class="btn" data-wapat="1">Salin laporan patroli ke WA</button> <button type="button" class="btn sec2" data-xl="day">Ekspor Excel hari ini</button> <button type="button" class="btn sec2" data-xl="ppt">Ekspor PPT 5 halaman</button></div>
  <div class="fbar"><input type="search" id="qp" placeholder="Cari KN, UPT, wilayah kerja, perairan, atau Nakhoda" aria-label="Cari patroli" value="${esc(keep)}"></div>
- <p class="hint"><b>${ids.length}</b> KN · <b>${nf(nm)}</b> NM · <b>${nf(ku,0)}</b> kapal dipantau/diperiksa · <b>${tm}</b> laporan dengan temuan</p>`+
+ <div class="chps" style="margin-bottom:8px">${pfc("all","Semua",all.length)}${pfc("tm","Dengan temuan",cT)}${pfc("kj","Kejadian menonjol",cK)}${pfc("no","Tanpa temuan dan kejadian",cN)}</div>
+ <p class="hint"><b>${ids.length}</b> KN · <b>${nf(nm)}</b> NM · <b>${nf(ku,0)}</b> kapal dipantau/diperiksa · <b>${tm}</b> laporan dengan temuan${list.length!==all.length?` · menampilkan <b>${list.length}</b> KN`:""}</p>`+
  (list.length?list.map(([i,x])=>{const s=N.ships[i],nk=nakOf(i);
   return `<button type="button" class="it" data-ship="${i}"><div class="r1"><span class="nm">${esc(s.n.replace(/^KN\.?\s*/,"KN "))}</span>${stHtml(stOf(x.st))}</div>
   <div class="a">${esc(s.tu||"")} · ${esc(wkNm(i))}</div>
   <div class="a">${x.rt?esc(x.rt)+" · ":""}${x.j1?esc(x.j1)+"–"+esc(x.j2||"…")+" "+tzI(i)+" · ":""}${x.nm?esc(x.nm)+" NM · ":""}${x.ku?esc(x.ku)+" kapal · ":""}${nk.nm?"Nakhoda "+esc(nk.nm):""}</div>
-  ${x.tm?`<div class="a"><b style="color:var(--kj)">Temuan:</b> ${esc(x.tm)}</div>`:""}</button>`}).join(""):`<p class="empty">${ids.length?"Tidak ada yang cocok dengan pencarian ini.":"Belum ada KN yang melaporkan kegiatan patroli pada tanggal ini."}</p>`);
+  ${x.kj?`<div class="a"><b style="color:var(--kj)">Kejadian menonjol:</b> ${esc(x.jk||"dilaporkan")}${x.lk?" · "+esc(x.lk):""}</div>`:""}${x.tm?`<div class="a"><b style="color:var(--kj)">Temuan:</b> ${esc(x.tm)}</div>`:""}</button>`}).join(""):`<p class="empty">${ids.length?"Tidak ada yang cocok dengan filter atau pencarian ini.":"Belum ada KN yang melaporkan kegiatan patroli pada tanggal ini."}</p>`);
+ $("p-pat").querySelectorAll("[data-pf]").forEach(b=>b.addEventListener("click",()=>{patF=b.dataset.pf;renderPat()}));
  const el=$("qp");el.addEventListener("input",()=>{const p=el.selectionStart;renderPat();const n=$("qp");n.focus();n.setSelectionRange(p,p)})}
 
 /* penulis .xlsx tanpa pustaka: ZIP tanpa kompresi + XML lembar kerja */
