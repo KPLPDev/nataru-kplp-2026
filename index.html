@@ -1538,13 +1538,15 @@ async function exportPdf(ids,one){const msg=t=>{const e=$("srcNote");if(e)e.text
    doc.setFillColor(...pc);doc.roundedRect(W-M-4-tw,y+4,tw,7,3.5,3.5,"F");doc.setTextColor(255,255,255);doc.text(lb,W-M-4-tw/2,y+8.8,{align:"center"});
    y+=21;y=sec(y,"Identitas dan pelapor");
    const at=Date.parse(x.at)||tsOf(x.at);
-   y=kv(y,[["Kapal Negara",s.n],["UPT / wilayah kerja",`${s.tu||"–"} · ${wkNm(i)}`],["Nakhoda",`${nk.nm||"–"}${nk.hp?` (${nk.hp})`:""}`],["Dilaporkan",`${fmtDL(x.d)}${isNaN(at)?"":` · diterima ${hm(at)} WIB`}`]]);
+   y=kv(y,[["Kapal Negara",s.n],["UPT / wilayah kerja",`${s.tu||"–"} · ${wkNm(i)}`],["Nakhoda",`${nk.nm||"–"}${nk.hp?` (${nk.hp})`:""}`],["Dilaporkan",`${fmtDL(x.d)}${isNaN(at)?"":` · diterima ${hm(at)} WIB`}`],["Pelapor",x.pl],["Penugasan Nataru",(s.r?`R${s.r} ${(N.routes.find(r=>r.no===s.r)||{}).nm||""} · `:s.m==="sektor"?"Patroli sektor pangkalan · ":"")+(s.at||"")]]);
    y=sec(y,"Kegiatan patroli");
-   y=kv(y,[["Perairan / rute",x.rt],["Waktu patroli",x.j1?`${x.j1} – ${x.j2||"…"} ${tzI(i)}`:""],["Jarak tempuh",x.nm?`${x.nm} NM`:""],["Kapal dipantau/diperiksa",x.ku?`${x.ku} kapal`:""],["Posisi",`${x.pos||""}${p&&p.k==="ais"?` (AIS ${hm(p.at)} WIB)`:""}`],["Cuaca di lapangan",x.cu]]);
+   y=kv(y,[["Perairan / rute",x.rt],["Waktu patroli",x.j1?`${x.j1} – ${x.j2||"…"} ${tzI(i)}`:""],["Jarak tempuh",x.nm?`${x.nm} NM`:""],["Pemakaian BBM",x.bp?`${x.bp} liter`:""],["Kapal dipantau/diperiksa",x.ku?`${x.ku} kapal`:""],["Posisi",`${x.pos||""}${p&&p.k==="ais"?` (AIS ${hm(p.at)} WIB)`:""}`],["Cuaca di lapangan",x.cu]]);
    y=sec(y,"Temuan dan kejadian");
    y=kv(y,[["Temuan / pelanggaran",x.tm||"Nihil"],...(kjs.length?kjs.flatMap((k,j)=>[[kjs.length>1?`Kejadian menonjol ${j+1}`:"Kejadian menonjol",`${k.jk||"Kejadian"}${k.wk?` · pukul ${k.wk} ${tzI(i)}`:""}${k.lk?` · ${k.lk}`:""}`],["Kronologi / tindakan",k.kr],["Dilaporkan ke MCC Hubla",k.mcc]]):[["Kejadian menonjol","Nihil"]])]);
    y=sec(y,"Kondisi kapal");
-   y=kv(y,[["Kondisi teknis",x.kt],["Jumlah awak",x.aw?`${x.aw} orang`:""],["Kendala",x.kd||"Nihil"]].concat(x.fu&&x.fu.length&&!(PH.get(i)||[]).length?[["Dokumentasi",`${x.fu.length} foto di kartu KN dashboard (tidak dapat disematkan ke PDF)`]]:[]));
+   y=kv(y,[["Kondisi teknis",x.kt],["Jumlah awak",x.aw?`${x.aw} orang`:""],["Sisa BBM di kapal",x.bbm?`${x.bbm} liter`:""],["Kendala",x.kd||"Nihil"]].concat(x.fu&&x.fu.length&&!(PH.get(i)||[]).length?[["Dokumentasi",`${x.fu.length} foto di kartu KN dashboard (tidak dapat disematkan ke PDF)`]]:[]));
+   {const d=s.d||{},dr=[["Tahun / ukuran",[d.y?`Tahun ${d.y}`:"",d.loa?`LOA ${d.loa}`:"",d.b?`lebar ${d.b}`:"",d.t?`sarat ${d.t}`:"",d.gt?`GT ${d.gt}`:""].filter(Boolean).join(" · ")],["MMSI",d.mmsi]].filter(r=>r[1]);
+    if(dr.length){y=sec(y,"Data kapal (KPLP Maritime Directory)");y=kv(y,dr)}}
    const ph=PH.get(i)||[];if(ph.length){if(y+80>H-22){doc.addPage();hdr();y=34}y=sec(y,`Dokumentasi foto (${(x.fu||[]).length}${(x.fu||[]).length>ph.length?`, ${ph.length} ditampilkan`:""})`)+1;
     const bw=(W-2*M-4)/2,bh=62;ph.forEach((g,k)=>{const col=k%2,bx=M+col*(bw+4);if(col===0&&k>0)y+=bh+9;if(col===0&&y+bh+6>H-22){doc.addPage();hdr();y=34}
      doc.setDrawColor(...LN);doc.setLineWidth(.2);doc.setFillColor(...BG);doc.rect(bx,y,bw,bh,"FD");const r=Math.min((bw-2)/g.w,(bh-2)/g.h),iw=g.w*r,ih=g.h*r;doc.addImage(g.d,"JPEG",bx+(bw-iw)/2,y+(bh-ih)/2,iw,ih);
