@@ -614,7 +614,12 @@ h1{margin:0;font:700 clamp(22px,2.6vw,32px)/1.05 var(--display);letter-spacing:-
 .src button{font:600 12.5px var(--body);color:#fff;background:#c8102e;border:0;border-radius:6px;padding:4px 9px}
 .figs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;background:var(--panel);border-bottom:1px solid var(--line)}
 .fig{padding:10px 14px;border:0;border-right:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;position:relative}
-.fig:hover{background:var(--chip)}.fig[aria-pressed=true]{background:var(--chip);box-shadow:inset 0 -3px 0 var(--area)}
+.fig{--k:var(--blue)}.fig[data-f=pat]{--k:var(--pat)}.fig[data-f=sia]{--k:var(--sia)}.fig[data-f=rus]{--k:var(--rus)}.fig[data-f=bel]{--k:var(--bel)}.fig[data-f=kj]{--k:var(--kj)}.fig[data-f=ais]{--k:var(--ais)}
+.fig::after{content:"\203A" / "";position:absolute;right:12px;top:8px;font:600 20px/1 var(--display);color:var(--muted)}
+.fig:hover{background:var(--chip)}.fig[aria-pressed=true]{background:color-mix(in srgb,var(--k) 12%,var(--panel));box-shadow:inset 0 -4px 0 var(--k)}.fig[aria-pressed=true]::after{content:"\D7" / "";color:var(--fg)}
+.scb{display:flex;gap:8px;align-items:center;padding:7px 16px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 12%,var(--panel));border-bottom:1px solid var(--line)}.scb[hidden]{display:none}.scn{flex:1;min-width:0;font-size:13px;line-height:1.3}.scn b{font:600 15px var(--display);margin-right:4px}.scb .chp{flex:none;background:var(--panel)}.scm{display:none}
+.it:has(+.kdt){border-bottom:0}.kdt{font-size:13px;padding:2px 2px 8px;border-bottom:1px solid var(--line)}
+@media (min-width:861px){.mapw:not(.fs) .fban{display:none}}
 .fig:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .fig:last-child{border-right:0}
 .fig b{display:block;font:700 26px/1 var(--display);font-variant-numeric:tabular-nums}
@@ -626,7 +631,7 @@ h1{margin:0;font:700 clamp(22px,2.6vw,32px)/1.05 var(--display);letter-spacing:-
 .day{position:relative;height:100%;border:0;padding:0;background:transparent;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;border-radius:3px;font:inherit;color:var(--muted)}
 .day.pk{background:var(--peak)}
 .day .bar{background:var(--sia);border-radius:2px 2px 0 0;min-height:2px;opacity:.85}
-.day .dl{font:600 11px/1 var(--display);text-align:center;padding:2px 0 1px;font-variant-numeric:tabular-nums}
+.day .dl{font:600 12px/1 var(--display);text-align:center;padding:2px 0 1px;font-variant-numeric:tabular-nums}
 .day.sel{outline:2px solid var(--blue);outline-offset:-1px}
 .day.today .dl{color:var(--fg);text-decoration:underline}
 .day:hover{background:var(--chip)}
@@ -667,7 +672,7 @@ div.it{cursor:default}div.it:hover{background:none}
 .it .nm{font-weight:600}
 .it .ct{font:600 13px var(--display);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.pl{font:600 11.5px/1 var(--display);padding:3px 6px;border-radius:99px;color:#fff;background:var(--c);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pl{font:600 12px/1 var(--display);padding:3px 6px;border-radius:99px;color:#fff;background:var(--c);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pl.bel{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--c)}
 .pl.nat{box-shadow:0 0 0 2px #c8102e}
 .kj{border-left:3px solid var(--kj);padding:8px 10px;margin-bottom:10px;background:var(--chip);border-radius:0 8px 8px 0;font-size:13px}
@@ -703,6 +708,7 @@ button.pl{border:0;cursor:pointer}
 .pdfr{margin:-2px 0 6px;padding:0 0 6px;border-bottom:1px solid var(--line)}.pdfr .chp{font-size:12.5px}
 .ahd{position:sticky;top:0;z-index:5;flex:none;background:var(--panel);border-bottom:1px solid var(--line)}.ahd .tabs{position:static}
 .xbar{padding:8px 16px}.xbar .btn{width:100%;min-height:40px;font-size:14px;background:var(--navy);border-color:var(--navy);color:#fff}.xbar .btn:hover{filter:brightness(1.15)}
+:root[data-theme="dark"] .pl:not(.bel),:root[data-theme="dark"] .kn .p:not(.bel),:root[data-theme="dark"] .tabs .n.hot{color:#0c151e}
 :root[data-theme="dark"] .xbar .btn{background:#2a57a5;border-color:#2a57a5}
 .lnk{font:600 13px var(--body);padding:4px 0;border:0;background:none;color:var(--blue);text-decoration:underline;text-underline-offset:3px;min-height:32px}
 .xp>div{max-width:720px}.xp h2{padding-top:4px}
@@ -739,9 +745,9 @@ aside{min-width:0}
 .wa-b a{text-decoration:none;display:inline-flex;align-items:center}
 .mapw #map{flex:1}
 .kn{display:flex;flex-direction:column;align-items:center;position:relative}
-.kn .ais{position:absolute;top:-8px;right:-6px;z-index:2;font:700 9px/1 var(--display);padding:2px 4px;border-radius:99px;background:var(--ais);color:#fff;box-shadow:0 0 0 1.5px #fff}
+.kn .ais{position:absolute;top:-8px;right:-6px;z-index:2;font:700 9px/1 var(--display);padding:2px 4px;border-radius:99px;background:var(--ais);color:#04252b;box-shadow:0 0 0 1.5px #fff}
 .kn .ais.old{background:#fff;color:var(--ais);box-shadow:inset 0 0 0 1.5px var(--ais),0 0 0 1.5px #fff}
-.aisb{display:inline-block;font:700 9.5px/1 var(--display);padding:2px 5px;border-radius:99px;background:var(--ais);color:#fff;margin-left:4px;vertical-align:1px}
+.aisb{display:inline-block;font:700 11px/1 var(--display);padding:2px 5px;border-radius:99px;background:var(--ais);color:#04252b;margin-left:4px;vertical-align:1px}
 .pl.ai::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ais);margin-right:4px;box-shadow:0 0 0 1px #fff}
 .kn.ai img{filter:drop-shadow(0 0 2px var(--ais)) drop-shadow(0 0 4px var(--ais)) drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .kn .p.ai{box-shadow:0 0 0 3px var(--ais),0 1px 3px rgba(0,0,0,.4)}
@@ -787,19 +793,18 @@ aside{min-width:0}
  .wab{grid-template-columns:repeat(2,minmax(0,1fr))}.wab .btn{padding:8px 8px;font-size:13.5px}
  .fbar input[type=search],.kf input,.kf select{min-height:44px}
  .remr .btn.rem{min-height:44px}
- .ahd{position:static}.xbar .btn{min-height:48px;font-size:15px}.lnk{min-height:44px}
+ .scb{flex-wrap:wrap}.scn{flex:1 1 100%}.scb .chp{flex:1 1 0}.scm{display:block}.mapbar button,.jump button{min-height:44px}.itb{min-height:44px}.ahd{position:static}.xbar .btn{min-height:48px;font-size:15px}.lnk{min-height:44px}
  .xrow{grid-template-columns:minmax(0,1fr)}.help.xp{padding:0;align-items:flex-end}.help.xp>div{max-height:94vh;border-radius:14px 14px 0 0;padding:14px 16px max(16px,env(safe-area-inset-bottom,0px))}.xp .chp{min-height:40px;padding:6px 12px}.xact .btn{flex:1 1 0}#waMsg{flex:1 1 100%}
  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:static;overflow:visible;border-bottom:0}
- .tabs button{flex:none;min-height:48px;padding:8px 4px;border-bottom:1px solid var(--line);border-top:0;font-size:15px}.tabs button[aria-selected=true]{border-bottom:3px solid var(--area);background:var(--chip)}.tabs #tabF:not([hidden]){grid-column:1/-1}
+ .tabs button{flex:none;min-height:48px;padding:8px 4px;border-bottom:1px solid var(--line);border-top:0;font-size:15px}.tabs button[aria-selected=true]{border-bottom:3px solid var(--area);background:var(--chip)}
  .totabs{display:block;position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:1500;min-height:48px;padding:0 18px;border-radius:99px;border:0;background:var(--navy);color:#fff;font:600 14px var(--body);box-shadow:0 4px 14px rgba(0,0,0,.35)}.totabs[hidden]{display:none}
  .pills{gap:8px;margin-top:8px}.pl{padding:0 11px;min-height:36px;font-size:12.5px}
  .chp{padding:8px 14px}
  .strip{grid-template-columns:minmax(0,1fr)}
- .day .dl{font-size:10px}
  .lyrs{top:auto;bottom:10px;right:10px;max-width:210px}
- .leaflet-bottom.leaflet-left{bottom:52px}
+ .leaflet-bottom.leaflet-left{bottom:110px}
  .mapbar{left:10px;top:auto;bottom:10px;max-width:calc(100% - 240px)}.mapbar .jump{display:none}
- .fban{bottom:auto;top:10px}
+ .fban{bottom:auto;top:10px;left:56px;right:10px;transform:none;max-width:none;justify-content:space-between}.fban button{white-space:nowrap;min-height:36px}
 }
 @media (max-width:520px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{border-right:1px solid var(--line)!important;border-top:1px solid var(--line)}.day:nth-child(even) .dl{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -833,25 +838,25 @@ aside{min-width:0}
  </div>
  <div class="src"><span id="srcTxt"><span class="dot"></span>Memuat data laporan…</span><span id="srcNote"></span></div>
 </header>
-<section class="figs" aria-label="Ringkasan laporan harian (klik untuk menyaring peta)">
- <button type="button" class="fig" data-f="lap" aria-pressed="false" title="Tampilkan hanya KN yang sudah melapor"><b id="fLap">–</b><span>KN melapor dari <span id="fTot">–</span> KN aktif</span></button>
- <button type="button" class="fig" data-f="pat" aria-pressed="false" title="Tampilkan hanya KN yang patroli"><b id="fPat">–</b><span><i style="--c:var(--pat)"></i>Patroli</span></button>
- <button type="button" class="fig" data-f="sia" aria-pressed="false" title="Tampilkan hanya KN siaga"><b id="fSia">–</b><span><i style="--c:var(--sia)"></i>Siaga di dermaga</span></button>
- <button type="button" class="fig" data-f="rus" aria-pressed="false" title="Tampilkan hanya KN perbaikan"><b id="fRus">–</b><span><i style="--c:var(--rus)"></i>Perbaikan / tidak siap</span></button>
- <button type="button" class="fig" data-f="bel" aria-pressed="false" title="Tampilkan hanya KN yang belum lapor"><b id="fBel">–</b><span><i style="--c:var(--bel)"></i>Belum lapor</span></button>
- <button type="button" class="fig" data-f="kj" aria-pressed="false" title="Tampilkan hanya kejadian menonjol"><b id="fKj">–</b><span><i style="--c:var(--kj)"></i>Kejadian menonjol</span></button>
- <button type="button" class="fig" data-f="ais" aria-pressed="false" title="Tampilkan hanya KN yang terdeteksi AIS"><b id="fAis">–</b><span><i style="--c:var(--ais)"></i>Terdeteksi AIS</span></button>
- <button type="button" class="fig" data-f="upt" aria-pressed="false" title="Tampilkan hanya UPT yang semua KN-nya melapor"><b id="fUpt">–</b><span>UPT lengkap melapor</span></button>
-</section>
 <section class="strip" aria-label="Kalender Posko">
  <div class="lb">Masa Posko<br><span style="font-weight:500;font-size:12px">arsir merah = puncak arus</span></div>
  <div class="days" id="days"></div>
+</section>
+<section class="figs" aria-label="Angka kunci laporan harian. Klik satu angka untuk melihat detailnya di panel dan di peta.">
+ <button type="button" class="fig" data-f="lap" aria-pressed="false" aria-controls="panel" title="Lihat KN yang sudah melapor"><b id="fLap">–</b><span>KN melapor dari <span id="fTot">–</span> KN aktif</span></button>
+ <button type="button" class="fig" data-f="pat" aria-pressed="false" aria-controls="panel" title="Lihat KN yang patroli"><b id="fPat">–</b><span><i style="--c:var(--pat)"></i>Patroli</span></button>
+ <button type="button" class="fig" data-f="sia" aria-pressed="false" aria-controls="panel" title="Lihat KN siaga"><b id="fSia">–</b><span><i style="--c:var(--sia)"></i>Siaga di dermaga</span></button>
+ <button type="button" class="fig" data-f="rus" aria-pressed="false" aria-controls="panel" title="Lihat KN perbaikan"><b id="fRus">–</b><span><i style="--c:var(--rus)"></i>Perbaikan / tidak siap</span></button>
+ <button type="button" class="fig" data-f="bel" aria-pressed="false" aria-controls="panel" title="Lihat KN yang belum lapor"><b id="fBel">–</b><span><i style="--c:var(--bel)"></i>Belum lapor</span></button>
+ <button type="button" class="fig" data-f="kj" aria-pressed="false" aria-controls="panel" title="Lihat kejadian menonjol"><b id="fKj">–</b><span><i style="--c:var(--kj)"></i>Kejadian menonjol</span></button>
+ <button type="button" class="fig" data-f="ais" aria-pressed="false" aria-controls="panel" title="Lihat KN yang terdeteksi AIS"><b id="fAis">–</b><span><i style="--c:var(--ais)"></i>Terdeteksi AIS</span></button>
+ <button type="button" class="fig" data-f="upt" aria-pressed="false" aria-controls="panel" title="Lihat UPT yang semua KN-nya melapor"><b id="fUpt">–</b><span>UPT lengkap melapor</span></button>
 </section>
 <main>
  <div class="mapw">
   <div id="map" aria-label="Peta pengawasan Nataru"></div>
   <div class="mapbar"><button type="button" id="mapFs" aria-pressed="false">Layar penuh</button><button type="button" id="mapReset">Seluruh Indonesia</button><span class="jump" id="mapJump"></span></div>
-  <div class="fban" id="fban" hidden><span id="fbanT"></span><button type="button" id="fbanX">Hapus fokus</button></div>
+  <div class="fban" id="fban" hidden><span id="fbanT"></span><button type="button" id="fbanX">Tampilkan semua</button></div>
   <details class="lyrs" id="lyrs" open><summary>Lapisan peta</summary>
    <label><input type="checkbox" data-l="area" checked> Area pengawasan R1–R6</label>
    <label><input type="checkbox" data-l="wx" checked> Cuaca BMKG (gelombang)</label>
@@ -864,16 +869,16 @@ aside{min-width:0}
    <div class="lg"><span class="wv">Gelombang <i style="--c:#b7e3c4"></i><i style="--c:#78c8b4"></i><i style="--c:#f4d35e"></i><i style="--c:#ee8a3a"></i><i style="--c:#d1403a"></i> tinggi</span><span>Titik UPT: hijau semua KN lapor, kuning sebagian, kosong belum ada</span><span class="st" style="--c:var(--pat)">Patroli</span><span class="st" style="--c:var(--sia)">Siaga</span><span class="st" style="--c:var(--rus)">Perbaikan</span><span class="st bel" style="--c:var(--bel)">Belum lapor</span></div>
   </details>
  </div>
- <aside>
+ <aside id="panel" aria-label="Detail laporan">
   <div class="ahd">
+  <div class="scb" id="scb" role="status" hidden></div>
   <div class="tabs" role="tablist">
-   <button role="tab" aria-selected="true" data-t="area">Area</button>
-   <button role="tab" aria-selected="false" data-t="upt">UPT</button>
-   <button role="tab" aria-selected="false" data-t="pat">Patroli<span class="n" id="nPat">0</span></button>
-   <button role="tab" aria-selected="false" data-t="kj">Kejadian<span class="n" id="nKj">0</span></button>
-   <button role="tab" aria-selected="false" data-t="lap">Laporan<span class="n" id="nLap">0</span></button>
-   <button role="tab" aria-selected="false" data-t="kn">Kelola KN</button>
-   <button role="tab" aria-selected="false" data-t="f" id="tabF" hidden>Fokus</button>
+   <button role="tab" aria-selected="true" aria-controls="p-area" data-t="area">Area</button>
+   <button role="tab" aria-selected="false" aria-controls="p-upt" data-t="upt">UPT</button>
+   <button role="tab" aria-selected="false" aria-controls="p-pat" data-t="pat">Patroli<span class="n" id="nPat">0</span></button>
+   <button role="tab" aria-selected="false" aria-controls="p-kj" data-t="kj">Kejadian<span class="n" id="nKj">0</span></button>
+   <button role="tab" aria-selected="false" aria-controls="p-lap" data-t="lap">Laporan<span class="n" id="nLap">0</span></button>
+   <button role="tab" aria-selected="false" aria-controls="p-kn" data-t="kn">Kelola KN</button>
   </div>
   <div class="xbar"><button type="button" class="btn" id="xBtn" data-x="" aria-haspopup="dialog">Ekspor data</button></div>
   </div>
@@ -896,7 +901,6 @@ aside{min-width:0}
   <div class="pane" id="p-kj" hidden></div>
   <div class="pane" id="p-lap" hidden></div>
   <div class="pane" id="p-kn" hidden></div>
-  <div class="pane" id="p-f" hidden></div>
  </aside>
 </main>
 <div class="foot" id="foot"></div>
@@ -904,7 +908,7 @@ aside{min-width:0}
 <label for="pw" style="position:absolute;left:-9999px">Kata sandi</label><input type="password" id="pw" placeholder="Kata sandi" autocomplete="current-password" required><div class="err" id="gateE" role="alert"></div><button type="submit">Buka dashboard</button></form></div>
 <div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpT" hidden><div><button type="button" class="x" id="helpX">Tutup</button><h2 id="helpT">Bantuan: mencari dan menyaring</h2>
 <h3>Memilih tanggal</h3><ul><li>Tombol ‹ › atau kolom tanggal di kanan atas mengganti hari laporan. <b>Hari ini</b> kembali ke tanggal sekarang.</li><li>Klik batang di kalender Posko (18 Des sampai 6 Jan) untuk melompat ke tanggal itu. Arsir merah = puncak arus.</li></ul>
-<h3>Kotak angka = saringan cepat</h3><ul><li>Klik kotak <b>Patroli</b>, <b>Siaga</b>, <b>Perbaikan</b>, <b>Belum lapor</b>, <b>Kejadian</b>, <b>KN melapor</b>, atau <b>UPT lengkap</b>: peta hanya menampilkan item itu, dan tab <b>Fokus</b> memuat daftarnya.</li><li>Klik kotak yang sama lagi, atau <b>Hapus fokus</b> di bawah peta, untuk kembali.</li></ul>
+<h3>Angka kunci dan panel detail</h3><ul><li>Klik satu angka di atas, misalnya <b>Belum lapor</b>: panel membuka tab yang memuat detailnya, dan peta hanya menampilkan KN itu.</li><li>Selama angka itu terpilih, semua tab ikut tersaring. Misalnya klik <b>Perbaikan</b> lalu buka tab <b>UPT</b> untuk melihat di UPT mana saja KN itu berada.</li><li>Klik angka yang sama lagi atau <b>Tampilkan semua</b> di atas panel untuk kembali.</li></ul>
 <h3>Mencari</h3><ul><li>Tab <b>UPT</b>: ketik nama UPT, provinsi, nama KN, nomor lambung, atau nama Nakhoda (misalnya <kbd>P.111</kbd> atau <kbd>Tanjung Priok</kbd>).</li><li>Klik nama UPT untuk terbang ke lokasinya; klik nomor lambung untuk membuka kartu KN.</li><li>Saringan: Pangkalan PLP, Ada yang belum lapor, Lengkap melapor, Penugasan Nataru, Tanpa KN.</li></ul>
 <h3>Peta</h3><ul><li>Geser dengan seret, perbesar dengan roda tetikus, cubit, atau klik ganda. <b>Layar penuh</b> memperbesar peta; <b>Seluruh Indonesia</b> mengembalikan tampilan; tombol <b>R1–R6</b> melompat ke rute.</li><li>Bawaan hanya KN rute prioritas R1–R6. Nyalakan <b>KN patroli sektor</b> atau <b>KN lainnya</b> di kotak Lapisan peta untuk kapal lain.</li><li>Posisi ikon KN: AIS sekitar pukul 12.00 WIB bila ada, lalu koordinat atau nama tempat di laporan Tally, lalu rencana penempatan. Sumbernya tertulis di kartu KN.</li><li>Lapisan <b>Cuaca BMKG</b> mewarnai seluruh wilayah perairan Indonesia menurut gelombang tertinggi prakiraan BMKG pada tanggal terpilih (hijau tenang sampai merah tinggi; arahkan kursor untuk rincian). Untuk hari ini, perairan rute memakai prakiraan 12 jam ke depan. Label rute menampilkan gelombang tertinggi.</li></ul>
 <h3>Zona waktu</h3><ul><li>Waktu kirim laporan, waktu data disegarkan, dan prakiraan cuaca ditampilkan dalam <b>WIB</b>.</li><li>Jam patroli dan waktu kejadian adalah jam setempat yang diisi Nakhoda, ditandai WIB, WITA, atau WIT menurut provinsi UPT.</li><li>Posisi AIS diambil sekitar pukul 12.00 WIB (13.00 WITA, 14.00 WIT), satu waktu yang sama untuk semua KN.</li></ul>
@@ -1132,53 +1136,66 @@ function focusList(f){const act=actIdx();
 function setFocus(f){if(FOC===f)f=null;
  if(f&&!FOC){focPrev={};for(const l of["kn","sek","all","upt"]){focPrev[l]=lyrOn(l);L1[l].remove()}L1.f.addTo(map)}
  if(!f&&FOC){L1.f.remove();for(const l of["kn","sek","all","upt"])if(focPrev[l]){L1[l].addTo(map)};for(const l in focPrev){const c=document.querySelector(`[data-l="${l}"]`);if(c)c.checked=focPrev[l]}}
- FOC=f;document.querySelectorAll(".fig").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===f));
- $("tabF").hidden=!f;if(f){paintFocus();setTab("f");const ll=focLL();if(ll.length)map.flyToBounds(L.latLngBounds(ll).pad(.15),{duration:.6,maxZoom:9});if(innerWidth<860)$("map").scrollIntoView({behavior:"smooth"})}
- else{$("fban").hidden=true;if(tab==="f")setTab("area")}}
+ FOC=f;scUpd();document.querySelectorAll(".fig").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===f));renderPanels();
+ if(f){paintFocus();setTab(FTAB[f]);const p=$("panel");p.scrollTop=0;const ll=focLL();if(ll.length){const ly=$("lyrs"),w=ly.open&&innerWidth>860?ly.offsetWidth+20:0;map.flyToBounds(L.latLngBounds(ll).pad(.1),{duration:.6,maxZoom:9,paddingTopLeft:[20,50],paddingBottomRight:[w+20,20]})};if(innerWidth<=860)p.scrollIntoView({block:"start",behavior:"smooth"})}
+ else{$("fban").hidden=true;paintScb()}}
+/* angka terpilih = cakupan: peta dan semua tab hanya memuat KN di dalamnya */
+const FTAB={lap:"lap",pat:"pat",sia:"lap",rus:"lap",bel:"lap",kj:"kj",ais:"lap",upt:"upt"},FCOL={lap:"--blue",pat:"--pat",sia:"--sia",rus:"--rus",bel:"--bel",kj:"--kj",ais:"--ais",upt:"--blue"},
+ FKN={lap:"KN melapor",pat:"KN patroli",sia:"KN siaga",rus:"KN perbaikan",bel:"KN belum lapor",kj:"KN berkejadian",ais:"KN terdeteksi AIS",upt:"KN di UPT lengkap"};
+let SC=null;
+function scUpd(){SC=FOC?new Set(FOC==="upt"?focusList("upt").flatMap(ui=>N.upts[ui].s.filter(i=>!N.ships[i].nonaktif)):focusList(FOC)):null}
+const inSc=i=>!SC||SC.has(i);
+function paintScb(){const e=$("scb");e.hidden=!FOC;if(!FOC)return;const n=focusList(FOC).length;e.style.setProperty("--c",`var(${FCOL[FOC]})`);
+ e.innerHTML=`<span class="scn"><b>${esc(FNAME[FOC])}</b> ${tab==="kn"?"tidak berlaku di Kelola KN":FOC==="kj"?`${kjRows(sel).length} kejadian · ${fmtD(sel)}`:`${n} ${FOC==="upt"?"UPT":"KN"} · ${fmtD(sel)}`}</span><button type="button" class="chp scm" data-tomap="1">Lihat peta</button><button type="button" class="chp" data-unfocus="1">Tampilkan semua</button>`}
 function focLL(){return FOC==="upt"?focusList("upt").map(ui=>[N.upts[ui].la,N.upts[ui].lo]):focusList(FOC).map(i=>posOf(i).ll)}
 function paintFocus(){const f=FOC,ls=focusList(f);L1.f.clearLayers();focMk={};
  if(f==="upt")ls.forEach(ui=>{const u=N.upts[ui];L.circleMarker([u.la,u.lo],{radius:8,color:"#fff",weight:2,fillColor:getComputedStyle(document.documentElement).getPropertyValue("--sia").trim(),fillOpacity:.95}).bindPopup(()=>uptPop(ui),PO).addTo(L1.f)});
  else ls.forEach(i=>{const s=N.ships[i],st=stOf(cur.get(i)&&cur.get(i).st);const m=L.marker(posOf(i).ll,{icon:icon(s,st,true),riseOnHover:true}).bindPopup(()=>shipPop(i),PO).addTo(L1.f);focMk[i]=m});
- $("fban").hidden=false;$("fbanT").textContent=`Fokus: ${FNAME[f]} · ${ls.length} ${f==="upt"?"UPT":"KN"} · ${fmtD(sel)}`;
- let h=`<h2>${esc(FNAME[f])} · ${ls.length} ${f==="upt"?"UPT":"KN"}</h2><p class="hint">Peta hanya menampilkan item ini. Klik kotak angka yang sama atau <button type="button" class="chp" data-unfocus="1" style="padding:1px 8px">Hapus fokus</button> untuk kembali.</p>`;
- if(!ls.length)h+=`<p class="empty">Tidak ada item untuk ${esc(fmtD(sel))}.</p>`;
- else if(f==="upt")h+=ls.map(ui=>`<button type="button" class="it" data-upt="${ui}"><div class="r1"><span class="nm">${esc(N.upts[ui].n)}</span><span class="ct">${N.upts[ui].s.length} KN</span></div></button>`).join("");
- else{const g={};ls.forEach(i=>{const k=N.ships[i].r?"R"+N.ships[i].r+" "+N.routes.find(x=>x.no===N.ships[i].r).nm:N.ships[i].m==="sektor"?"Patroli sektor":"KN lainnya (UPT)";(g[k]=g[k]||[]).push(i)});
-  if(f==="bel")h+=`<p class="hint">Tombol <b>Ingatkan</b> membuka WhatsApp dengan pesan pengingat siap kirim ke Nakhoda (nomor dari laporan terakhir atau data penempatan).</p>`;
-  const line=f==="bel"?(i=>{const ru=remUrl(i);return`<div class="remr">${kLine(i)}${ru?`<a class="btn rem" href="${esc(ru)}" target="_blank" rel="noopener">Ingatkan</a>`:`<span class="a rem">tanpa nomor</span>`}</div>`}):kLine;
-  for(const k of Object.keys(g).sort((a,b)=>(a[0]==="R"?0:1)-(b[0]==="R"?0:1)||a.localeCompare(b,"id")))h+=`<div class="grp">${esc(k)} (${g[k].length})</div>`+g[k].map(line).join("")}
- $("p-f").innerHTML=h}
+ $("fban").hidden=false;$("fbanT").textContent=`${FNAME[f]} · ${ls.length} ${f==="upt"?"UPT":"KN"} · ${fmtD(sel)}`;}
 
 /* ---------- panel ---------- */
 const stHtml=st=>`<span class="st ${st==="bel"?"bel":""}" style="--c:${STC[st][1]}">${STC[st][0]}</span>`;
 function kLine(i){const s=N.ships[i],r=cur.get(i),st=stOf(r&&r.st);
  return `<button type="button" class="it kl" data-ship="${i}" style="padding:4px 2px"><div><b>${esc(s.n)}</b>${aisHas(i)?`<span class="aisb">AIS</span>`:""} <span class="a">Kelas ${esc(s.k)}</span><div class="a">${esc(r&&r.pos?r.pos:s.at)}${r&&r.rt?" · "+esc(r.rt):""}${r&&r.fu?" · 📷 "+r.fu.length:""}</div></div>${stHtml(st)}</button>`}
 const routeShips=no=>{const ids=N.ships.map((s,i)=>i).filter(i=>N.ships[i].r===no);return{main:ids.filter(i=>N.ships[i].m!=="dukung"),dk:ids.filter(i=>N.ships[i].m==="dukung")}};
-function renderArea(){let h=`<h2>Area pengawasan dan penempatan KN</h2><p class="hint">Sesuai Rencana Operasi Waspam Nataru 2026/2027. Status dari laporan harian ${esc(fmtD(sel))}; cuaca dari BMKG Maritim.</p>`;
+function renderArea(){let h=`<h2>${SC?esc(FKN[FOC])+" per area":"Area pengawasan dan penempatan KN"}</h2><p class="hint">${SC?"Angka di tiap area adalah "+esc(FKN[FOC])+" dibanding seluruh KN di area itu.":`Sesuai Rencana Operasi Waspam Nataru 2026/2027. Status dari laporan harian ${esc(fmtD(sel))}; cuaca dari BMKG Maritim.`}</p>`;
  const KJI=kjIdsOf(sel);
- for(const r of N.routes){const {main,dk}=routeShips(r.no),lap=[...main,...dk].filter(i=>cur.has(i)).length,w=WXR[r.no];
+ for(const r of N.routes){const rs=routeShips(r.no),all=[...rs.main,...rs.dk],main=rs.main.filter(inSc),dk=rs.dk.filter(inSc),lap=all.filter(i=>cur.has(i)).length,w=WXR[r.no];
   const kj=[...main,...dk].filter(i=>KJI.has(i)).length;
-  h+=`<div class="card" id="r${r.no}"><button type="button" class="hd" data-route="${r.no}"><span class="rb">R${r.no}</span><span><span class="t">${esc(r.nm)}</span><br><span class="m">PPLP ${esc(r.pplp)} · ${lap} dari ${main.length+dk.length} KN melapor${kj?` · <b style="color:var(--kj)">${kj} kejadian</b>`:""}</span></span></button><div class="bd">
-  ${r.ket.map(k=>`<div class="a">${esc(k)}</div>`).join("")}<div class="a">Posisi siaga: ${esc(r.siaga)}. ${esc(r.cat)}</div>
-  <div class="wx"><div class="grp" style="margin-top:0">Cuaca BMKG · ${w?esc(w.lbl):"memuat…"}</div>${w?(w.ok?w.areas.map(x=>wxLine(x)).join("")+w.ports.map(x=>wxLine(x,1)).join(""):`<div class="a">Prakiraan BMKG hanya tersedia untuk hari ini sampai 3 hari ke depan.</div>`):""}</div>
-  <div class="grp">KN Pangkalan PLP</div>${main.map(kLine).join("")}${dk.length?`<div class="grp">KN KSOP/UPP di pelabuhan rute</div>${dk.map(kLine).join("")}`:""}</div></div>`}
- const sek=N.ships.map((s,i)=>i).filter(i=>N.ships[i].m==="sektor"&&!N.ships[i].r);
- h+=`<div class="card"><div class="hd" style="cursor:default"><span class="rb" style="background:var(--navy)">S</span><span><span class="t">Patroli sektor pangkalan</span><br><span class="m">KN PPLP di luar rute R1–R6 · lapisan "KN patroli sektor"</span></span></div><div class="bd">${sek.map(kLine).join("")}</div></div>`;
+  h+=`<div class="card" id="r${r.no}"><button type="button" class="hd" data-route="${r.no}"><span class="rb">R${r.no}</span><span><span class="t">${esc(r.nm)}</span><br><span class="m">PPLP ${esc(r.pplp)} · ${SC?`${main.length+dk.length} dari ${all.length} KN`:`${lap} dari ${all.length} KN melapor`}${kj?` · <b style="color:var(--kj)">${kj} kejadian</b>`:""}</span></span></button>${SC&&!main.length&&!dk.length?"":`<div class="bd">
+  ${SC?"":`${r.ket.map(k=>`<div class="a">${esc(k)}</div>`).join("")}<div class="a">Posisi siaga: ${esc(r.siaga)}. ${esc(r.cat)}</div>
+  <div class="wx"><div class="grp" style="margin-top:0">Cuaca BMKG · ${w?esc(w.lbl):"memuat…"}</div>${w?(w.ok?w.areas.map(x=>wxLine(x)).join("")+w.ports.map(x=>wxLine(x,1)).join(""):`<div class="a">Prakiraan BMKG hanya tersedia untuk hari ini sampai 3 hari ke depan.</div>`):""}</div>`}
+  ${main.length?`<div class="grp">KN Pangkalan PLP</div>${main.map(kLine).join("")}`:""}${dk.length?`<div class="grp">KN KSOP/UPP di pelabuhan rute</div>${dk.map(kLine).join("")}`:""}</div>`}</div>`}
+ const sek=N.ships.map((s,i)=>i).filter(i=>N.ships[i].m==="sektor"&&!N.ships[i].r&&inSc(i));
+ if(sek.length)h+=`<div class="card"><div class="hd" style="cursor:default"><span class="rb" style="background:var(--navy)">S</span><span><span class="t">Patroli sektor pangkalan</span><br><span class="m">KN PPLP di luar rute R1–R6 · lapisan "KN patroli sektor"</span></span></div><div class="bd">${sek.map(kLine).join("")}</div></div>`;
+ if(SC){const o=[...SC].filter(i=>!N.ships[i].r&&N.ships[i].m!=="sektor").length;if(o)h+=`<p class="hint"><b>${o}</b> ${esc(FKN[FOC])} lain berada di luar rute dan sektor. Lihat di tab <button type="button" class="lnk" data-t="upt">UPT</button>.</p>`}
  $("p-area").innerHTML=h}
-function uptMatch(u){const q=$("q").value.trim().toLowerCase();if(pf!=="all"&&u.p!==pf)return false;
+function uptMatch(u){if(SC&&!u.s.some(inSc))return false;const q=$("q").value.trim().toLowerCase();if(pf!=="all"&&u.p!==pf)return false;
  if(sf==="nokn")return!u.s.length;if(!u.s.length)return false;
  if(sf==="bel"&&!u.s.some(i=>!cur.has(i)&&!N.ships[i].nonaktif))return false;if(sf==="ok"&&!u.s.every(i=>N.ships[i].nonaktif||cur.has(i)))return false;if(sf==="nat"&&!u.s.some(i=>N.ships[i].r||N.ships[i].m==="sektor"))return false;
  if(!q)return true;return u.n.toLowerCase().includes(q)||(u.pv||"").toLowerCase().includes(q)||u.s.some(i=>N.ships[i].pl.toLowerCase().includes(q)||N.ships[i].n.toLowerCase().includes(q)||String(nakOf(i).nm).toLowerCase().includes(q))}
 function renderUpt(){const list=N.upts.map((u,ui)=>ui).filter(ui=>uptMatch(N.upts[ui]));
- list.sort((a,b)=>N.upts[b].s.length-N.upts[a].s.length||N.upts[a].n.localeCompare(N.upts[b].n,"id"));
- $("uptList").innerHTML=list.length?list.map(ui=>{const u=N.upts[ui],lap=u.s.filter(i=>cur.has(i)).length;
-  return `<div class="it"><button type="button" class="itb" data-upt="${ui}"><div class="r1"><span class="nm">${esc(u.n)}</span><span class="ct">${u.s.length?`${lap}/${u.s.length} lapor`:"tanpa KN"}</span></div>
+ const nS=u=>SC?u.s.filter(inSc).length:u.s.length;list.sort((a,b)=>nS(N.upts[b])-nS(N.upts[a])||N.upts[a].n.localeCompare(N.upts[b].n,"id"));
+ $("uptList").innerHTML=(SC?`<p class="hint"><b>${list.length}</b> UPT memuat ${esc(FKN[FOC])}. Hanya KN itu yang ditampilkan.</p>`:"")+(list.length?list.map(ui=>{const u=N.upts[ui],lap=u.s.filter(i=>cur.has(i)).length;
+  return `<div class="it"><button type="button" class="itb" data-upt="${ui}"><div class="r1"><span class="nm">${esc(u.n)}</span><span class="ct">${SC?`${nS(u)} dari ${u.s.length} KN`:u.s.length?`${lap}/${u.s.length} lapor`:"tanpa KN"}</span></div>
   <div class="a">${u.pplp?"Pangkalan PLP":esc(N.pplp[u.p]?N.pplp[u.p].nm:"")}${u.pv?" · "+esc(u.pv):""}</div></button>
-  <div class="pills">${u.s.map(i=>{const s=N.ships[i],st=stOf(cur.get(i)&&cur.get(i).st);return `<button type="button" data-ship="${i}" class="pl ${st==="bel"?"bel":""} ${s.r||s.m==="sektor"?"nat":""} ${aisHas(i)?"ai":""}" style="--c:${STC[st][1]}" title="${esc(s.n)} · ${esc(s.at)}${aisHas(i)?" · terdeteksi AIS":""}">${esc(s.pl)}</button>`}).join("")}</div></div>`}).join(""):`<p class="empty">Tidak ada UPT yang cocok dengan pencarian ini.</p>`}
-function renderKj(){const all=[...rows.values()].filter(r=>r.kj).sort((a,b)=>(b.d===sel)-(a.d===sel)||b.d.localeCompare(a.d)||b.at.localeCompare(a.at));const nS=kjRows(sel).length;$("nKj").textContent=nS;$("nKj").classList.toggle("hot",nS>0);
- $("p-kj").innerHTML=`<h2>Kejadian menonjol</h2><p class="hint">Setiap kejadian yang dilaporkan lewat form dihitung satu, walau KN itu mengirim laporan lagi pada hari yang sama. Angka di kotak "Kejadian menonjol" di atas = jumlah kejadian pada tanggal terpilih (<b>${nS}</b> pada ${esc(fmtD(sel))}); di bawah ini juga tampil kejadian tanggal lain (total <b>${all.length}</b>).</p>`+
- (all.length?all.map((r,k)=>{const i=shipFor(r);const hd=(k===0||all[k-1].d!==r.d)?`<div class="wag" style="margin-top:${k?14:4}px">${esc(fmtD(r.d))}${r.d===sel?" · tanggal terpilih":""} (${all.filter(x=>x.d===r.d).length} kejadian)</div>`:"";return hd+`<div class="kj"><div class="h">${esc(r.jk||"Kejadian")}</div><div class="w">${esc(fmtD(r.d))}${r.wk?" · pukul "+esc(r.wk)+" "+tzI(i):""} · ${esc(r.kp)} · ${esc(r.u)}</div><div>${esc(r.lk)}</div><div>${esc(r.kr)}</div>${r.fu?`<div class="w">📷 ${r.fu.length} foto di kartu KN</div>`:""}<div class="w">Dilaporkan ke MCC Hubla: ${esc(r.mcc||"–")}${i!=null?` · <button type="button" class="chp" data-ship="${i}" style="padding:1px 8px">Lihat di peta</button>`:""} · <button type="button" class="lnk" data-x="wa|kj:${esc(r.id)}">Ekspor kejadian ini</button></div></div>`}).join(""):`<p class="empty">Belum ada kejadian menonjol yang dilaporkan.</p>`)}
-function renderLap(){const d=[...cur.values()].sort((a,b)=>b.at.localeCompare(a.at));$("nLap").textContent=d.length;
+  <div class="pills">${u.s.filter(inSc).map(i=>{const s=N.ships[i],st=stOf(cur.get(i)&&cur.get(i).st);return `<button type="button" data-ship="${i}" class="pl ${st==="bel"?"bel":""} ${s.r||s.m==="sektor"?"nat":""} ${aisHas(i)?"ai":""}" style="--c:${STC[st][1]}" title="${esc(s.n)} · ${esc(s.at)}${aisHas(i)?" · terdeteksi AIS":""}">${esc(s.pl)}</button>`}).join("")}</div></div>`}).join(""):`<p class="empty">${SC?`Tidak ada UPT dengan ${esc(FKN[FOC])} yang cocok dengan saringan di atas.`:"Tidak ada UPT yang cocok dengan pencarian ini."}</p>`)}
+function renderKj(){const all=[...rows.values()].filter(r=>r.kj&&(!SC||r.d===sel&&(FOC==="kj"||SC.has(shipFor(r))))).sort((a,b)=>(b.d===sel)-(a.d===sel)||b.d.localeCompare(a.d)||b.at.localeCompare(a.at));const nS=all.filter(r=>r.d===sel).length;$("nKj").textContent=nS;$("nKj").classList.toggle("hot",nS>0);
+ $("p-kj").innerHTML=`<h2>Kejadian menonjol</h2>`+(SC?`<p class="hint"><b>${nS}</b> kejadian ${FOC==="kj"?"":`dari ${esc(FKN[FOC])} `}pada ${esc(fmtD(sel))}.</p>`:`<p class="hint">Setiap kejadian yang dilaporkan lewat form dihitung satu, walau KN itu mengirim laporan lagi pada hari yang sama. Angka di kotak "Kejadian menonjol" di atas = jumlah kejadian pada tanggal terpilih (<b>${nS}</b> pada ${esc(fmtD(sel))}); di bawah ini juga tampil kejadian tanggal lain (total <b>${all.length}</b>).</p>`)+
+ (all.length?all.map((r,k)=>{const i=shipFor(r);const hd=(k===0||all[k-1].d!==r.d)?`<div class="wag" style="margin-top:${k?14:4}px">${esc(fmtD(r.d))}${r.d===sel?" · tanggal terpilih":""} (${all.filter(x=>x.d===r.d).length} kejadian)</div>`:"";return hd+`<div class="kj"><div class="h">${esc(r.jk||"Kejadian")}</div><div class="w">${esc(fmtD(r.d))}${r.wk?" · pukul "+esc(r.wk)+" "+tzI(i):""} · ${esc(r.kp)} · ${esc(r.u)}</div><div>${esc(r.lk)}</div><div>${esc(r.kr)}</div>${r.fu?`<div class="w">📷 ${r.fu.length} foto di kartu KN</div>`:""}<div class="w">Dilaporkan ke MCC Hubla: ${esc(r.mcc||"–")}${i!=null?` · <button type="button" class="chp" data-ship="${i}" style="padding:1px 8px">Lihat di peta</button>`:""} · <button type="button" class="lnk" data-x="wa|kj:${esc(r.id)}">Ekspor kejadian ini</button></div></div>`}).join(""):`<p class="empty">${SC?"Tidak ada kejadian menonjol untuk pilihan ini.":"Belum ada kejadian menonjol yang dilaporkan."}</p>`)}
+/* daftar KN dalam cakupan, dengan rincian yang relevan untuk angka itu */
+function renderLapSc(){const ls=[...SC];$("nLap").textContent=ls.length;
+ let h=`<h2>${esc(FKN[FOC])}, ${esc(fmtD(sel))}</h2>`;const g={};
+ if(FOC==="bel")h+=`<p class="hint">Tombol <b>Ingatkan</b> membuka WhatsApp dengan pesan pengingat siap kirim ke Nakhoda (nomor dari laporan terakhir atau data penempatan).</p>`;
+ if(!ls.length)h+=`<p class="empty">Tidak ada ${esc(FKN[FOC])} pada tanggal ini.${FOC==="ais"?" KN dengan posisi lebih dari 6 jam ditandai \"AIS lama\" di peta dan tidak dihitung.":""}</p>`;
+ ls.forEach(i=>{const k=N.ships[i].r?"R"+N.ships[i].r+" "+N.routes.find(x=>x.no===N.ships[i].r).nm:N.ships[i].m==="sektor"?"Patroli sektor":"KN lainnya (UPT)";(g[k]=g[k]||[]).push(i)});
+ const line=i=>{const x=cur.get(i);
+  if(!x){const ru=remUrl(i);return`<div class="remr">${kLine(i)}${ru?`<a class="btn rem" href="${esc(ru)}" target="_blank" rel="noopener">Ingatkan</a>`:`<span class="a rem">tanpa nomor</span>`}</div>`}
+  const dt=FOC==="rus"?[["Kondisi teknis",x.kt],["Kendala",x.kd]].filter(a=>a[1]):[];
+  return kLine(i)+(dt.length?`<div class="kdt">${dt.map(([a,b])=>`<div><b>${a}:</b> ${esc(b)}</div>`).join("")}</div>`:"")};
+ for(const k of Object.keys(g).sort((a,b)=>(a[0]==="R"?0:1)-(b[0]==="R"?0:1)||a.localeCompare(b,"id")))h+=`<div class="grp">${esc(k)} (${g[k].length})</div>`+g[k].map(line).join("");
+ $("p-lap").innerHTML=h}
+function renderLap(){if(SC)return renderLapSc();const d=[...cur.values()].sort((a,b)=>b.at.localeCompare(a.at));$("nLap").textContent=d.length;
  $("p-lap").innerHTML=`<h2>Laporan ${esc(fmtD(sel))}</h2><p class="hint">Laporan terakhir tiap KN pada tanggal ini. Isi form: <a href="${N.form.url}" target="_blank" rel="noopener">${N.form.url.replace("https://","")}</a></p>`+
  (d.length?d.map(r=>{const i=shipFor(r),st=stOf(r.st);return `<button type="button" class="it" ${i!=null?`data-ship="${i}"`:""}><div class="r1"><span class="nm">${esc(r.kp.replace(/ · Kelas.*/,""))}</span>${stHtml(st)}</div><div class="a">${esc(r.u)} · ${esc(r.kt)}${r.rt?" · "+esc(r.rt):""}${r.fu?" · 📷 "+r.fu.length:""}${r.kj?' · <b style="color:var(--kj)">kejadian</b>':""}</div></button>`}).join(""):`<p class="empty">Belum ada laporan untuk tanggal ini. Laporan masuk otomatis begitu Nakhoda atau petugas UPT mengisi form.</p>`)}
 function renderFigs(){const tot=actIdx().length;let c={pat:0,sia:0,rus:0};let kj=0;
@@ -1198,12 +1215,13 @@ function phase(){const t=wib(),[a,b]=N.periode.posko;let s;
  if(t<a){const n=Math.round((new Date(a)-new Date(t))/864e5);s=`Persiapan · Posko Terpadu dimulai 18 Desember 2026 (${n} hari lagi)`}
  else if(t<=b)s=`Hari ke-${hariKe(t)} Posko Terpadu (18 Desember 2026 sampai 6 Januari 2027)`;
  else s="Posko Terpadu selesai 6 Januari 2027 · rekap sampai 8 Januari 2027";$("phase").textContent=s}
-function render(){cur=dayRows(sel);if(CW)setTimeout(paintWx,0);LAST=lastRows();$("dt").value=sel;renderFigs();renderDays();paintMap();renderArea();renderUpt();renderPat();renderKj();renderLap();if(tab==="kn")renderKn();loadWx()}
+function renderPanels(){renderArea();renderUpt();renderPat();renderKj();renderLap()}
+function render(){cur=dayRows(sel);if(CW)setTimeout(paintWx,0);LAST=lastRows();$("dt").value=sel;renderFigs();renderDays();scUpd();paintMap();renderPanels();paintScb();if(tab==="kn")renderKn();loadWx()}
 {const tb=document.querySelector(".tabs"),fb=document.getElementById("toTabs"),mq=matchMedia("(max-width:860px)");
  if(tb&&fb&&"IntersectionObserver"in window){let vis=true;const upd=()=>{fb.hidden=!(mq.matches&&!vis&&document.querySelector("aside").getBoundingClientRect().top<0)};
   new IntersectionObserver(e=>{vis=e[0].isIntersecting;upd()}).observe(tb);addEventListener("scroll",upd,{passive:true});
   fb.addEventListener("click",()=>{document.querySelector("aside").scrollIntoView({block:"start",behavior:"smooth"})})}}
-function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>{b.setAttribute("aria-selected",b.dataset.t===t);if(b.dataset.t===t){const bar=b.parentElement;bar.scrollTo({left:b.offsetLeft-(bar.clientWidth-b.offsetWidth)/2,behavior:"smooth"})}});["area","upt","pat","kj","lap","kn","f"].forEach(x=>$("p-"+x).hidden=x!==t);if(t==="kn")openKnTab();if(matchMedia("(max-width:860px)").matches){const a=document.querySelector("aside");if(a&&a.getBoundingClientRect().top<-4)a.scrollIntoView({block:"start"})}}
+function setTab(t){tab=t;paintScb();document.querySelectorAll(".tabs button").forEach(b=>{b.tabIndex=b.dataset.t===t?0:-1;b.setAttribute("aria-selected",b.dataset.t===t);if(b.dataset.t===t){const bar=b.parentElement;bar.scrollTo({left:b.offsetLeft-(bar.clientWidth-b.offsetWidth)/2,behavior:"smooth"})}});["area","upt","pat","kj","lap","kn"].forEach(x=>$("p-"+x).hidden=x!==t);if(t==="kn")openKnTab();if(matchMedia("(max-width:860px)").matches){const a=document.querySelector("aside");if(a&&a.getBoundingClientRect().top<-4)a.scrollIntoView({block:"start"})}}
 
 
 
@@ -1333,7 +1351,7 @@ const xnum=v=>{const n=parseFloat(String(v||"").replace(",","."));return isNaN(n
 const wkNm=i=>{const u=N.upts[N.ships[i].u];return N.pplp[u.p]?N.pplp[u.p].nm:""};
 function patIds(){return actIdx().filter(i=>{const x=cur.get(i);return x&&(stOf(x.st)==="pat"||x.rt||x.j1||x.nm||x.ku)}).sort((a,b)=>wkNm(a).localeCompare(wkNm(b),"id")||(N.ships[a].tu||"").localeCompare(N.ships[b].tu||"","id")||N.ships[a].n.localeCompare(N.ships[b].n,"id",{numeric:true}))}
 let patF="all";const PFN={all:"Semua",tm:"Dengan temuan",kj:"Kejadian menonjol",no:"Tanpa temuan dan kejadian"};const patOk=(x,i)=>{const k=kjIdsOf(sel).has(i);return patF==="tm"?!!x.tm:patF==="kj"?k:patF==="no"?!x.tm&&!k:true};
-function renderPat(){const ids=patIds(),q=($("qp")&&$("qp").value||"").trim().toLowerCase();
+function renderPat(){const ids=patIds().filter(inSc),q=($("qp")&&$("qp").value||"").trim().toLowerCase();
  $("nPat").textContent=ids.length;
  const all=ids.map(i=>[i,cur.get(i)]),nm=all.reduce((a,[,x])=>a+(xnum(x.nm)||0),0),ku=all.reduce((a,[,x])=>a+(xnum(x.ku)||0),0),tm=all.filter(([,x])=>x.tm).length;
  const cT=all.filter(([,x])=>x.tm).length,cK=all.filter(([i])=>kjIdsOf(sel).has(i)).length,cN=all.filter(([i,x])=>!x.tm&&!kjIdsOf(sel).has(i)).length;
@@ -1348,7 +1366,7 @@ function renderPat(){const ids=patIds(),q=($("qp")&&$("qp").value||"").trim().to
   return `<button type="button" class="it" data-ship="${i}"><div class="r1"><span class="nm">${esc(s.n.replace(/^KN\.?\s*/,"KN "))}</span>${stHtml(stOf(x.st))}</div>
   <div class="a">${esc(s.tu||"")} · ${esc(wkNm(i))}</div>
   <div class="a">${x.rt?esc(x.rt)+" · ":""}${x.j1?esc(x.j1)+"–"+esc(x.j2||"…")+" "+tzI(i)+" · ":""}${x.nm?esc(x.nm)+" NM · ":""}${x.ku?esc(x.ku)+" kapal · ":""}${nk.nm?"Nakhoda "+esc(nk.nm):""}</div>
-  ${kjRows(sel).filter(k=>shipFor(k)===i).map(k=>`<div class="a"><b style="color:var(--kj)">Kejadian menonjol:</b> ${esc(k.jk||"dilaporkan")}${k.lk?" · "+esc(k.lk):""}</div>`).join("")}${x.tm?`<div class="a"><b style="color:var(--kj)">Temuan:</b> ${esc(x.tm)}</div>`:""}</button><div class="pdfr"><button type="button" class="lnk" data-x="pdf|${i}">Ekspor laporan ini</button></div>`}).join(""):`<p class="empty">${ids.length?"Tidak ada yang cocok dengan filter atau pencarian ini.":"Belum ada KN yang melaporkan kegiatan patroli pada tanggal ini."}</p>`);
+  ${kjRows(sel).filter(k=>shipFor(k)===i).map(k=>`<div class="a"><b style="color:var(--kj)">Kejadian menonjol:</b> ${esc(k.jk||"dilaporkan")}${k.lk?" · "+esc(k.lk):""}</div>`).join("")}${x.tm?`<div class="a"><b style="color:var(--kj)">Temuan:</b> ${esc(x.tm)}</div>`:""}</button><div class="pdfr"><button type="button" class="lnk" data-x="pdf|${i}">Ekspor laporan ini</button></div>`}).join(""):`<p class="empty">${ids.length?"Tidak ada yang cocok dengan filter atau pencarian ini.":SC?`Tidak ada kegiatan patroli dari ${esc(FKN[FOC])}.`:"Belum ada KN yang melaporkan kegiatan patroli pada tanggal ini."}</p>`);
  $("p-pat").querySelectorAll("[data-pf]").forEach(b=>b.addEventListener("click",()=>{patF=b.dataset.pf;renderPat()}));
  const el=$("qp");el.addEventListener("input",()=>{const p=el.selectionStart;renderPat();const n=$("qp");n.focus();n.setSelectionRange(p,p)})}
 
@@ -1811,7 +1829,7 @@ function drawX(){
 /* pilihan awal mengikuti tab atau fokus yang sedang dibuka */
 function openX(spec){const [f,...r]=spec.split("|");
  if(f){XF=f;XI[f]=r.join("|")}
- else{const c=tab==="f"?FOC:tab;if(c==="kj")XI.wa="kjd";else if(c==="pat")XI.wa="pat";else if(c==="rus")XI.wa="rus";else if(c==="bel"||c==="lap"){XI.wa="sta";staF=c==="bel"&&tab==="f"?"bel":tab==="f"?"sdh":"all"}else if(c==="area")XI.wa="all";XI.pdf="*"}
+ else{const c=tab==="pat"||tab==="kj"?tab:FOC||tab;if(c==="kj")XI.wa="kjd";else if(c==="pat")XI.wa="pat";else if(c==="rus")XI.wa="rus";else if(["bel","lap","sia","ais","upt"].includes(c)&&!(c==="upt"&&!FOC)){XI.wa="sta";staF=FOC==="bel"?"bel":FOC==="lap"||FOC==="sia"?"sdh":"all"}else if(c==="area")XI.wa="all";XI.pdf="*"}
  drawX();WA.open();$("wa").firstElementChild.scrollTop=0;document.querySelector('#xFmt [aria-pressed="true"]').focus()}
 async function runX(){const b=$("xGo"),it=XI[XF];b.disabled=true;try{if(XF==="ppt")await exportPpt();else if(XF==="pdf"){const ids=xPdfIds();await exportPdf(ids,it==="*"?undefined:+it)}else if(it==="csv")await exportCsv();else exportXl(it)}finally{b.disabled=false}}
 /* gambar ulang tanpa kehilangan fokus papan ketik */
@@ -1868,11 +1886,11 @@ async function boot(){
  fetch(N.bmkg.base+"meta/pelabuhan.json").then(r=>r.json()).then(g=>{(g.features||[]).forEach(f=>{const c=f.geometry&&f.geometry.coordinates;if(c)addGz(f.properties.name,[c[1],c[0]])});if(mode==="live")render()}).catch(()=>{});
  await loadData();setInterval(loadData,60000);setInterval(()=>{if(sel===wib())loadWx()},15*60000);
 }
-document.addEventListener("click",e=>{const t=e.target.closest("[data-ship],[data-upt],[data-d],[data-t],[data-p],[data-s],[data-route],[data-f],[data-x],[data-wapf],[data-wasf],[data-wap],[data-jump],[data-unfocus],[data-wak]");if(!t)return;
+document.addEventListener("click",e=>{const t=e.target.closest("[data-ship],[data-upt],[data-d],[data-t],[data-p],[data-s],[data-route],[data-f],[data-x],[data-wapf],[data-wasf],[data-wap],[data-jump],[data-unfocus],[data-tomap],[data-wak]");if(!t)return;
  if(t.dataset.wak){toggleWaK(t.dataset.wak);return}
  if(t.dataset.wap){toggleWaP(t.dataset.wap);return}
  if(t.dataset.ship!=null)flyShip(+t.dataset.ship);else if(t.dataset.upt!=null)flyUpt(+t.dataset.upt);else if(t.dataset.d){sel=t.dataset.d;render()}
- else if(t.dataset.f)setFocus(t.dataset.f);else if(t.dataset.unfocus)setFocus(null);
+ else if(t.dataset.f)setFocus(t.dataset.f);else if(t.dataset.unfocus)setFocus(null);else if(t.dataset.tomap)$("map").scrollIntoView({behavior:"smooth",block:"start"});
  else if(t.dataset.x!=null)openX(t.dataset.x);else if(t.dataset.wasf){staF=t.dataset.wasf;redrawX("wasf",staF)}else if(t.dataset.wapf){patF=t.dataset.wapf;renderPat();redrawX("wapf",patF)}
  else if(t.dataset.jump){const r=N.routes.find(x=>x.no===+t.dataset.jump);map.flyToBounds(L.latLng(r.c).toBounds(r.rkm*2200),{duration:.6});openRoute(r.no)}
  else if(t.dataset.t)setTab(t.dataset.t);else if(t.dataset.p){pf=t.dataset.p;document.querySelectorAll("#pf .chp").forEach(b=>b.setAttribute("aria-pressed",b===t));renderUpt()}
@@ -1881,6 +1899,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-ship],[dat
 $("q").addEventListener("input",()=>renderUpt());
 $("dt").addEventListener("change",e=>{if(e.target.value){sel=e.target.value;render()}});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};$("today").onclick=()=>{sel=wib();render()};
+document.querySelector(".tabs").addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const b=[...document.querySelectorAll(".tabs button")],n=b[(b.findIndex(x=>x.dataset.t===tab)+d+b.length)%b.length];e.preventDefault();setTab(n.dataset.t);n.focus()});
 $("fbanX").onclick=()=>setFocus(null);
 boot().catch(()=>{$("srcTxt").textContent="Data peta gagal dimuat. Muat ulang halaman."});
 }
