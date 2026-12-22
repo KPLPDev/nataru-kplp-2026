@@ -1499,10 +1499,19 @@ async function exportPpt(){const msg=t=>{const e=$("srcNote");if(e)e.textContent
 
 /* ---------- PDF per laporan patroli (jsPDF, dibuat di peramban) ---------- */
 const loadPdf=()=>window.jspdf?Promise.resolve():new Promise((res,rej)=>{const e=document.createElement("script");e.src="vendor/jspdf.umd.min.js";e.onload=res;e.onerror=()=>rej(new Error("pustaka PDF gagal dimuat"));document.head.appendChild(e)});
+const pdfImg=u=>new Promise(res=>{const im=new Image(),tm=setTimeout(()=>res(null),25000);im.crossOrigin="anonymous";
+ im.onload=()=>{clearTimeout(tm);try{const mx=1400,sc=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));
+  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);res({d:c.toDataURL("image/jpeg",.8),w:c.width,h:c.height})}catch(e){res(null)}};
+ im.onerror=()=>{clearTimeout(tm);res(null)};im.src=u});
+const PDF_FOTO=4;
 async function exportPdf(ids,one){const msg=t=>{const e=$("srcNote");if(e)e.textContent=t};
  if(!ids.length){msg("Tidak ada laporan patroli untuk dijadikan PDF.");return}
  try{msg("Menyusun PDF…");await loadPdf();
   const A={};for(const [k,f] of [["bg","pdf_bg.jpg"],["em","pdf_emblem.png"]])A[k]="data:"+await asData(f);
+  const PH=new Map();let nF=0,nOk=0;
+  for(const i of ids){const fl=((cur.get(i)||{}).fu||[]).filter(f=>f&&f.u&&/image/.test(f.t||"image")).slice(0,PDF_FOTO);nF+=fl.length;if(!fl.length)continue;
+   msg(`Mengambil foto laporan (${nOk}/${nF})…`);const got=(await Promise.all(fl.map(f=>pdfImg(f.u)))).filter(Boolean);nOk+=got.length;PH.set(i,got)}
+  msg("Menyusun PDF…");
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"});
   const T=v=>String(v==null?"":v).replace(/[^\x09\x0A\x0D\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2022\u2026]/g,"").replace(/[ \t]+\n/g,"\n").trim();
   const W=210,H=297,M=14,LW=46,VW=W-2*M-LW-4,NAVY=[11,31,58],RED=[200,16,46],BLUE=[31,63,153],INK=[30,41,59],MUT=[91,107,128],LN=[218,225,234],BG=[238,242,246];
@@ -1535,13 +1544,17 @@ async function exportPdf(ids,one){const msg=t=>{const e=$("srcNote");if(e)e.text
    y=sec(y,"Temuan dan kejadian");
    y=kv(y,[["Temuan / pelanggaran",x.tm||"Nihil"],...(kjs.length?kjs.flatMap((k,j)=>[[kjs.length>1?`Kejadian menonjol ${j+1}`:"Kejadian menonjol",`${k.jk||"Kejadian"}${k.wk?` · pukul ${k.wk} ${tzI(i)}`:""}${k.lk?` · ${k.lk}`:""}`],["Kronologi / tindakan",k.kr],["Dilaporkan ke MCC Hubla",k.mcc]]):[["Kejadian menonjol","Nihil"]])]);
    y=sec(y,"Kondisi kapal");
-   y=kv(y,[["Kondisi teknis",x.kt],["Jumlah awak",x.aw?`${x.aw} orang`:""],["Kendala",x.kd||"Nihil"]].concat(x.fu&&x.fu.length?[["Dokumentasi",`${x.fu.length} foto terlampir di kartu KN dashboard`]]:[]))});
+   y=kv(y,[["Kondisi teknis",x.kt],["Jumlah awak",x.aw?`${x.aw} orang`:""],["Kendala",x.kd||"Nihil"]].concat(x.fu&&x.fu.length&&!(PH.get(i)||[]).length?[["Dokumentasi",`${x.fu.length} foto di kartu KN dashboard (tidak dapat disematkan ke PDF)`]]:[]));
+   const ph=PH.get(i)||[];if(ph.length){if(y+80>H-22){doc.addPage();hdr();y=34}y=sec(y,`Dokumentasi foto (${(x.fu||[]).length}${(x.fu||[]).length>ph.length?`, ${ph.length} ditampilkan`:""})`)+1;
+    const bw=(W-2*M-4)/2,bh=62;ph.forEach((g,k)=>{const col=k%2,bx=M+col*(bw+4);if(col===0&&k>0)y+=bh+9;if(col===0&&y+bh+6>H-22){doc.addPage();hdr();y=34}
+     doc.setDrawColor(...LN);doc.setLineWidth(.2);doc.setFillColor(...BG);doc.rect(bx,y,bw,bh,"FD");const r=Math.min((bw-2)/g.w,(bh-2)/g.h),iw=g.w*r,ih=g.h*r;doc.addImage(g.d,"JPEG",bx+(bw-iw)/2,y+(bh-ih)/2,iw,ih);
+     doc.setFont("helvetica","normal");doc.setFontSize(7.6);doc.setTextColor(...MUT);doc.text(`Foto ${k+1}`,bx,y+bh+4)});y+=bh+9}});
   const N2=doc.getNumberOfPages();for(let k=1;k<=N2;k++){doc.setPage(k);
    doc.setFillColor(...BLUE);doc.rect(0,H-3,W*.5,3,"F");doc.setFillColor(...RED);doc.rect(W*.5,H-3,W*.5,3,"F");
    doc.setFont("helvetica","normal");doc.setFontSize(7.4);doc.setTextColor(...MUT);
    doc.text(T(`Dibuat otomatis dari laporan Nakhoda/petugas UPT (form Tally) · dicetak ${dhm(Date.now())} WIB · ${SITE}`),M,H-7);doc.text(`Hal. ${k}/${N2}`,W-M,H-7,{align:"right"})}
   const nm1=one!=null?N.ships[one].n.replace(/[^A-Za-z0-9.]+/g,"-").replace(/^-+|-+$/g,""):"";
-  doc.save(one!=null?`Laporan-Patroli-${nm1}-${sel}.pdf`:`Laporan-Patroli-KN-${sel}.pdf`);msg(`PDF ${ids.length} laporan patroli diunduh.`)
+  doc.save(one!=null?`Laporan-Patroli-${nm1}-${sel}.pdf`:`Laporan-Patroli-KN-${sel}.pdf`);msg(`PDF ${ids.length} laporan patroli diunduh${nF?` · foto tertanam ${nOk} dari ${nF}`:""}.`)
  }catch(e){msg("Gagal membuat PDF: "+e.message)}}
 /* ---------- laporan WhatsApp per rute ---------- */
 const KLS=["I","II","III","IV","V","RB"];let WACLS=new Set(KLS),waNo=null;
