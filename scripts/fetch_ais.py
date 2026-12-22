@@ -119,6 +119,11 @@ def poll_openwaters(mmsis, minutes, got):
                 bad += 1; print("openwaters galat:", type(e).__name__)
             time.sleep(0.8)
         print(f"openwaters putaran {rnd}: {ok} posisi, {nf} tak dikenal, {bad} gagal dari {len(mmsis)} MMSI")
+        now = datetime.datetime.now(datetime.timezone.utc)
+        ages = [(now - g["t"]).total_seconds() / 3600 for g in got if g.get("src") == "openwaters" and g["t"] is not None]
+        if ages:  # hanya sebaran umur posisi (jam), tanpa data kapal
+            print("Umur posisi (jam): <1:", sum(a < 1 for a in ages), "| 1-6:", sum(1 <= a < 6 for a in ages),
+                  "| 6-24:", sum(6 <= a < 24 for a in ages), "| >24:", sum(a >= 24 for a in ages), "| terbaru:", round(min(ages), 2))
         if time.time() + 300 > end: break
         time.sleep(300)
 
