@@ -57,6 +57,8 @@ def susun(zn, tanggal):
     kapal = open_private("kapal.src.enc") or {}
     mail = open_private("upt_email.src.enc") or {}
     key = {s["tu"] + "|" + s["tl"]: i for i, s in enumerate(nat["ships"]) if s.get("tu")}
+    for i, s in enumerate(nat["ships"]):  # nama UPT lama di form Tally (sebelum diganti) tetap dikenali
+        for t in nat["upts"][s["u"]].get("ta", []): key.setdefault(t + "|" + s["tl"], i)
     lapor, last = set(), {}
     for r in rows:
         i = key.get(r["u"] + "|" + r["kp"])

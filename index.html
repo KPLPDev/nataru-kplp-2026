@@ -1044,8 +1044,19 @@ function icon(s,st,big){const ic=ICONS[s.k]||ICONS.V;const w=Math.round(ic.w*(bi
  return L.divIcon({className:"",iconSize:[60,30],iconAnchor:[30,10],html:`<div class="kn${ai?" ai":""}">${ai?`<span class="ais" title="Terdeteksi AIS">AIS</span>`:ao?`<span class="ais old" title="Posisi AIS terakhir ${agoTx(ar.age)} lalu">AIS lama</span>`:""}<img src="${ic.src}" style="--w:${w}px" alt=""><span class="p ${st==="bel"?"bel":""}${ai?" ai":""}" style="--c:${STC[st][1]}">${esc(s.pl)}</span></div>`})}
 const telHref=h=>{const d=String(h||"").replace(/[^\d+]/g,"");return d};
 const waNum=h=>{let d=String(h||"").replace(/\D/g,"");if(d.startsWith("0"))d="62"+d.slice(1);return d};
-function nakOf(i){const s=N.ships[i],r=LAST.get(i),k=KAP[i]||{};
- const ed=s.ed||{};return{nm:ed.nk||(r&&r.nk)||s.nk||"",hp:ed.hp||(r&&r.hp)||k.hp||"",src:ed.nk||ed.hp?"diedit di Kelola KN":r&&(r.nk||r.hp)?"laporan "+fmtD(r.d):"data penempatan"}}
+/* Nakhoda dari entri terbaru: nama dari laporan terbaru yang mengisi nama; nomor dari laporan terbaru yang mengisi nomor
+   untuk Nakhoda yang sama (nomor lama tidak dipakai bila nama Nakhoda sudah berganti) */
+let NAKM=new Map();
+function nakLatest(){const by=new Map(),nz=v=>String(v||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ for(const r of rows.values()){if(!r.nk&&!r.hp)continue;const i=shipFor(r);if(i==null)continue;if(!by.has(i))by.set(i,[]);by.get(i).push(r)}
+ const out=new Map();for(const [i,a] of by){a.sort((x,y)=>y.at.localeCompare(x.at));const n=a.find(r=>r.nk),nm=n?n.nk:"",h=a.find(r=>r.hp&&(!nm||!r.nk||nz(r.nk)===nz(nm)));
+  out.set(i,{nm,hp:h?h.hp:"",dn:n?n.d:"",dh:h?h.d:""})}return out}
+const nakTok=v=>String(v||"").toLowerCase().split(/[^a-z]+/).filter(x=>x.length>=3);
+const nakSama=(a,b)=>{const x=nakTok(a),y=nakTok(b);return x.some(t=>y.includes(t))};
+function nakOf(i){const s=N.ships[i],m=NAKM.get(i)||{},k=KAP[i]||{};
+ /* nomor data penempatan hanya dipakai bila Nakhoda di laporan terbaru orang yang sama (atau belum ada laporan) */
+ const kh=!m.nm||!s.nk||nakSama(m.nm,s.nk)?k.hp:"";
+ const ed=s.ed||{};return{nm:ed.nk||m.nm||s.nk||"",hp:ed.hp||m.hp||kh||"",src:ed.nk||ed.hp?"diedit di Kelola KN":m.nm||m.hp?"laporan "+fmtD(m.nm?m.dn:m.dh):"data penempatan"}}
 function remUrl(i){const n=nakOf(i);if(!n.hp)return"";const s=N.ships[i];
  const t=`Yth. ${n.nm?"Nakhoda "+n.nm:"Nakhoda"} ${s.n.replace(/^KN\.?\s*/,"KN ")}, mohon segera mengisi laporan harian Waspam Nataru tanggal ${fmtD(sel)} melalui ${N.form.url}. Terima kasih. – Posko KPLP`;
  return"https://wa.me/"+waNum(n.hp)+"?text="+encodeURIComponent(t)}
@@ -1216,7 +1227,7 @@ function phase(){const t=wib(),[a,b]=N.periode.posko;let s;
  else if(t<=b)s=`Hari ke-${hariKe(t)} Posko Terpadu (18 Desember 2026 sampai 6 Januari 2027)`;
  else s="Posko Terpadu selesai 6 Januari 2027 · rekap sampai 8 Januari 2027";$("phase").textContent=s}
 function renderPanels(){renderArea();renderUpt();renderPat();renderKj();renderLap()}
-function render(){cur=dayRows(sel);if(CW)setTimeout(paintWx,0);LAST=lastRows();$("dt").value=sel;renderFigs();renderDays();scUpd();paintMap();renderPanels();paintScb();if(tab==="kn")renderKn();loadWx()}
+function render(){cur=dayRows(sel);if(CW)setTimeout(paintWx,0);LAST=lastRows();NAKM=nakLatest();$("dt").value=sel;renderFigs();renderDays();scUpd();paintMap();renderPanels();paintScb();if(tab==="kn")renderKn();loadWx()}
 {const tb=document.querySelector(".tabs"),fb=document.getElementById("toTabs"),mq=matchMedia("(max-width:860px)");
  if(tb&&fb&&"IntersectionObserver"in window){let vis=true;const upd=()=>{fb.hidden=!(mq.matches&&!vis&&document.querySelector("aside").getBoundingClientRect().top<0)};
   new IntersectionObserver(e=>{vis=e[0].isIntersecting;upd()}).observe(tb);addEventListener("scroll",upd,{passive:true});
@@ -1877,7 +1888,7 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("kn").h
 $("themeBtn").onclick=()=>{const d=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("nataru-theme",d)}catch(e){}location.reload()};
 async function boot(){
  const [n,ic,base,wil]=await Promise.all(["nataru.json","icons.json","base.json","wilayah.json"].map(f=>fetch(f).then(r=>r.json())));
- N=n;ICONS=ic;N.ships.forEach((s,i)=>{if(s.tu){SK.set(s.tu+"|"+s.tl,i);(s.al||[]).forEach(a=>SK.set(s.tu+"|"+a,i))}});snapKn();
+ N=n;ICONS=ic;N.ships.forEach((s,i)=>{if(s.tu){SK.set(s.tu+"|"+s.tl,i);(s.al||[]).forEach(a=>SK.set(s.tu+"|"+a,i));(N.upts[s.u].ta||[]).forEach(t=>{SK.set(t+"|"+s.tl,i);(s.al||[]).forEach(a=>SK.set(t+"|"+a,i))})}});snapKn();
  N.upts.forEach((u,ui)=>addGz(u.n,[u.la,u.lo],ui));
  const pp=[["all","Semua PPLP"],...Object.entries(N.pplp).map(([k,p])=>[k,p.nm.replace(/PPLP Kelas I+ /,"")])];
  $("pf").innerHTML=pp.map(([k,t])=>`<button type="button" class="chp" data-p="${k}" aria-pressed="${k==="all"}">${esc(t)}</button>`).join("");
