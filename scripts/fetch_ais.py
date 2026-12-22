@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Ambil posisi AIS KN dari AISStream.io (gratis, perlu AISSTREAM_API_KEY) dan simpan ke data/ais.json.enc.
+"""Ambil posisi AIS KN dan simpan ke data/ais.json.enc.
 
-Pakai:  AISSTREAM_API_KEY=... DASHBOARD_PASSWORD=... python3 scripts/fetch_ais.py [menit_dengar]
-- Mendengar aliran AIS selama N menit (bawaan 20) untuk MMSI KN di nataru.json (ships[].d.mmsi).
+Dua sumber, boleh dipakai bersamaan (posisi paling baru yang menang):
+- openwaters.io (REST, tanpa kunci): satu permintaan per MMSI ke /v1/vessels/{mmsi}, diulang tiap 5 menit.
+  Bersihkan dengan AIS_OPENWATERS=0. Header User-Agent diatur lewat OPENWATERS_UA (bawaan: nama klien generik).
+- AISStream.io (WebSocket, gratis, perlu AISSTREAM_API_KEY) bila kuncinya ada.
+
+Pakai:  DASHBOARD_PASSWORD=... [AISSTREAM_API_KEY=...] python3 scripts/fetch_ais.py [menit]
+- Mengumpulkan posisi selama N menit (bawaan 20) untuk MMSI KN di nataru.json (ships[].d.mmsi).
 - Menyimpan posisi terakhir tiap MMSI, dan per tanggal (WIB) posisi yang paling dekat dengan pukul 12.00 WIB.
 - Berkas lama didekripsi dulu lalu digabung, jadi riwayat siang hari tetap ada.
 Perlu: pip install websockets cryptography
 """
-import asyncio, datetime, json, os, sys
+import asyncio, datetime, json, os, sys, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -35,6 +40,87 @@ def parse_t(s):
         return datetime.datetime.strptime(s[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=datetime.timezone.utc)
     except Exception:
         return datetime.datetime.now(datetime.timezone.utc)
+
+
+OW_BASE = "https://ais.openwaters.io/v1/vessels/"
+OW_UA = os.environ.get("OPENWATERS_UA") or "nataru-ais-poller/1.0"
+
+
+def _to_dt(v):
+    """Waktu dari epoch (detik/milidetik) atau teks ISO 8601 -> datetime UTC; None bila tidak terbaca."""
+    try:
+        if isinstance(v, (int, float)):
+            return datetime.datetime.fromtimestamp(v / 1000 if v > 1e11 else v, datetime.timezone.utc)
+        if isinstance(v, str) and v.strip():
+            t = datetime.datetime.fromisoformat(v.strip().replace("Z", "+00:00"))
+            return t if t.tzinfo else t.replace(tzinfo=datetime.timezone.utc)
+    except Exception:
+        pass
+    return None
+
+
+def parse_openwaters(j, mm):
+    """Jawaban /v1/vessels/{mmsi} (Feature, FeatureCollection, atau objek datar) -> catatan posisi atau None."""
+    f = j
+    if isinstance(j, dict) and j.get("type") == "FeatureCollection":
+        fs = j.get("features") or []
+        f = fs[0] if fs else None
+    if not isinstance(f, dict):
+        return None
+    pr = f.get("properties") if isinstance(f.get("properties"), dict) else f
+    c = (f.get("geometry") or {}).get("coordinates") if isinstance(f.get("geometry"), dict) else None
+    if isinstance(c, (list, tuple)) and len(c) >= 2:
+        lo, la = c[0], c[1]
+    else:
+        la = pr.get("lat", pr.get("latitude")); lo = pr.get("lon", pr.get("lng", pr.get("longitude")))
+    t = None
+    for k in ("seen", "time", "timestamp", "last_seen", "updated"):
+        t = _to_dt(pr.get(k))
+        if t: break
+    if not isinstance(la, (int, float)) or not isinstance(lo, (int, float)) or abs(la) > 90 or abs(lo) > 180 or not t:
+        return None
+    return {"m": mm, "la": round(la, 5), "lo": round(lo, 5), "t": t, "sog": pr.get("sog"), "cog": pr.get("cog"),
+            "nm": str(pr.get("name") or "").strip()}
+
+
+def poll_openwaters(mmsis, minutes, got):
+    """Tanya posisi terakhir tiap MMSI; ulangi tiap 5 menit sampai waktu habis (batas anonim 120 permintaan/menit)."""
+    end = time.time() + minutes * 60
+    seen, rnd = set(), 0
+    shape_logged = False
+    while True:
+        rnd += 1
+        ok = nf = bad = 0
+        for mm in mmsis:
+            if time.time() > end + 60: break
+            req = urllib.request.Request(OW_BASE + mm, headers={"User-Agent": OW_UA, "Accept": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    j = json.loads(r.read().decode("utf-8", "replace"))
+                g = parse_openwaters(j, mm)
+                if g:
+                    ok += 1
+                    if (mm, g["t"]) not in seen:
+                        seen.add((mm, g["t"])); got.append({**g, "src": "openwaters"})
+                else:
+                    bad += 1
+                    if not shape_logged:  # hanya bentuk jawaban (nama kolom), tanpa isi
+                        shape_logged = True
+                        print("Bentuk jawaban openwaters tak dikenal:", type(j).__name__, sorted(j)[:12] if isinstance(j, dict) else "")
+            except urllib.error.HTTPError as e:
+                if e.code == 404: nf += 1
+                elif e.code == 429:
+                    wait = int(e.headers.get("Retry-After") or 30)
+                    print("openwaters 429; menunggu", wait, "detik"); time.sleep(min(wait, 90))
+                else:
+                    bad += 1; print("openwaters HTTP", e.code, "untuk satu MMSI")
+                    if e.code in (400, 401, 403): break  # ditolak (mis. User-Agent); tak ada gunanya lanjut
+            except Exception as e:
+                bad += 1; print("openwaters galat:", type(e).__name__)
+            time.sleep(0.8)
+        print(f"openwaters putaran {rnd}: {ok} posisi, {nf} tak dikenal, {bad} gagal dari {len(mmsis)} MMSI")
+        if time.time() + 300 > end: break
+        time.sleep(300)
 
 
 async def listen(key, mmsis, minutes, got):
@@ -71,10 +157,18 @@ async def listen(key, mmsis, minutes, got):
             await asyncio.sleep(5)
 
 
+async def collect(key, use_ow, mmsis, minutes, got):
+    jobs = []
+    if key: jobs.append(listen(key, mmsis, minutes, got))
+    if use_ow: jobs.append(asyncio.to_thread(poll_openwaters, mmsis, minutes, got))
+    await asyncio.gather(*jobs)
+
+
 def main():
     key, pw = os.environ.get("AISSTREAM_API_KEY"), os.environ.get("DASHBOARD_PASSWORD")
-    if not key or not pw:
-        print("AISSTREAM_API_KEY atau DASHBOARD_PASSWORD belum diatur; AIS dilewati"); return
+    use_ow = os.environ.get("AIS_OPENWATERS", "1") != "0"
+    if not pw or not (key or use_ow):
+        print("DASHBOARD_PASSWORD belum diatur atau tidak ada sumber AIS; AIS dilewati"); return
     minutes = float(sys.argv[1]) if len(sys.argv) > 1 else 20
     nat = json.load(open(os.path.join(ROOT, "nataru.json"), encoding="utf-8"))
     mmsis = sorted({s["d"]["mmsi"] for s in nat["ships"] if s.get("d", {}).get("mmsi")})
@@ -86,7 +180,7 @@ def main():
         except Exception as e: print("Berkas AIS lama tidak terbaca, mulai baru:", type(e).__name__)
     got = []
 
-    asyncio.run(listen(key, mmsis, minutes, got))
+    asyncio.run(collect(key, use_ow, mmsis, minutes, got))
     print("Pesan posisi diterima:", len(got), "dari", len({g["m"] for g in got}), "KN")
     pos, noon = old.get("pos", {}), old.get("noon", {})
     for g in got:
@@ -104,7 +198,7 @@ def main():
     if not got and os.path.exists(OUT):
         print("Tidak ada posisi baru; berkas tidak diubah"); return
     doc = {"generatedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-           "sumber": "AISStream.io", "mmsi": len(mmsis), "pos": pos, "noon": noon}
+           "sumber": " + ".join(x for x, on in (("openwaters.io", use_ow), ("AISStream.io", bool(key))) if on), "mmsi": len(mmsis), "pos": pos, "noon": noon}
     open(OUT, "w").write(encrypt(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), pw))
     print("Tertulis data/ais.json.enc:", len(pos), "KN")
 
