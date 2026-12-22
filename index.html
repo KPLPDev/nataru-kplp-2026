@@ -591,10 +591,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
 	}
 
 :root{color-scheme:light;--navy:#12305f;--bg:#f5f7f8;--panel:#fff;--fg:#13202e;--muted:#5b6b7a;--line:#dde3e8;--chip:#eef2f6;--sea:#cfe0ea;--land:#eef0ea;--land2:#e2e5df;--coast:#8ba3b5;
---pat:#1f5fc4;--sia:#1d7a4f;--rus:#b3261e;--bel:#8a96a3;--kj:#c2410c;--area:#c8102e;--blue:#1f3f99;--peak:rgba(200,16,46,.13);
+--ais:#0aa5b8;--pat:#1f5fc4;--sia:#1d7a4f;--rus:#b3261e;--bel:#8a96a3;--kj:#c2410c;--area:#c8102e;--blue:#1f3f99;--peak:rgba(200,16,46,.13);
 --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Barlow","Segoe UI",Arial,sans-serif}
 :root[data-theme="dark"]{color-scheme:dark;--navy:#0b1f3f;--bg:#0c151e;--panel:#121d28;--fg:#e4ebf1;--muted:#93a4b4;--line:#243241;--chip:#1a2734;--sea:#0f2233;--land:#2a3540;--land2:#222b33;--coast:#4c6478;
---pat:#6f9cff;--sia:#56c08d;--rus:#ef6b62;--bel:#6f7f8f;--kj:#f2a050;--area:#ff6b6b;--blue:#8aa7ff;--peak:rgba(255,107,107,.16)}
+--ais:#22d3ee;--pat:#6f9cff;--sia:#56c08d;--rus:#ef6b62;--bel:#6f7f8f;--kj:#f2a050;--area:#ff6b6b;--blue:#8aa7ff;--peak:rgba(255,107,107,.16)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--body);display:flex;flex-direction:column;overflow-x:clip}
@@ -721,9 +721,13 @@ aside{min-width:0}
 .wa-b a{text-decoration:none;display:inline-flex;align-items:center}
 .mapw #map{flex:1}
 .kn{display:flex;flex-direction:column;align-items:center;position:relative}
-.kn .ais{position:absolute;top:-8px;right:-6px;z-index:2;font:700 9px/1 var(--display);padding:2px 4px;border-radius:99px;background:#16a34a;color:#fff;box-shadow:0 0 0 1.5px #fff}
-.aisb{display:inline-block;font:700 9.5px/1 var(--display);padding:2px 5px;border-radius:99px;background:#16a34a;color:#fff;margin-left:4px;vertical-align:1px}
-.pl.ai::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#4ade80;margin-right:4px;box-shadow:0 0 0 1px #fff}
+.kn .ais{position:absolute;top:-8px;right:-6px;z-index:2;font:700 9px/1 var(--display);padding:2px 4px;border-radius:99px;background:var(--ais);color:#fff;box-shadow:0 0 0 1.5px #fff}
+.aisb{display:inline-block;font:700 9.5px/1 var(--display);padding:2px 5px;border-radius:99px;background:var(--ais);color:#fff;margin-left:4px;vertical-align:1px}
+.pl.ai::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ais);margin-right:4px;box-shadow:0 0 0 1px #fff}
+.kn.ai img{filter:drop-shadow(0 0 2px var(--ais)) drop-shadow(0 0 4px var(--ais)) drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.kn .p.ai{box-shadow:0 0 0 3px var(--ais),0 1px 3px rgba(0,0,0,.4)}
+.kn .p.bel.ai{box-shadow:inset 0 0 0 1.5px var(--c),0 0 0 3px var(--ais),0 1px 3px rgba(0,0,0,.4)}
+.kn .p.ai::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ais);margin-right:4px;box-shadow:0 0 0 1px #fff}
 .kn img{display:block;width:var(--w)!important;height:auto!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .kn .p{margin-top:1px;font:600 11px/1 var(--display);padding:2px 5px;border-radius:99px;color:#fff;background:var(--c);white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .kn .p.bel{background:#fff;color:#13202e;box-shadow:inset 0 0 0 1.5px var(--c),0 1px 2px rgba(0,0,0,.3)}
@@ -816,7 +820,7 @@ aside{min-width:0}
  <button type="button" class="fig" data-f="rus" aria-pressed="false" title="Tampilkan hanya KN perbaikan"><b id="fRus">–</b><span><i style="--c:var(--rus)"></i>Perbaikan / tidak siap</span></button>
  <button type="button" class="fig" data-f="bel" aria-pressed="false" title="Tampilkan hanya KN yang belum lapor"><b id="fBel">–</b><span><i style="--c:var(--bel)"></i>Belum lapor</span></button>
  <button type="button" class="fig" data-f="kj" aria-pressed="false" title="Tampilkan hanya kejadian menonjol"><b id="fKj">–</b><span><i style="--c:var(--kj)"></i>Kejadian menonjol</span></button>
- <button type="button" class="fig" data-f="ais" aria-pressed="false" title="Tampilkan hanya KN yang terdeteksi AIS"><b id="fAis">–</b><span><i style="--c:#16a34a"></i>Terdeteksi AIS</span></button>
+ <button type="button" class="fig" data-f="ais" aria-pressed="false" title="Tampilkan hanya KN yang terdeteksi AIS"><b id="fAis">–</b><span><i style="--c:var(--ais)"></i>Terdeteksi AIS</span></button>
  <button type="button" class="fig" data-f="upt" aria-pressed="false" title="Tampilkan hanya UPT yang semua KN-nya melapor"><b id="fUpt">–</b><span>UPT lengkap melapor</span></button>
 </section>
 <section class="strip" aria-label="Kalender Posko">
@@ -884,7 +888,7 @@ aside{min-width:0}
 <h3>Zona waktu</h3><ul><li>Waktu kirim laporan, waktu data disegarkan, dan prakiraan cuaca ditampilkan dalam <b>WIB</b>.</li><li>Jam patroli dan waktu kejadian adalah jam setempat yang diisi Nakhoda, ditandai WIB, WITA, atau WIT menurut provinsi UPT.</li><li>Posisi AIS diambil sekitar pukul 12.00 WIB (13.00 WITA, 14.00 WIT), satu waktu yang sama untuk semua KN.</li></ul>
 <h3>Tab Patroli dan ekspor Excel</h3><ul><li>Tab Patroli (setelah UPT) memuat KN yang berpatroli atau mengisi data kegiatan pada tanggal terpilih, lengkap dengan Nakhoda, rute, jam, jarak, kapal dipantau, dan temuan.</li><li>Ekspor Excel hari ini menghasilkan dua lembar: laporan patroli harian dan status seluruh KN. Ekspor keseluruhan data menghasilkan lima lembar: Daftar KN (data induk), Seluruh laporan, Kejadian menonjol, Rekap harian, dan Rekap per UPT. Berkas memuat nomor HP Nakhoda, jadi jangan disebarkan ke luar.</li></ul>
 <h3>Kelola KN</h3><ul><li>Tab Kelola KN untuk menambah KN, mengubah nama, kelas, UPT, status (aktif atau nonaktif), Nakhoda, dan data teknis. Tiap isian dibandingkan dengan KPLP Maritime Directory; klik "Pakai nilai Directory" untuk menyalinnya.</li><li>Perubahan tersimpan lebih dulu di peramban. Klik Simpan permanen (perlu token GitHub) agar berlaku untuk semua pengguna. KN baru juga harus ditambahkan ke daftar kapal di form Tally agar dapat melapor.</li></ul>
-<h3>Kartu KN</h3><ul><li>Lencana hijau <b>AIS</b> pada ikon KN, di daftar UPT, dan di kartu menandai KN yang <b>terdeteksi AIS</b> pada tanggal terpilih (posisi siang 09.00–15.00 WIB, atau posisi terakhir bila hari ini). Kotak angka "Terdeteksi AIS" menyaring hanya KN itu. KN tanpa MMSI di Directory tidak dapat dilacak.</li><li>Klik ikon KN: data Nataru hari itu (status, posisi, giat patroli, temuan, kendala, kejadian, foto, Nakhoda dan nomornya), lalu data kapal dari KPLP Maritime Directory (ukuran, AIS, senjata api).</li><li>Klik foto untuk membukanya ukuran penuh.</li></ul>
+<h3>Kartu KN</h3><ul><li>Warna <b>biru kehijauan (teal)</b> pada ikon KN, lencana <b>AIS</b>, titik di daftar UPT, dan lencana di kartu menandai KN yang <b>terdeteksi AIS</b> pada tanggal terpilih (posisi siang 09.00–15.00 WIB, atau posisi terakhir bila hari ini). Kotak angka "Terdeteksi AIS" menyaring hanya KN itu. KN tanpa MMSI di Directory tidak dapat dilacak.</li><li>Klik ikon KN: data Nataru hari itu (status, posisi, giat patroli, temuan, kendala, kejadian, foto, Nakhoda dan nomornya), lalu data kapal dari KPLP Maritime Directory (ukuran, AIS, senjata api).</li><li>Klik foto untuk membukanya ukuran penuh.</li></ul>
 <h3>Laporan WhatsApp</h3><ul><li><b>Laporan patroli</b> menyusun kegiatan patroli hari terpilih: ringkasan (KN berpatroli, jarak tempuh, kapal diperiksa, temuan) dan rincian per KN menurut wilayah kerja PPLP, dengan pilihan kelas dan PPLP.</li><li>Tab <b>Kejadian</b>: tombol <b>Salin ke WA</b> pada tiap kejadian, dan <b>Salin kejadian hari ini ke WA</b> untuk semuanya. Teks diawali sapaan pimpinan dan memuat waktu (dengan zona), KN, UPT, lokasi, kronologi, status lapor MCC, pelapor, dan Nakhoda.</li><li><b>Kewaspadaan perairan</b> menyusun peringatan dari prakiraan BMKG Maritim untuk seluruh perairan: gelombang tinggi (≥ 2,5 m), sangat tinggi (≥ 4 m), dan angin kencang (≥ 25 kt) untuk hari ini dan besok, plus rute prioritas yang terdampak.</li><li><b>Himbauan pagi semua KN</b> menyusun himbauan melapor untuk seluruh KN dengan rekap kemarin menurut wilayah kerja. <b>Status pelaporan</b> menampilkan daftar KN ke bawah dengan status patroli, sudah lapor, atau belum lapor beserta UPT-nya, dikelompokkan menurut wilayah kerja PPLP dan dipisah antara KN yang dioperasikan PPLP dan yang dioperasikan UPT, dengan pilihan kelas dan PPLP; sengaja tanpa kendala, temuan, posisi, atau kejadian, sehingga aman ditempel di grup.</li><li>Tombol <b>Himbauan pagi 6 rute prioritas</b> menyusun pesan pagi untuk para Nakhoda: pengingat laporan tengah hari pukul 12.00, rekap laporan kemarin menurut wilayah kerja, dan status ✅/❌ KN di 6 rute prioritas. Tidak memakai sapaan pimpinan.</li><li>Tombol <b>Salin laporan WA seluruh KN</b> (tab Area) menyusun laporan untuk semua KN di luar rute prioritas, dikelompokkan per PPLP, dengan pilihan kelas dan PPLP. Semua teks WA diawali sapaan Yth. Bapak Direktur KPLP, Kasubdit Waskipgakkum, dan Katim Patroli.</li><li>Tab <b>Area</b>: tombol <b>Laporan WA R1</b> dan seterusnya menyusun ringkasan rute (status KN, lokasi dan giat, kejadian, cuaca BMKG, saran). <b>Salin laporan WA semua rute</b> menggabungkan keenamnya.</li><li>Di jendela laporan, tombol <b>Kelas I–V</b> dan <b>RB</b> menyaring KN yang dimasukkan ke laporan (misalnya hanya kelas I–III).</li><li>Klik kotak <b>Belum lapor</b>: tiap KN punya tombol <b>Ingatkan</b> yang membuka WhatsApp dengan pesan pengingat siap kirim ke Nakhoda. Tombol yang sama ada di kartu KN yang belum lapor.</li><li>Teks bisa disunting dulu, lalu <b>Salin teks</b> dan tempel di grup, atau <b>Kirim lewat WhatsApp</b>.</li></ul>
 <h3>Tampilan dan data</h3><ul><li><b>Tema</b> berganti terang atau gelap; pilihan diingat di perangkat ini.</li><li><b>Unduh CSV</b> di bawah judul mengunduh seluruh laporan (tanpa nomor HP).</li></ul></div></div>
 <div class="help" id="kn" role="dialog" aria-modal="true" aria-labelledby="knT" hidden><div id="knB"></div></div>
@@ -1005,7 +1009,7 @@ function wxLine(x,port){const s=x.s;if(!s)return`<div class="wxl"><b>${esc(x.nm)
 
 /* ---------- peta ---------- */
 function icon(s,st,big){const ic=ICONS[s.k]||ICONS.V;const w=Math.round(ic.w*(big?.8:.62));const ai=s.d&&aisRec(s.d.mmsi);
- return L.divIcon({className:"",iconSize:[60,30],iconAnchor:[30,10],html:`<div class="kn">${ai?`<span class="ais" title="Terdeteksi AIS">AIS</span>`:""}<img src="${ic.src}" style="--w:${w}px" alt=""><span class="p ${st==="bel"?"bel":""}" style="--c:${STC[st][1]}">${esc(s.pl)}</span></div>`})}
+ return L.divIcon({className:"",iconSize:[60,30],iconAnchor:[30,10],html:`<div class="kn${ai?" ai":""}">${ai?`<span class="ais" title="Terdeteksi AIS">AIS</span>`:""}<img src="${ic.src}" style="--w:${w}px" alt=""><span class="p ${st==="bel"?"bel":""}${ai?" ai":""}" style="--c:${STC[st][1]}">${esc(s.pl)}</span></div>`})}
 const telHref=h=>{const d=String(h||"").replace(/[^\d+]/g,"");return d};
 const waNum=h=>{let d=String(h||"").replace(/\D/g,"");if(d.startsWith("0"))d="62"+d.slice(1);return d};
 function nakOf(i){const s=N.ships[i],r=LAST.get(i),k=KAP[i]||{};
@@ -1017,7 +1021,7 @@ function shipPop(i){const s=N.ships[i],u=N.upts[s.u],r=cur.get(i),st=stOf(r&&r.s
  const rr=s.r?N.routes.find(x=>x.no===s.r):null,nk=nakOf(i);
  let h=`<div class="pp-h"><b>${esc(s.n)}</b>${aisRec(d.mmsi)?`<span class="aisb">AIS</span>`:""}<span>Kelas ${esc(s.k)} · ${esc(u.n)}</span></div><div class="pp-b">
  <div class="sec">Nataru · ${esc(fmtD(sel))}</div><table>
- <tr><th>Deteksi AIS</th><td>${(ar=>ar?`<b style="color:#16a34a">Terdeteksi</b> · ${ar.noon?"posisi siang":"posisi terakhir"} ${esc(hm(ar.r.at))} WIB${ar.r.sog!=null?` · ${nf(ar.r.sog)} kt`:""}`:d.mmsi?`Tidak terdeteksi (MMSI ${esc(d.mmsi)})`:"MMSI belum ada di Directory")(aisRec(d.mmsi))}</td></tr>
+ <tr><th>Deteksi AIS</th><td>${(ar=>ar?`<b style="color:var(--ais)">Terdeteksi</b> · ${ar.noon?"posisi siang":"posisi terakhir"} ${esc(hm(ar.r.at))} WIB${ar.r.sog!=null?` · ${nf(ar.r.sog)} kt`:""}`:d.mmsi?`Tidak terdeteksi (MMSI ${esc(d.mmsi)})`:"MMSI belum ada di Directory")(aisRec(d.mmsi))}</td></tr>
  <tr><th>Penugasan</th><td>${esc(s.at)}${rr?`<br><b>R${rr.no}</b> ${esc(rr.nm)}`:s.m==="sektor"?"<br>Patroli sektor pangkalan":""}${s.nonaktif?"<br><i>Tidak aktif di direktori</i>":""}</td></tr>
  <tr><th>Status</th><td>${stHtml(st)}</td></tr>
  <tr><th>Posisi</th><td>${r?esc(r.pos)+"<br>":""}<span class="a">${esc(p.src)} · ${p.ll[0].toFixed(3)}, ${p.ll[1].toFixed(3)}${p.sog!=null?` · ${nf(p.sog)} kn`:""}</span></td></tr>`;
