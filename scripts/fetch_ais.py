@@ -5,6 +5,8 @@ Dua sumber, boleh dipakai bersamaan (posisi paling baru yang menang):
 - openwaters.io (REST, tanpa kunci): satu permintaan per MMSI ke /v1/vessels/{mmsi}, diulang tiap 5 menit.
   Bersihkan dengan AIS_OPENWATERS=0. Header User-Agent diatur lewat OPENWATERS_UA (bawaan: nama klien generik).
 - AISStream.io (WebSocket, gratis, perlu AISSTREAM_API_KEY) bila kuncinya ada.
+- VesselFinder API (berbayar, kredit per posisi) bila VESSELFINDER_KEY ada: satu panggilan per putaran, hanya posisi
+  yang lebih baru dari 6 jam (interval=360) agar kredit hemat. Kolom SRC (TER/SAT) dicatat di log dan di posisi.
 
 Pakai:  DASHBOARD_PASSWORD=... [AISSTREAM_API_KEY=...] python3 scripts/fetch_ais.py [menit]
 - Mengumpulkan posisi selama N menit (bawaan 20) untuk MMSI KN di nataru.json (ships[].d.mmsi).
@@ -128,6 +130,50 @@ def poll_openwaters(mmsis, minutes, got):
         time.sleep(300)
 
 
+VF_URL = "https://api.vesselfinder.com/vessels"
+
+
+def parse_vf(it, want):
+    """Satu objek jawaban VesselFinder ({"AIS": {...}}) -> catatan posisi atau None."""
+    a = it.get("AIS") if isinstance(it, dict) else None
+    if not isinstance(a, dict): return None
+    mm = str(a.get("MMSI", ""))
+    la, lo = a.get("LATITUDE"), a.get("LONGITUDE")
+    try:
+        t = datetime.datetime.strptime(str(a.get("TIMESTAMP", "")).replace(" UTC", "").strip(), "%Y-%m-%d %H:%M:%S").replace(tzinfo=datetime.timezone.utc)
+    except Exception:
+        return None
+    if mm not in want or not isinstance(la, (int, float)) or not isinstance(lo, (int, float)) or abs(la) > 90 or abs(lo) > 180:
+        return None
+    return {"m": mm, "la": round(la, 5), "lo": round(lo, 5), "t": t, "sog": a.get("SPEED"), "cog": a.get("COURSE"),
+            "nm": str(a.get("NAME") or "").strip(), "src": "vesselfinder-" + str(a.get("SRC") or "?").lower()}
+
+
+def poll_vesselfinder(key, mmsis, got):
+    """Satu putaran ke VesselFinder API (1 kredit per posisi yang dikembalikan; tanpa hasil gratis)."""
+    want, n, srcs = set(mmsis), 0, {}
+    for k in range(0, len(mmsis), 30):
+        url = f"{VF_URL}?userkey={key}&format=json&interval=360&mmsi=" + ",".join(mmsis[k:k + 30])
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": OW_UA, "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                data = json.loads(r.read().decode("utf-8", "replace"))
+        except urllib.error.HTTPError as e:
+            print("vesselfinder HTTP", e.code)
+            if e.code in (401, 402, 403): break  # kunci salah atau kredit habis
+            continue
+        except Exception as e:
+            print("vesselfinder galat:", type(e).__name__); continue
+        if not isinstance(data, list):
+            print("vesselfinder: bentuk jawaban tak dikenal:", type(data).__name__); continue
+        for it in data:
+            g = parse_vf(it, want)
+            if g:
+                n += 1; srcs[g["src"]] = srcs.get(g["src"], 0) + 1; got.append(g)
+        time.sleep(1)
+    print("vesselfinder:", n, "posisi", srcs or "")
+
+
 async def listen(key, mmsis, minutes, got):
     import websockets
     want = set(mmsis)
@@ -162,17 +208,19 @@ async def listen(key, mmsis, minutes, got):
             await asyncio.sleep(5)
 
 
-async def collect(key, use_ow, mmsis, minutes, got):
+async def collect(key, use_ow, mmsis, minutes, got, vfkey=None):
     jobs = []
     if key: jobs.append(listen(key, mmsis, minutes, got))
     if use_ow: jobs.append(asyncio.to_thread(poll_openwaters, mmsis, minutes, got))
-    await asyncio.gather(*jobs)
+    if jobs: await asyncio.gather(*jobs)
+    if vfkey: await asyncio.to_thread(poll_vesselfinder, vfkey, mmsis, got)  # sekali di akhir, hemat kredit
 
 
 def main():
     key, pw = os.environ.get("AISSTREAM_API_KEY"), os.environ.get("DASHBOARD_PASSWORD")
     use_ow = os.environ.get("AIS_OPENWATERS", "1") != "0"
-    if not pw or not (key or use_ow):
+    vfkey = os.environ.get("VESSELFINDER_KEY")
+    if not pw or not (key or use_ow or vfkey):
         print("DASHBOARD_PASSWORD belum diatur atau tidak ada sumber AIS; AIS dilewati"); return
     minutes = float(sys.argv[1]) if len(sys.argv) > 1 else 20
     nat = json.load(open(os.path.join(ROOT, "nataru.json"), encoding="utf-8"))
@@ -185,7 +233,7 @@ def main():
         except Exception as e: print("Berkas AIS lama tidak terbaca, mulai baru:", type(e).__name__)
     got = []
 
-    asyncio.run(collect(key, use_ow, mmsis, minutes, got))
+    asyncio.run(collect(key, use_ow, mmsis, minutes, got, vfkey))
     print("Pesan posisi diterima:", len(got), "dari", len({g["m"] for g in got}), "KN")
     pos, noon = old.get("pos", {}), old.get("noon", {})
     for g in got:
@@ -203,7 +251,7 @@ def main():
     if not got and os.path.exists(OUT):
         print("Tidak ada posisi baru; berkas tidak diubah"); return
     doc = {"generatedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-           "sumber": " + ".join(x for x, on in (("openwaters.io", use_ow), ("AISStream.io", bool(key))) if on), "mmsi": len(mmsis), "pos": pos, "noon": noon}
+           "sumber": " + ".join(x for x, on in (("openwaters.io", use_ow), ("AISStream.io", bool(key)), ("VesselFinder", bool(vfkey))) if on), "mmsi": len(mmsis), "pos": pos, "noon": noon}
     open(OUT, "w").write(encrypt(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), pw))
     print("Tertulis data/ais.json.enc:", len(pos), "KN")
 

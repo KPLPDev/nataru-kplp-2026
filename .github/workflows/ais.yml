@@ -1,6 +1,7 @@
 name: Posisi AIS KN
 
 # Posisi AIS dari openwaters.io (REST, tanpa kunci) dan, bila ada secret AISSTREAM_API_KEY, juga AISStream.io.
+# Secret VESSELFINDER_KEY (opsional, berbayar) menambah VesselFinder API satu putaran per jalan.
 # Variabel repo OPENWATERS_UA (opsional) mengisi User-Agent ke openwaters.io, mis. "nama-aplikasi/1.0 (kontak)".
 # Pukul 11.40 WIB mendengar 40 menit supaya posisi sekitar 12.00 WIB tertangkap (prioritas di peta).
 on:
@@ -33,6 +34,7 @@ jobs:
         env:
           AISSTREAM_API_KEY: ${{ secrets.AISSTREAM_API_KEY }}
           OPENWATERS_UA: ${{ vars.OPENWATERS_UA }}
+          VESSELFINDER_KEY: ${{ secrets.VESSELFINDER_KEY }}
           DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
           MENIT: ${{ github.event.schedule == '40 4 * * *' && '40' || inputs.menit || '15' }}
         run: |
