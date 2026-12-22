@@ -1055,7 +1055,7 @@ const nakTok=v=>String(v||"").toLowerCase().split(/[^a-z]+/).filter(x=>x.length>
 const nakSama=(a,b)=>{const x=nakTok(a),y=nakTok(b);return x.some(t=>y.includes(t))};
 function nakOf(i){const s=N.ships[i],m=NAKM.get(i)||{},k=KAP[i]||{};
  /* nomor data penempatan hanya dipakai bila Nakhoda di laporan terbaru orang yang sama (atau belum ada laporan) */
- const kh=!m.nm||!s.nk||nakSama(m.nm,s.nk)?k.hp:"";
+ const kh=s.hx?"":!m.nm||!s.nk||nakSama(m.nm,s.nk)?k.hp:"";
  const ed=s.ed||{};return{nm:ed.nk||m.nm||s.nk||"",hp:ed.hp||m.hp||kh||"",src:ed.nk||ed.hp?"diedit di Kelola KN":m.nm||m.hp?"laporan "+fmtD(m.nm?m.dn:m.dh):"data penempatan"}}
 function remUrl(i){const n=nakOf(i);if(!n.hp)return"";const s=N.ships[i];
  const t=`Yth. ${n.nm?"Nakhoda "+n.nm:"Nakhoda"} ${s.n.replace(/^KN\.?\s*/,"KN ")}, mohon segera mengisi laporan harian Waspam Nataru tanggal ${fmtD(sel)} melalui ${N.form.url}. Terima kasih. – Posko KPLP`;
