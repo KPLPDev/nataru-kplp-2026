@@ -1735,19 +1735,25 @@ function waRusak(){if(!WAPP)WAPP=new Set(Object.keys(N.pplp));const hk=hariKe(se
    if(x.kd)L2.push(`   Kendala: ${x.kd}`);
    if(x.aw)L2.push(`   Awak di kapal: ${x.aw} orang`)})}
  L2.push("","Mohon petunjuk dan dukungan untuk percepatan penyiapan KN tersebut.","",waFoot);return L2.join("\n")}
+let staF="all";const STFN={all:"Semua",sdh:"Sudah melapor",bel:"Belum melapor"};
 function waStatus(){if(!WAPP)WAPP=new Set(Object.keys(N.pplp));const hk=hariKe(sel),on=Object.keys(N.pplp).filter(k=>WAPP.has(k));
  const ids=N.ships.map((x,i)=>i).filter(i=>!N.ships[i].nonaktif&&WACLS.has(N.ships[i].k)&&WAPP.has(N.upts[N.ships[i].u].p));
  const pat=i=>cur.has(i)&&stOf(cur.get(i).st)==="pat",sdh=i=>cur.has(i)&&!pat(i),bel=i=>!cur.has(i);
  const L2=[`*[STATUS PELAPORAN] LAPORAN HARIAN KN · POSKO NATARU 2026/2027*`,`${fmtDL(sel)}${hk?` · Hari ke-${hk} Posko`:""} · per ${hm(Date.now())} WIB${clsTxt()}`,"",
   `🔵 Patroli: *${ids.filter(pat).length}*   🟢 Sudah lapor: *${ids.filter(sdh).length}*   ⚪ Belum lapor: *${ids.filter(bel).length}*   (dari ${ids.length} KN)`];
  const fl=i=>`${pat(i)?"🔵":sdh(i)?"🟢":"⚪"} ${N.ships[i].n.replace(/^KN\.?\s*/,"KN ")} (${N.ships[i].tu||"–"}) – ${pat(i)?"Patroli":sdh(i)?"Sudah lapor":"Belum lapor"}`;
- for(const k of on){const g=ids.filter(i=>N.upts[N.ships[i].u].p===k);if(g.length)L2.push("",...waWilker(k,g,fl))}
- L2.push("","Bapak/Ibu Nakhoda dan petugas UPT yang KN-nya belum tercantum sebagai sudah lapor, mohon *segera mengisi form*, dengan laporan tengah hari disampaikan pada pukul 12.00 waktu setempat:",N.form.url,"","Terima kasih atas kerja samanya.","_Tim Patroli_","_Dit. Kesatuan Pengawasan Laut dan Pelayaran, Ditjen Perhubungan Laut_");
+ const sh=staF==="sdh"?ids.filter(i=>!bel(i)):staF==="bel"?ids.filter(bel):ids;
+ if(staF!=="all")L2.push(`Daftar: *${STFN[staF]}* (${sh.length} KN)`);
+ for(const k of on){const g=sh.filter(i=>N.upts[N.ships[i].u].p===k);if(g.length)L2.push("",...waWilker(k,g,fl))}
+ if(!sh.length)L2.push("","_Tidak ada KN pada daftar ini._");
+ if(staF!=="sdh")L2.push("","Bapak/Ibu Nakhoda dan petugas UPT yang KN-nya belum tercantum sebagai sudah lapor, mohon *segera mengisi form*, dengan laporan tengah hari disampaikan pada pukul 12.00 waktu setempat:",N.form.url,"","Terima kasih atas kerja samanya.");
+ L2.push("_Tim Patroli_","_Dit. Kesatuan Pengawasan Laut dan Pelayaran, Ditjen Perhubungan Laut_");
  return L2.join("\n")}
 const WAYTH="Yth. Bapak Direktur KPLP\nYth. Kasubdit Waskipgakkum\nYth. Katim Patroli";
 function waHead(){const hk=hariKe(sel);return`${WAYTH}\n\n*LAPORAN WASPAM NATARU 2026/2027 · KPLP*\n${fmtDL(sel)}${hk?` · Hari ke-${hk} Posko`:""} · dibuat ${hm(Date.now())} WIB${clsTxt()}`}
 const waFoot=`_Sumber: laporan harian KN (form Tally), BMKG Maritim, AIS. Dashboard: ${SITE}_`;
 function openWa(no){waNo=no;$("waK").innerHTML=`<span class="a">Kelas KN:</span>`+KLS.map(k=>`<button type="button" class="chp" data-wak="${k}" aria-pressed="${WACLS.has(k)}">${k==="RB"?"RB":"Kelas "+k}</button>`).join("")+`<button type="button" class="chp" data-wak="*">Semua</button>`;if((no==="kn"||no==="sta"||no==="pat"||no==="rus")&&!WAPP)WAPP=new Set(Object.keys(N.pplp));if(no==="kn"||no==="sta"||no==="pat"||no==="rus")$("waK").innerHTML+=`<br><span class="a">PPLP:</span>`+Object.entries(N.pplp).map(([k,p])=>`<button type="button" class="chp" data-wap="${k}" aria-pressed="${WAPP.has(k)}">${esc(p.nm.replace(/PPLP Kelas I+ /,""))}</button>`).join("")+`<button type="button" class="chp" data-wap="*">Semua</button>`;
+ if(no==="sta")$("waK").innerHTML+=`<br><span class="a">Tampilkan:</span>`+Object.entries(STFN).map(([k,t])=>`<button type="button" class="chp" data-wasf="${k}" aria-pressed="${staF===k}">${t}</button>`).join("");
  if(no==="pat")$("waK").innerHTML+=`<br><span class="a">Tampilkan:</span>`+Object.entries(PFN).map(([k,t])=>`<button type="button" class="chp" data-wapf="${k}" aria-pressed="${patF===k}">${t}</button>`).join("");
  if(no==="him"||no==="ajak"||no==="kew"||String(no).startsWith("kj"))$("waK").innerHTML="";
  const t=no==="rus"?waRusak():no==="pat"?waPatroli():String(no).startsWith("kj")?waKejadian(no):no==="him"?waHimbauan():no==="kew"?waKewaspadaan():no==="ajak"?waAjakan():no==="sta"?waStatus():no==="kn"?waHead()+"\n\n"+waSemua()+"\n\n"+waFoot:no==="all"?[waHead(),...N.routes.map(r=>waRoute(r.no))].join("\n\n")+"\n\n"+waFoot:waHead()+"\n\n"+waRoute(no)+"\n\n"+waFoot;
@@ -1803,12 +1809,12 @@ async function boot(){
  fetch(N.bmkg.base+"meta/pelabuhan.json").then(r=>r.json()).then(g=>{(g.features||[]).forEach(f=>{const c=f.geometry&&f.geometry.coordinates;if(c)addGz(f.properties.name,[c[1],c[0]])});if(mode==="live")render()}).catch(()=>{});
  await loadData();setInterval(loadData,60000);setInterval(()=>{if(sel===wib())loadWx()},15*60000);
 }
-document.addEventListener("click",e=>{const t=e.target.closest("[data-ship],[data-upt],[data-d],[data-t],[data-p],[data-s],[data-route],[data-f],[data-wa],[data-waall],[data-wakn],[data-wahim],[data-waajak],[data-wasta],[data-wakew],[data-wapat],[data-pdf],[data-pdfall],[data-wapf],[data-warus],[data-xl],[data-wakj],[data-wap],[data-jump],[data-unfocus],[data-wak]");if(!t)return;
+document.addEventListener("click",e=>{const t=e.target.closest("[data-ship],[data-upt],[data-d],[data-t],[data-p],[data-s],[data-route],[data-f],[data-wa],[data-waall],[data-wakn],[data-wahim],[data-waajak],[data-wasta],[data-wakew],[data-wapat],[data-pdf],[data-pdfall],[data-wapf],[data-wasf],[data-warus],[data-xl],[data-wakj],[data-wap],[data-jump],[data-unfocus],[data-wak]");if(!t)return;
  if(t.dataset.wak){toggleWaK(t.dataset.wak);return}
  if(t.dataset.wap){toggleWaP(t.dataset.wap);return}
  if(t.dataset.ship!=null)flyShip(+t.dataset.ship);else if(t.dataset.upt!=null)flyUpt(+t.dataset.upt);else if(t.dataset.d){sel=t.dataset.d;render()}
  else if(t.dataset.f)setFocus(t.dataset.f);else if(t.dataset.unfocus)setFocus(null);
- else if(t.dataset.wa)openWa(+t.dataset.wa);else if(t.dataset.waall)openWa("all");else if(t.dataset.wakn)openWa("kn");else if(t.dataset.wahim)openWa("him");else if(t.dataset.waajak)openWa("ajak");else if(t.dataset.wasta)openWa("sta");else if(t.dataset.wakew)openWa("kew");else if(t.dataset.pdf!=null&&t.dataset.pdf!==""){exportPdf([+t.dataset.pdf],+t.dataset.pdf)}else if(t.dataset.pdfall){const q=($("qp")&&$("qp").value||"").trim().toLowerCase();exportPdf(patIds().filter(i=>{const x=cur.get(i);return patOk(x,i)&&(!q||[N.ships[i].n,N.ships[i].tu,wkNm(i),x.rt,nakOf(i).nm].join(" ").toLowerCase().includes(q))}))}else if(t.dataset.wapf){patF=t.dataset.wapf;openWa("pat");if(typeof renderPat==="function")renderPat()}else if(t.dataset.warus)openWa("rus");else if(t.dataset.wapat)openWa("pat");else if(t.dataset.xl)exportXl(t.dataset.xl);else if(t.dataset.wakj)openWa(t.dataset.wakj);
+ else if(t.dataset.wa)openWa(+t.dataset.wa);else if(t.dataset.waall)openWa("all");else if(t.dataset.wakn)openWa("kn");else if(t.dataset.wahim)openWa("him");else if(t.dataset.waajak)openWa("ajak");else if(t.dataset.wasta)openWa("sta");else if(t.dataset.wakew)openWa("kew");else if(t.dataset.pdf!=null&&t.dataset.pdf!==""){exportPdf([+t.dataset.pdf],+t.dataset.pdf)}else if(t.dataset.pdfall){const q=($("qp")&&$("qp").value||"").trim().toLowerCase();exportPdf(patIds().filter(i=>{const x=cur.get(i);return patOk(x,i)&&(!q||[N.ships[i].n,N.ships[i].tu,wkNm(i),x.rt,nakOf(i).nm].join(" ").toLowerCase().includes(q))}))}else if(t.dataset.wasf){staF=t.dataset.wasf;openWa("sta")}else if(t.dataset.wapf){patF=t.dataset.wapf;openWa("pat");if(typeof renderPat==="function")renderPat()}else if(t.dataset.warus)openWa("rus");else if(t.dataset.wapat)openWa("pat");else if(t.dataset.xl)exportXl(t.dataset.xl);else if(t.dataset.wakj)openWa(t.dataset.wakj);
  else if(t.dataset.jump){const r=N.routes.find(x=>x.no===+t.dataset.jump);map.flyToBounds(L.latLng(r.c).toBounds(r.rkm*2200),{duration:.6});openRoute(r.no)}
  else if(t.dataset.t)setTab(t.dataset.t);else if(t.dataset.p){pf=t.dataset.p;document.querySelectorAll("#pf .chp").forEach(b=>b.setAttribute("aria-pressed",b===t));renderUpt()}
  else if(t.dataset.s){sf=t.dataset.s;document.querySelectorAll("#sf .chp").forEach(b=>b.setAttribute("aria-pressed",b===t));renderUpt()}
