@@ -59,6 +59,8 @@ def susun(zn, tanggal):
     key = {s["tu"] + "|" + s["tl"]: i for i, s in enumerate(nat["ships"]) if s.get("tu")}
     for i, s in enumerate(nat["ships"]):  # nama UPT lama di form Tally (sebelum diganti) tetap dikenali
         for t in nat["upts"][s["u"]].get("ta", []): key.setdefault(t + "|" + s["tl"], i)
+    for i, s in enumerate(nat["ships"]):  # nama KN lama (sebelum berganti nomor) tetap dikenali
+        for al in s.get("al", []) or []: key[s["tu"] + "|" + al] = i
     lapor, last = set(), {}
     for r in rows:
         i = key.get(r["u"] + "|" + r["kp"])
