@@ -123,6 +123,9 @@ def summary(rows):
     for s in nat["ships"]:
         for al in s.get("al", []):
             key.setdefault(s["tu"] + "|" + al, s)
+    for s in nat["ships"]:  # laporan lama yang tercatat di UPT keliru (tua = label UPT lama)
+        for tu in s.get("tua", []):
+            key.setdefault(tu + "|" + s["tl"], s)
     byday = {}
     for r in rows:
         s = key.get(r["u"] + "|" + r["kp"])
