@@ -22,12 +22,20 @@ def rank(w):
     return r
 
 
+BLOCKED = []
+
+
 def get(path):
     req = urllib.request.Request(BASE + path, headers={"User-Agent": "nataru-dashboard/1.0", "Accept": "application/json"})
     for i in range(3):
         try:
             with urllib.request.urlopen(req, timeout=40) as r:
                 return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.headers.get("cf-mitigated") == "challenge":
+                BLOCKED.append(path)
+                return None  # Cloudflare menantang server ini; mengulang tidak berguna
+            time.sleep(2 * (i + 1))
         except (urllib.error.URLError, TimeoutError, ValueError):
             time.sleep(2 * (i + 1))
     return None
@@ -53,7 +61,12 @@ def summarize(f):
 
 def main():
     g = get("meta/wilmetos.min.geojson")
-    if not g: raise SystemExit("Daftar wilayah BMKG tidak terbaca")
+    if not g:
+        if BLOCKED:
+            # BMKG memasang tantangan Cloudflare untuk alamat server GitHub. data/cuaca.json lama dipertahankan.
+            print("::warning::BMKG Maritim menolak server GitHub (Cloudflare challenge, HTTP 403). data/cuaca.json tidak diperbarui.")
+            return
+        raise SystemExit("Daftar wilayah BMKG tidak terbaca")
     ids = {f["properties"]["ID_MAR"]: f["properties"].get("perairan", "") for f in g["features"] if f.get("properties", {}).get("ID_MAR")}
     areas, issued = {}, collections.Counter()
     with cf.ThreadPoolExecutor(max_workers=6) as ex:

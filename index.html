@@ -1033,6 +1033,7 @@ function paintWx(){for(const r of N.routes){const w=WXR[r.no],el=routeLbl[r.no];
   const c=!s&&CW&&CW.areas[id]&&CW.areas[id].d[sel];if(c){s={hmin:c[0],hmax:c[1],wmin:null,wmax:c[2],gust:c[3],wx:c[4],from:c[5]};lb="sepanjang "+fmtD(sel)+" (maks.)"}
   l.setStyle({fillColor:s?wv(s.hmax)[2]:"#9aa",fillOpacity:s?.42:.06,color:s?wv(s.hmax)[2]:"#9aa",weight:s?.8:.5});
   l.setTooltipContent(`<b>${esc(l.feature.properties.perairan)}</b><br>`+(s?`Gelombang ${nf(s.hmin)}–${nf(s.hmax)} m (${wv(s.hmax)[1]})<br>${esc(s.wx)} · angin ${esc(s.from)} ${s.wmin!=null?s.wmin+"–":"hingga "}${s.wmax} kt, hembusan ${s.gust} kt<br><span class="a">${esc(lb)}</span>`:"Prakiraan BMKG belum tersedia untuk tanggal ini"))})}
+function cwStale(){return CW&&CW.generatedAt&&Date.now()-Date.parse(CW.generatedAt)>12*36e5?` <span style="color:#b45309;font-weight:400">· prakiraan tersimpan ${dhm(Date.parse(CW.generatedAt))} WIB, belum diperbarui</span>`:""}
 async function loadCw(){try{const r=await fetch("data/cuaca.json?t="+Math.floor(Date.now()/6e5));if(r.ok){CW=await r.json();paintWx()}}catch(e){}}
 async function loadWxGeo(){if(WXGEO)return;try{const g=await fetch(N.bmkg.base+"meta/wilmetos.min.geojson").then(r=>r.json());WXGEO=g;
   L.geoJSON(WXGEO,{style:{weight:1,color:"#9aa",fillOpacity:.12},onEachFeature:(f,l)=>l.bindTooltip("",{sticky:true})}).eachLayer(l=>l.addTo(L1.wx));paintWx()}catch(e){}}
@@ -1175,7 +1176,7 @@ function renderArea(){let h=`<h2>${SC?esc(FKN[FOC])+" per area":"Area pengawasan
   const kj=[...main,...dk].filter(i=>KJI.has(i)).length;
   h+=`<div class="card" id="r${r.no}"><button type="button" class="hd" data-route="${r.no}"><span class="rb">R${r.no}</span><span><span class="t">${esc(r.nm)}</span><br><span class="m">PPLP ${esc(r.pplp)} · ${SC?`${main.length+dk.length} dari ${all.length} KN`:`${lap} dari ${all.length} KN melapor`}${kj?` · <b style="color:var(--kj)">${kj} kejadian</b>`:""}</span></span></button>${SC&&!main.length&&!dk.length?"":`<div class="bd">
   ${SC?"":`${r.ket.map(k=>`<div class="a">${esc(k)}</div>`).join("")}<div class="a">Posisi siaga: ${esc(r.siaga)}. ${esc(r.cat)}</div>
-  <div class="wx"><div class="grp" style="margin-top:0">Cuaca BMKG · ${w?esc(w.lbl):"memuat…"}</div>${w?(w.ok?w.areas.map(x=>wxLine(x)).join("")+w.ports.map(x=>wxLine(x,1)).join(""):`<div class="a">Prakiraan BMKG hanya tersedia untuk hari ini sampai 3 hari ke depan.</div>`):""}</div>`}
+  <div class="wx"><div class="grp" style="margin-top:0">Cuaca BMKG · ${w?esc(w.lbl):"memuat…"}${cwStale()}</div>${w?(w.ok?w.areas.map(x=>wxLine(x)).join("")+w.ports.map(x=>wxLine(x,1)).join(""):`<div class="a">Prakiraan BMKG hanya tersedia untuk hari ini sampai 3 hari ke depan.</div>`):""}</div>`}
   ${main.length?`<div class="grp">KN Pangkalan PLP</div>${main.map(kLine).join("")}`:""}${dk.length?`<div class="grp">KN KSOP/UPP di pelabuhan rute</div>${dk.map(kLine).join("")}`:""}</div>`}</div>`}
  const sek=N.ships.map((s,i)=>i).filter(i=>N.ships[i].m==="sektor"&&!N.ships[i].r&&inSc(i));
  if(sek.length)h+=`<div class="card"><div class="hd" style="cursor:default"><span class="rb" style="background:var(--navy)">S</span><span><span class="t">Patroli sektor pangkalan</span><br><span class="m">KN PPLP di luar rute R1–R6 · lapisan "KN patroli sektor"</span></span></div><div class="bd">${sek.map(kLine).join("")}</div></div>`;
